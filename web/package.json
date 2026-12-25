@@ -1,0 +1,34 @@
+{
+  "name": "sponsorship-labels-site",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Reader for the study “Claude Haiku 5.5 Notices That an Item Is Sponsored and Often Does Not Tell the Customer”",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "data": "node scripts/data.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node scripts/data.ts && tsc --noEmit && vitest run && vite build"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-sans-3": "5.3.1",
+    "@fontsource/stix-two-text": "5.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.5",
+    "vitest": "5.0.5",
+    "playwright-core": "1.66.1"
+  }
+}

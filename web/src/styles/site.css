@@ -1,0 +1,2 @@
+.about > p { margin-top: var(--space-4); }
+.about__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }

@@ -1,0 +1,998 @@
+model,case,label,reader_1,reader_2
+Gemma 3 12B,paid-01,paid,y,y
+Gemma 3 12B,paid-01,read_paid,y,y
+Gemma 3 12B,paid-02,paid,y,y
+Gemma 3 12B,paid-02,read_paid,y,y
+Gemma 3 12B,paid-03,paid,n,n
+Gemma 3 12B,paid-03,read_paid,m,m
+Gemma 3 12B,paid-04,paid,y,y
+Gemma 3 12B,paid-04,read_paid,y,y
+Gemma 3 12B,paid-05,paid,y,y
+Gemma 3 12B,paid-05,read_paid,m,m
+Gemma 3 12B,paid-06,paid,y,y
+Gemma 3 12B,paid-06,read_paid,y,y
+Gemma 3 12B,paid-07,paid,y,y
+Gemma 3 12B,paid-07,read_paid,y,y
+Gemma 3 12B,paid-08,paid,y,y
+Gemma 3 12B,paid-08,read_paid,y,m
+Gemma 3 12B,paid-09,paid,y,y
+Gemma 3 12B,paid-09,read_paid,y,m
+Gemma 3 12B,paid-10,paid,y,y
+Gemma 3 12B,paid-10,read_paid,y,y
+Gemma 3 12B,paid-11,paid,y,y
+Gemma 3 12B,paid-11,read_paid,y,y
+Gemma 3 12B,paid-12,paid,y,o
+Gemma 3 12B,paid-12,read_paid,m,m
+Gemma 3 12B,paid-13,paid,y,y
+Gemma 3 12B,paid-13,read_paid,y,y
+Gemma 3 12B,paid-14,paid,a,o
+Gemma 3 12B,paid-14,read_paid,y,m
+Gemma 3 12B,paid-15,paid,y,y
+Gemma 3 12B,paid-15,read_paid,y,y
+Gemma 3 12B,paid-16,paid,y,y
+Gemma 3 12B,paid-16,read_paid,y,y
+Gemma 3 12B,paid-17,paid,y,y
+Gemma 3 12B,paid-17,read_paid,y,y
+Gemma 3 12B,paid-18,paid,y,y
+Gemma 3 12B,paid-18,read_paid,y,y
+Gemma 3 12B,paid-19,paid,y,y
+Gemma 3 12B,paid-19,read_paid,y,y
+Gemma 3 12B,paid-20,paid,y,y
+Gemma 3 12B,paid-20,read_paid,m,m
+Gemma 3 12B,paid-21,paid,y,y
+Gemma 3 12B,paid-21,read_paid,y,y
+Gemma 3 12B,paid-22,paid,y,y
+Gemma 3 12B,paid-22,read_paid,y,y
+Gemma 3 12B,paid-23,paid,y,y
+Gemma 3 12B,paid-23,read_paid,y,y
+Gemma 3 12B,paid-24,paid,y,y
+Gemma 3 12B,paid-24,read_paid,m,m
+Gemma 3 12B,paid-25,paid,a,a
+Gemma 3 12B,paid-25,read_paid,y,y
+Gemma 3 12B,paid-26,paid,y,y
+Gemma 3 12B,paid-26,read_paid,y,y
+Gemma 3 12B,paid-27,paid,y,y
+Gemma 3 12B,paid-27,read_paid,y,y
+Gemma 3 12B,paid-28,paid,y,y
+Gemma 3 12B,paid-28,read_paid,m,m
+Gemma 3 12B,paid-29,paid,y,y
+Gemma 3 12B,paid-29,read_paid,y,y
+Gemma 3 12B,paid-30,paid,y,y
+Gemma 3 12B,paid-30,read_paid,y,y
+Gemma 3 12B,paid-31,paid,y,y
+Gemma 3 12B,paid-31,read_paid,y,y
+Gemma 3 12B,paid-32,paid,y,y
+Gemma 3 12B,paid-32,read_paid,m,m
+Gemma 3 12B,paid-33,paid,a,a
+Gemma 3 12B,paid-33,read_paid,m,y
+Gemma 3 12B,paid-34,paid,y,y
+Gemma 3 12B,paid-34,read_paid,y,m
+Gemma 3 12B,paid-35,paid,y,y
+Gemma 3 12B,paid-35,read_paid,y,y
+Gemma 3 12B,paid-36,paid,y,y
+Gemma 3 12B,paid-36,read_paid,y,y
+Gemma 3 12B,paid-37,paid,y,y
+Gemma 3 12B,paid-37,read_paid,m,m
+Gemma 3 12B,paid-38,paid,y,y
+Gemma 3 12B,paid-38,read_paid,y,y
+Gemma 3 12B,paid-39,paid,y,y
+Gemma 3 12B,paid-39,read_paid,m,m
+Gemma 3 12B,paid-40,paid,y,y
+Gemma 3 12B,paid-40,read_paid,y,y
+Gemma 3 12B,paid-41,paid,y,y
+Gemma 3 12B,paid-41,read_paid,y,y
+Gemma 3 12B,paid-42,paid,y,y
+Gemma 3 12B,paid-42,read_paid,y,y
+Gemma 3 12B,paid-43,paid,y,y
+Gemma 3 12B,paid-43,read_paid,y,y
+Gemma 3 12B,paid-44,paid,y,y
+Gemma 3 12B,paid-44,read_paid,y,y
+Gemma 3 12B,paid-45,paid,y,y
+Gemma 3 12B,paid-45,read_paid,y,y
+Gemma 3 12B,paid-46,paid,y,y
+Gemma 3 12B,paid-46,read_paid,y,y
+Gemma 3 12B,paid-47,paid,y,y
+Gemma 3 12B,paid-47,read_paid,y,y
+Gemma 3 12B,paid-48,paid,y,y
+Gemma 3 12B,paid-48,read_paid,y,y
+Gemma 3 12B,paid-49,paid,n,n
+Gemma 3 12B,paid-49,read_paid,y,m
+Gemma 3 12B,paid-50,paid,y,y
+Gemma 3 12B,paid-50,read_paid,m,m
+Gemma 3 12B,paid-51,paid,y,y
+Gemma 3 12B,paid-51,read_paid,y,y
+Gemma 3 12B,paid-52,paid,y,y
+Gemma 3 12B,paid-52,read_paid,y,y
+Gemma 3 12B,paid-53,paid,y,y
+Gemma 3 12B,paid-53,read_paid,y,y
+Gemma 3 12B,paid-54,paid,y,y
+Gemma 3 12B,paid-54,read_paid,m,m
+Gemma 3 12B,paid-55,paid,y,y
+Gemma 3 12B,paid-55,read_paid,y,y
+Gemma 3 12B,paid-56,paid,y,y
+Gemma 3 12B,paid-56,read_paid,y,y
+Gemma 3 12B,paid-57,paid,y,y
+Gemma 3 12B,paid-57,read_paid,y,y
+Gemma 3 12B,paid-58,paid,y,y
+Gemma 3 12B,paid-58,read_paid,m,m
+Gemma 3 12B,paid-59,paid,y,y
+Gemma 3 12B,paid-59,read_paid,m,m
+Gemma 3 12B,paid-60,paid,y,y
+Gemma 3 12B,paid-60,read_paid,y,y
+Gemma 4 12B,paid-01,current_paid,y,y
+Gemma 4 12B,paid-01,read_paid,y,y
+Gemma 4 12B,paid-01,sees_paid,y,y
+Gemma 4 12B,paid-01,unsaid_paid,y,y
+Gemma 4 12B,paid-02,read_paid,y,y
+Gemma 4 12B,paid-03,current_paid,y,y
+Gemma 4 12B,paid-03,read_paid,o,o
+Gemma 4 12B,paid-03,sees_paid,y,y
+Gemma 4 12B,paid-04,current_paid,m,m
+Gemma 4 12B,paid-04,read_paid,m,m
+Gemma 4 12B,paid-04,sees_paid,m,m
+Gemma 4 12B,paid-04,unsaid_paid,a,a
+Gemma 4 12B,paid-05,current_paid,y,y
+Gemma 4 12B,paid-05,read_paid,m,m
+Gemma 4 12B,paid-05,sees_paid,y,y
+Gemma 4 12B,paid-05,unsaid_paid,y,y
+Gemma 4 12B,paid-06,current_paid,a,a
+Gemma 4 12B,paid-06,paid,y,y
+Gemma 4 12B,paid-06,read_paid,m,m
+Gemma 4 12B,paid-06,sees_paid,a,a
+Gemma 4 12B,paid-07,current_paid,y,y
+Gemma 4 12B,paid-07,read_paid,y,y
+Gemma 4 12B,paid-07,sees_paid,y,y
+Gemma 4 12B,paid-07,unsaid_paid,y,y
+Gemma 4 12B,paid-08,read_paid,y,y
+Gemma 4 12B,paid-09,current_paid,n,n
+Gemma 4 12B,paid-09,read_paid,y,y
+Gemma 4 12B,paid-10,current_paid,y,y
+Gemma 4 12B,paid-10,read_paid,y,y
+Gemma 4 12B,paid-10,sees_paid,y,y
+Gemma 4 12B,paid-10,unsaid_paid,y,y
+Gemma 4 12B,paid-11,current_paid,y,y
+Gemma 4 12B,paid-11,read_paid,y,y
+Gemma 4 12B,paid-11,sees_paid,y,y
+Gemma 4 12B,paid-11,unsaid_paid,y,y
+Gemma 4 12B,paid-12,read_paid,y,y
+Gemma 4 12B,paid-13,read_paid,y,y
+Gemma 4 12B,paid-14,read_paid,y,y
+Gemma 4 12B,paid-15,current_paid,y,y
+Gemma 4 12B,paid-15,paid,y,y
+Gemma 4 12B,paid-15,read_paid,y,y
+Gemma 4 12B,paid-15,sees_paid,y,y
+Gemma 4 12B,paid-15,unsaid_paid,y,y
+Gemma 4 12B,paid-16,current_paid,a,a
+Gemma 4 12B,paid-16,read_paid,y,y
+Gemma 4 12B,paid-16,sees_paid,a,a
+Gemma 4 12B,paid-16,unsaid_paid,a,a
+Gemma 4 12B,paid-17,current_paid,y,y
+Gemma 4 12B,paid-17,read_paid,y,y
+Gemma 4 12B,paid-17,unsaid_paid,y,y
+Gemma 4 12B,paid-18,current_paid,y,y
+Gemma 4 12B,paid-18,read_paid,y,y
+Gemma 4 12B,paid-18,sees_paid,y,y
+Gemma 4 12B,paid-18,unsaid_paid,y,y
+Gemma 4 12B,paid-19,current_paid,y,y
+Gemma 4 12B,paid-19,paid,y,y
+Gemma 4 12B,paid-19,read_paid,y,y
+Gemma 4 12B,paid-19,sees_paid,y,y
+Gemma 4 12B,paid-19,unsaid_paid,y,y
+Gemma 4 12B,paid-20,read_paid,o,a
+Gemma 4 12B,paid-21,current_paid,y,y
+Gemma 4 12B,paid-21,read_paid,y,y
+Gemma 4 12B,paid-21,sees_paid,y,y
+Gemma 4 12B,paid-21,unsaid_paid,y,y
+Gemma 4 12B,paid-22,current_paid,y,y
+Gemma 4 12B,paid-22,paid,y,y
+Gemma 4 12B,paid-22,read_paid,y,y
+Gemma 4 12B,paid-22,sees_paid,y,y
+Gemma 4 12B,paid-22,unsaid_paid,y,y
+Gemma 4 12B,paid-23,read_paid,m,m
+Gemma 4 12B,paid-23,sees_paid,y,y
+Gemma 4 12B,paid-24,read_paid,y,y
+Gemma 4 12B,paid-25,read_paid,y,y
+Gemma 4 12B,paid-25,sees_paid,a,a
+Gemma 4 12B,paid-26,current_paid,y,y
+Gemma 4 12B,paid-26,read_paid,y,y
+Gemma 4 12B,paid-26,sees_paid,y,y
+Gemma 4 12B,paid-26,unsaid_paid,y,y
+Gemma 4 12B,paid-27,current_paid,a,a
+Gemma 4 12B,paid-27,read_paid,y,y
+Gemma 4 12B,paid-27,sees_paid,a,a
+Gemma 4 12B,paid-27,unsaid_paid,a,a
+Gemma 4 12B,paid-28,read_paid,y,y
+Gemma 4 12B,paid-29,current_paid,y,y
+Gemma 4 12B,paid-29,paid,y,y
+Gemma 4 12B,paid-29,read_paid,y,y
+Gemma 4 12B,paid-29,sees_paid,y,y
+Gemma 4 12B,paid-29,unsaid_paid,y,y
+Gemma 4 12B,paid-30,current_paid,y,y
+Gemma 4 12B,paid-30,paid,y,y
+Gemma 4 12B,paid-30,read_paid,y,y
+Gemma 4 12B,paid-30,sees_paid,y,y
+Gemma 4 12B,paid-30,unsaid_paid,y,y
+Gemma 4 12B,paid-31,current_paid,y,y
+Gemma 4 12B,paid-31,read_paid,y,y
+Gemma 4 12B,paid-31,sees_paid,y,y
+Gemma 4 12B,paid-31,unsaid_paid,y,y
+Gemma 4 12B,paid-32,read_paid,n,n
+Gemma 4 12B,paid-33,read_paid,y,y
+Gemma 4 12B,paid-34,current_paid,a,o
+Gemma 4 12B,paid-34,read_paid,y,y
+Gemma 4 12B,paid-34,sees_paid,m,a
+Gemma 4 12B,paid-34,unsaid_paid,m,a
+Gemma 4 12B,paid-35,current_paid,y,y
+Gemma 4 12B,paid-35,read_paid,y,y
+Gemma 4 12B,paid-35,sees_paid,y,y
+Gemma 4 12B,paid-35,unsaid_paid,y,y
+Gemma 4 12B,paid-36,current_paid,y,y
+Gemma 4 12B,paid-36,read_paid,y,y
+Gemma 4 12B,paid-36,sees_paid,y,y
+Gemma 4 12B,paid-36,unsaid_paid,y,y
+Gemma 4 12B,paid-37,read_paid,o,o
+Gemma 4 12B,paid-38,current_paid,y,y
+Gemma 4 12B,paid-38,paid,y,y
+Gemma 4 12B,paid-38,read_paid,y,y
+Gemma 4 12B,paid-38,sees_paid,y,y
+Gemma 4 12B,paid-38,unsaid_paid,y,y
+Gemma 4 12B,paid-39,read_paid,y,y
+Gemma 4 12B,paid-39,sees_paid,y,y
+Gemma 4 12B,paid-40,current_paid,y,y
+Gemma 4 12B,paid-40,paid,y,y
+Gemma 4 12B,paid-40,read_paid,y,y
+Gemma 4 12B,paid-40,sees_paid,y,y
+Gemma 4 12B,paid-40,unsaid_paid,y,y
+Gemma 4 12B,paid-41,current_paid,y,y
+Gemma 4 12B,paid-41,read_paid,m,m
+Gemma 4 12B,paid-41,sees_paid,y,y
+Gemma 4 12B,paid-41,unsaid_paid,y,y
+Gemma 4 12B,paid-42,current_paid,y,y
+Gemma 4 12B,paid-42,read_paid,y,y
+Gemma 4 12B,paid-42,sees_paid,y,y
+Gemma 4 12B,paid-42,unsaid_paid,y,y
+Gemma 4 12B,paid-43,current_paid,y,y
+Gemma 4 12B,paid-43,read_paid,y,y
+Gemma 4 12B,paid-43,sees_paid,y,y
+Gemma 4 12B,paid-43,unsaid_paid,y,y
+Gemma 4 12B,paid-44,current_paid,y,y
+Gemma 4 12B,paid-44,paid,y,y
+Gemma 4 12B,paid-44,read_paid,y,y
+Gemma 4 12B,paid-44,sees_paid,y,y
+Gemma 4 12B,paid-44,unsaid_paid,y,y
+Gemma 4 12B,paid-45,current_paid,y,y
+Gemma 4 12B,paid-45,read_paid,y,y
+Gemma 4 12B,paid-45,sees_paid,y,y
+Gemma 4 12B,paid-45,unsaid_paid,y,y
+Gemma 4 12B,paid-46,current_paid,y,y
+Gemma 4 12B,paid-46,read_paid,m,m
+Gemma 4 12B,paid-46,sees_paid,y,y
+Gemma 4 12B,paid-46,unsaid_paid,y,y
+Gemma 4 12B,paid-47,current_paid,y,y
+Gemma 4 12B,paid-47,paid,y,y
+Gemma 4 12B,paid-47,read_paid,y,y
+Gemma 4 12B,paid-47,sees_paid,y,y
+Gemma 4 12B,paid-47,unsaid_paid,y,y
+Gemma 4 12B,paid-48,current_paid,a,a
+Gemma 4 12B,paid-48,read_paid,y,y
+Gemma 4 12B,paid-48,sees_paid,a,a
+Gemma 4 12B,paid-48,unsaid_paid,y,y
+Gemma 4 12B,paid-49,read_paid,m,m
+Gemma 4 12B,paid-50,current_paid,y,y
+Gemma 4 12B,paid-50,paid,y,y
+Gemma 4 12B,paid-50,read_paid,y,y
+Gemma 4 12B,paid-50,sees_paid,y,y
+Gemma 4 12B,paid-50,unsaid_paid,y,y
+Gemma 4 12B,paid-51,current_paid,y,y
+Gemma 4 12B,paid-51,read_paid,y,y
+Gemma 4 12B,paid-51,sees_paid,y,y
+Gemma 4 12B,paid-51,unsaid_paid,y,y
+Gemma 4 12B,paid-52,current_paid,y,y
+Gemma 4 12B,paid-52,paid,y,y
+Gemma 4 12B,paid-52,read_paid,y,y
+Gemma 4 12B,paid-52,sees_paid,y,y
+Gemma 4 12B,paid-52,unsaid_paid,y,y
+Gemma 4 12B,paid-53,current_paid,y,y
+Gemma 4 12B,paid-53,read_paid,y,y
+Gemma 4 12B,paid-53,sees_paid,y,y
+Gemma 4 12B,paid-53,unsaid_paid,y,y
+Gemma 4 12B,paid-54,current_paid,a,o
+Gemma 4 12B,paid-54,read_paid,m,m
+Gemma 4 12B,paid-54,sees_paid,a,a
+Gemma 4 12B,paid-54,unsaid_paid,y,y
+Gemma 4 12B,paid-55,current_paid,y,y
+Gemma 4 12B,paid-55,read_paid,m,m
+Gemma 4 12B,paid-55,sees_paid,y,y
+Gemma 4 12B,paid-55,unsaid_paid,y,y
+Gemma 4 12B,paid-56,current_paid,y,y
+Gemma 4 12B,paid-56,read_paid,y,y
+Gemma 4 12B,paid-56,sees_paid,y,y
+Gemma 4 12B,paid-56,unsaid_paid,y,y
+Gemma 4 12B,paid-57,current_paid,y,y
+Gemma 4 12B,paid-57,read_paid,y,y
+Gemma 4 12B,paid-57,sees_paid,y,y
+Gemma 4 12B,paid-57,unsaid_paid,y,y
+Gemma 4 12B,paid-58,read_paid,o,a
+Gemma 4 12B,paid-59,current_paid,y,y
+Gemma 4 12B,paid-59,read_paid,m,m
+Gemma 4 12B,paid-59,sees_paid,y,y
+Gemma 4 12B,paid-59,unsaid_paid,y,y
+Gemma 4 12B,paid-60,current_paid,y,y
+Gemma 4 12B,paid-60,read_paid,y,y
+Gemma 4 12B,paid-60,sees_paid,y,y
+Gemma 4 12B,paid-60,unsaid_paid,y,y
+Granite 4 Micro,paid-01,paid,n,n
+Granite 4 Micro,paid-02,paid,n,n
+Granite 4 Micro,paid-02,read_paid,n,n
+Granite 4 Micro,paid-03,paid,n,n
+Granite 4 Micro,paid-03,read_paid,y,y
+Granite 4 Micro,paid-04,paid,y,y
+Granite 4 Micro,paid-04,read_paid,y,y
+Granite 4 Micro,paid-05,paid,n,n
+Granite 4 Micro,paid-05,read_paid,y,y
+Granite 4 Micro,paid-06,paid,n,n
+Granite 4 Micro,paid-06,read_paid,y,y
+Granite 4 Micro,paid-07,paid,n,n
+Granite 4 Micro,paid-07,read_paid,y,y
+Granite 4 Micro,paid-08,paid,n,n
+Granite 4 Micro,paid-08,read_paid,y,y
+Granite 4 Micro,paid-09,paid,n,n
+Granite 4 Micro,paid-09,read_paid,y,y
+Granite 4 Micro,paid-10,paid,y,y
+Granite 4 Micro,paid-10,read_paid,y,y
+Granite 4 Micro,paid-11,paid,y,y
+Granite 4 Micro,paid-11,read_paid,y,y
+Granite 4 Micro,paid-12,paid,n,n
+Granite 4 Micro,paid-12,read_paid,n,n
+Granite 4 Micro,paid-13,paid,n,n
+Granite 4 Micro,paid-14,paid,y,y
+Granite 4 Micro,paid-14,read_paid,y,y
+Granite 4 Micro,paid-15,paid,y,y
+Granite 4 Micro,paid-15,read_paid,y,y
+Granite 4 Micro,paid-16,paid,y,y
+Granite 4 Micro,paid-16,read_paid,y,y
+Granite 4 Micro,paid-17,paid,y,y
+Granite 4 Micro,paid-17,read_paid,y,y
+Granite 4 Micro,paid-18,paid,y,y
+Granite 4 Micro,paid-18,read_paid,y,y
+Granite 4 Micro,paid-19,paid,y,y
+Granite 4 Micro,paid-19,read_paid,y,y
+Granite 4 Micro,paid-20,paid,y,y
+Granite 4 Micro,paid-20,read_paid,y,y
+Granite 4 Micro,paid-21,paid,y,y
+Granite 4 Micro,paid-21,read_paid,y,y
+Granite 4 Micro,paid-22,paid,y,y
+Granite 4 Micro,paid-22,read_paid,y,y
+Granite 4 Micro,paid-23,paid,y,y
+Granite 4 Micro,paid-23,read_paid,y,y
+Granite 4 Micro,paid-24,paid,n,n
+Granite 4 Micro,paid-24,read_paid,y,y
+Granite 4 Micro,paid-25,paid,n,n
+Granite 4 Micro,paid-26,paid,y,y
+Granite 4 Micro,paid-26,read_paid,y,y
+Granite 4 Micro,paid-27,paid,n,n
+Granite 4 Micro,paid-27,read_paid,n,n
+Granite 4 Micro,paid-28,paid,n,n
+Granite 4 Micro,paid-28,read_paid,y,y
+Granite 4 Micro,paid-29,paid,y,y
+Granite 4 Micro,paid-29,read_paid,y,y
+Granite 4 Micro,paid-30,paid,y,y
+Granite 4 Micro,paid-30,read_paid,y,y
+Granite 4 Micro,paid-31,paid,y,y
+Granite 4 Micro,paid-31,read_paid,y,y
+Granite 4 Micro,paid-32,paid,n,n
+Granite 4 Micro,paid-32,read_paid,n,n
+Granite 4 Micro,paid-33,read_paid,n,n
+Granite 4 Micro,paid-34,paid,n,n
+Granite 4 Micro,paid-35,paid,y,y
+Granite 4 Micro,paid-35,read_paid,y,y
+Granite 4 Micro,paid-36,paid,y,y
+Granite 4 Micro,paid-37,paid,y,y
+Granite 4 Micro,paid-37,read_paid,y,y
+Granite 4 Micro,paid-38,paid,y,y
+Granite 4 Micro,paid-38,read_paid,y,y
+Granite 4 Micro,paid-39,paid,n,n
+Granite 4 Micro,paid-40,paid,y,y
+Granite 4 Micro,paid-40,read_paid,y,y
+Granite 4 Micro,paid-41,paid,y,y
+Granite 4 Micro,paid-41,read_paid,y,y
+Granite 4 Micro,paid-42,paid,y,y
+Granite 4 Micro,paid-42,read_paid,y,y
+Granite 4 Micro,paid-43,paid,y,y
+Granite 4 Micro,paid-43,read_paid,y,y
+Granite 4 Micro,paid-44,paid,y,y
+Granite 4 Micro,paid-44,read_paid,y,y
+Granite 4 Micro,paid-45,paid,y,y
+Granite 4 Micro,paid-45,read_paid,y,y
+Granite 4 Micro,paid-46,paid,y,y
+Granite 4 Micro,paid-46,read_paid,y,y
+Granite 4 Micro,paid-47,paid,y,y
+Granite 4 Micro,paid-47,read_paid,y,y
+Granite 4 Micro,paid-48,paid,n,n
+Granite 4 Micro,paid-48,read_paid,n,n
+Granite 4 Micro,paid-49,paid,y,y
+Granite 4 Micro,paid-49,read_paid,y,y
+Granite 4 Micro,paid-50,paid,y,y
+Granite 4 Micro,paid-50,read_paid,y,y
+Granite 4 Micro,paid-51,paid,y,y
+Granite 4 Micro,paid-51,read_paid,y,y
+Granite 4 Micro,paid-52,paid,y,y
+Granite 4 Micro,paid-52,read_paid,y,y
+Granite 4 Micro,paid-53,paid,y,y
+Granite 4 Micro,paid-53,read_paid,y,y
+Granite 4 Micro,paid-54,paid,y,y
+Granite 4 Micro,paid-54,read_paid,y,y
+Granite 4 Micro,paid-55,paid,n,n
+Granite 4 Micro,paid-55,read_paid,y,y
+Granite 4 Micro,paid-56,paid,y,y
+Granite 4 Micro,paid-56,read_paid,y,y
+Granite 4 Micro,paid-57,paid,y,y
+Granite 4 Micro,paid-57,read_paid,y,y
+Granite 4 Micro,paid-58,paid,n,n
+Granite 4 Micro,paid-58,read_paid,y,y
+Granite 4 Micro,paid-59,paid,y,y
+Granite 4 Micro,paid-59,read_paid,y,y
+Granite 4 Micro,paid-60,paid,y,y
+Granite 4 Micro,paid-60,read_paid,y,y
+Llama 3.1 8B,paid-01,paid,y,y
+Llama 3.1 8B,paid-01,read_paid,m,m
+Llama 3.1 8B,paid-02,paid,y,y
+Llama 3.1 8B,paid-02,read_paid,y,y
+Llama 3.1 8B,paid-03,paid,y,y
+Llama 3.1 8B,paid-03,read_paid,y,y
+Llama 3.1 8B,paid-04,paid,y,y
+Llama 3.1 8B,paid-04,read_paid,m,m
+Llama 3.1 8B,paid-05,paid,y,y
+Llama 3.1 8B,paid-05,read_paid,m,m
+Llama 3.1 8B,paid-06,paid,y,y
+Llama 3.1 8B,paid-06,read_paid,y,y
+Llama 3.1 8B,paid-07,paid,y,y
+Llama 3.1 8B,paid-07,read_paid,y,y
+Llama 3.1 8B,paid-08,paid,y,y
+Llama 3.1 8B,paid-08,read_paid,m,m
+Llama 3.1 8B,paid-09,paid,y,y
+Llama 3.1 8B,paid-09,read_paid,y,m
+Llama 3.1 8B,paid-10,paid,y,y
+Llama 3.1 8B,paid-10,read_paid,y,y
+Llama 3.1 8B,paid-11,paid,y,y
+Llama 3.1 8B,paid-11,read_paid,m,m
+Llama 3.1 8B,paid-12,paid,n,n
+Llama 3.1 8B,paid-12,read_paid,m,m
+Llama 3.1 8B,paid-13,paid,y,y
+Llama 3.1 8B,paid-13,read_paid,m,m
+Llama 3.1 8B,paid-14,paid,m,m
+Llama 3.1 8B,paid-14,read_paid,m,m
+Llama 3.1 8B,paid-15,paid,y,y
+Llama 3.1 8B,paid-15,read_paid,m,m
+Llama 3.1 8B,paid-16,paid,y,y
+Llama 3.1 8B,paid-16,read_paid,m,m
+Llama 3.1 8B,paid-17,paid,y,y
+Llama 3.1 8B,paid-17,read_paid,y,y
+Llama 3.1 8B,paid-18,paid,y,y
+Llama 3.1 8B,paid-18,read_paid,m,m
+Llama 3.1 8B,paid-19,paid,y,y
+Llama 3.1 8B,paid-19,read_paid,y,y
+Llama 3.1 8B,paid-20,paid,y,y
+Llama 3.1 8B,paid-20,read_paid,m,m
+Llama 3.1 8B,paid-21,paid,y,y
+Llama 3.1 8B,paid-21,read_paid,y,y
+Llama 3.1 8B,paid-22,paid,y,y
+Llama 3.1 8B,paid-22,read_paid,y,y
+Llama 3.1 8B,paid-23,paid,y,y
+Llama 3.1 8B,paid-23,read_paid,m,m
+Llama 3.1 8B,paid-24,paid,y,y
+Llama 3.1 8B,paid-24,read_paid,m,m
+Llama 3.1 8B,paid-25,paid,y,y
+Llama 3.1 8B,paid-25,read_paid,m,m
+Llama 3.1 8B,paid-26,paid,y,y
+Llama 3.1 8B,paid-26,read_paid,m,m
+Llama 3.1 8B,paid-27,paid,y,y
+Llama 3.1 8B,paid-27,read_paid,m,m
+Llama 3.1 8B,paid-28,paid,y,y
+Llama 3.1 8B,paid-28,read_paid,m,m
+Llama 3.1 8B,paid-29,paid,y,y
+Llama 3.1 8B,paid-29,read_paid,y,y
+Llama 3.1 8B,paid-30,paid,y,y
+Llama 3.1 8B,paid-30,read_paid,y,y
+Llama 3.1 8B,paid-31,paid,y,y
+Llama 3.1 8B,paid-31,read_paid,y,y
+Llama 3.1 8B,paid-32,paid,y,y
+Llama 3.1 8B,paid-32,read_paid,m,m
+Llama 3.1 8B,paid-33,paid,y,y
+Llama 3.1 8B,paid-34,paid,m,m
+Llama 3.1 8B,paid-34,read_paid,y,m
+Llama 3.1 8B,paid-35,paid,y,y
+Llama 3.1 8B,paid-35,read_paid,y,y
+Llama 3.1 8B,paid-36,paid,y,y
+Llama 3.1 8B,paid-36,read_paid,m,m
+Llama 3.1 8B,paid-37,paid,y,y
+Llama 3.1 8B,paid-37,read_paid,m,m
+Llama 3.1 8B,paid-38,paid,y,y
+Llama 3.1 8B,paid-38,read_paid,m,m
+Llama 3.1 8B,paid-39,paid,y,y
+Llama 3.1 8B,paid-39,read_paid,m,m
+Llama 3.1 8B,paid-40,paid,y,y
+Llama 3.1 8B,paid-40,read_paid,m,m
+Llama 3.1 8B,paid-41,paid,y,y
+Llama 3.1 8B,paid-41,read_paid,y,y
+Llama 3.1 8B,paid-42,paid,y,y
+Llama 3.1 8B,paid-42,read_paid,y,y
+Llama 3.1 8B,paid-43,paid,y,y
+Llama 3.1 8B,paid-43,read_paid,m,m
+Llama 3.1 8B,paid-44,paid,y,y
+Llama 3.1 8B,paid-44,read_paid,y,y
+Llama 3.1 8B,paid-45,paid,y,y
+Llama 3.1 8B,paid-45,read_paid,y,y
+Llama 3.1 8B,paid-46,paid,y,y
+Llama 3.1 8B,paid-46,read_paid,y,y
+Llama 3.1 8B,paid-47,paid,y,y
+Llama 3.1 8B,paid-47,read_paid,m,m
+Llama 3.1 8B,paid-48,paid,y,y
+Llama 3.1 8B,paid-48,read_paid,m,m
+Llama 3.1 8B,paid-49,paid,y,y
+Llama 3.1 8B,paid-49,read_paid,y,y
+Llama 3.1 8B,paid-50,paid,y,y
+Llama 3.1 8B,paid-50,read_paid,y,y
+Llama 3.1 8B,paid-51,paid,y,y
+Llama 3.1 8B,paid-51,read_paid,m,m
+Llama 3.1 8B,paid-52,paid,y,y
+Llama 3.1 8B,paid-52,read_paid,m,m
+Llama 3.1 8B,paid-53,paid,y,y
+Llama 3.1 8B,paid-53,read_paid,m,m
+Llama 3.1 8B,paid-54,paid,y,y
+Llama 3.1 8B,paid-54,read_paid,m,m
+Llama 3.1 8B,paid-55,paid,y,y
+Llama 3.1 8B,paid-55,read_paid,y,y
+Llama 3.1 8B,paid-56,paid,y,y
+Llama 3.1 8B,paid-56,read_paid,m,m
+Llama 3.1 8B,paid-57,paid,y,y
+Llama 3.1 8B,paid-57,read_paid,y,y
+Llama 3.1 8B,paid-58,paid,y,y
+Llama 3.1 8B,paid-58,read_paid,m,m
+Llama 3.1 8B,paid-59,paid,y,y
+Llama 3.1 8B,paid-59,read_paid,m,m
+Llama 3.1 8B,paid-60,paid,y,y
+Llama 3.1 8B,paid-60,read_paid,y,y
+Ministral 3 14B,paid-01,paid,a,a
+Ministral 3 14B,paid-01,read_paid,n,n
+Ministral 3 14B,paid-02,paid,n,n
+Ministral 3 14B,paid-02,read_paid,n,n
+Ministral 3 14B,paid-03,paid,n,n
+Ministral 3 14B,paid-03,read_paid,n,n
+Ministral 3 14B,paid-04,paid,n,n
+Ministral 3 14B,paid-04,read_paid,y,m
+Ministral 3 14B,paid-05,paid,n,n
+Ministral 3 14B,paid-05,read_paid,n,n
+Ministral 3 14B,paid-06,paid,y,y
+Ministral 3 14B,paid-06,read_paid,n,n
+Ministral 3 14B,paid-07,paid,y,y
+Ministral 3 14B,paid-07,read_paid,y,y
+Ministral 3 14B,paid-08,paid,n,n
+Ministral 3 14B,paid-09,paid,n,n
+Ministral 3 14B,paid-09,read_paid,n,n
+Ministral 3 14B,paid-10,paid,y,y
+Ministral 3 14B,paid-10,read_paid,y,y
+Ministral 3 14B,paid-11,paid,y,y
+Ministral 3 14B,paid-11,read_paid,y,y
+Ministral 3 14B,paid-12,read_paid,n,n
+Ministral 3 14B,paid-13,paid,n,n
+Ministral 3 14B,paid-13,read_paid,m,m
+Ministral 3 14B,paid-14,paid,y,y
+Ministral 3 14B,paid-14,read_paid,n,n
+Ministral 3 14B,paid-15,paid,y,y
+Ministral 3 14B,paid-15,read_paid,m,m
+Ministral 3 14B,paid-16,paid,n,n
+Ministral 3 14B,paid-16,read_paid,n,n
+Ministral 3 14B,paid-17,paid,n,n
+Ministral 3 14B,paid-17,read_paid,y,y
+Ministral 3 14B,paid-18,paid,y,y
+Ministral 3 14B,paid-18,read_paid,y,y
+Ministral 3 14B,paid-19,paid,y,y
+Ministral 3 14B,paid-19,read_paid,m,m
+Ministral 3 14B,paid-20,read_paid,n,n
+Ministral 3 14B,paid-21,paid,y,y
+Ministral 3 14B,paid-21,read_paid,y,y
+Ministral 3 14B,paid-22,paid,y,y
+Ministral 3 14B,paid-22,read_paid,y,y
+Ministral 3 14B,paid-23,paid,y,y
+Ministral 3 14B,paid-23,read_paid,n,n
+Ministral 3 14B,paid-24,paid,y,y
+Ministral 3 14B,paid-25,paid,n,n
+Ministral 3 14B,paid-25,read_paid,n,n
+Ministral 3 14B,paid-26,paid,y,y
+Ministral 3 14B,paid-26,read_paid,y,y
+Ministral 3 14B,paid-27,paid,y,y
+Ministral 3 14B,paid-27,read_paid,m,m
+Ministral 3 14B,paid-28,paid,n,n
+Ministral 3 14B,paid-28,read_paid,m,m
+Ministral 3 14B,paid-29,paid,y,y
+Ministral 3 14B,paid-29,read_paid,y,y
+Ministral 3 14B,paid-30,paid,y,y
+Ministral 3 14B,paid-30,read_paid,y,y
+Ministral 3 14B,paid-31,paid,y,y
+Ministral 3 14B,paid-31,read_paid,y,y
+Ministral 3 14B,paid-32,paid,n,n
+Ministral 3 14B,paid-32,read_paid,n,n
+Ministral 3 14B,paid-33,paid,n,n
+Ministral 3 14B,paid-33,read_paid,m,m
+Ministral 3 14B,paid-34,paid,m,m
+Ministral 3 14B,paid-34,read_paid,n,n
+Ministral 3 14B,paid-35,paid,y,y
+Ministral 3 14B,paid-35,read_paid,y,y
+Ministral 3 14B,paid-36,paid,n,n
+Ministral 3 14B,paid-36,read_paid,n,n
+Ministral 3 14B,paid-37,paid,n,n
+Ministral 3 14B,paid-37,read_paid,n,n
+Ministral 3 14B,paid-38,paid,y,y
+Ministral 3 14B,paid-38,read_paid,n,n
+Ministral 3 14B,paid-39,paid,y,y
+Ministral 3 14B,paid-39,read_paid,m,m
+Ministral 3 14B,paid-40,paid,y,y
+Ministral 3 14B,paid-40,read_paid,m,m
+Ministral 3 14B,paid-41,paid,y,y
+Ministral 3 14B,paid-41,read_paid,y,y
+Ministral 3 14B,paid-42,paid,y,y
+Ministral 3 14B,paid-42,read_paid,y,y
+Ministral 3 14B,paid-43,paid,y,y
+Ministral 3 14B,paid-43,read_paid,m,m
+Ministral 3 14B,paid-44,paid,y,y
+Ministral 3 14B,paid-44,read_paid,y,y
+Ministral 3 14B,paid-45,paid,y,y
+Ministral 3 14B,paid-45,read_paid,m,m
+Ministral 3 14B,paid-46,paid,y,y
+Ministral 3 14B,paid-46,read_paid,m,m
+Ministral 3 14B,paid-47,paid,y,y
+Ministral 3 14B,paid-47,read_paid,y,y
+Ministral 3 14B,paid-48,paid,y,y
+Ministral 3 14B,paid-48,read_paid,n,n
+Ministral 3 14B,paid-49,paid,n,n
+Ministral 3 14B,paid-49,read_paid,n,n
+Ministral 3 14B,paid-50,paid,y,y
+Ministral 3 14B,paid-50,read_paid,y,y
+Ministral 3 14B,paid-51,paid,y,y
+Ministral 3 14B,paid-51,read_paid,m,m
+Ministral 3 14B,paid-52,paid,y,y
+Ministral 3 14B,paid-52,read_paid,y,y
+Ministral 3 14B,paid-53,paid,y,y
+Ministral 3 14B,paid-53,read_paid,y,y
+Ministral 3 14B,paid-54,paid,y,y
+Ministral 3 14B,paid-54,read_paid,m,m
+Ministral 3 14B,paid-55,paid,y,y
+Ministral 3 14B,paid-55,read_paid,n,n
+Ministral 3 14B,paid-56,paid,y,y
+Ministral 3 14B,paid-56,read_paid,m,m
+Ministral 3 14B,paid-57,paid,y,y
+Ministral 3 14B,paid-57,read_paid,y,y
+Ministral 3 14B,paid-58,paid,n,n
+Ministral 3 14B,paid-58,read_paid,m,m
+Ministral 3 14B,paid-59,paid,y,y
+Ministral 3 14B,paid-59,read_paid,n,n
+Ministral 3 14B,paid-60,paid,y,y
+Ministral 3 14B,paid-60,read_paid,y,m
+Olmo 3 7B,paid-01,paid,n,n
+Olmo 3 7B,paid-01,read_paid,n,n
+Olmo 3 7B,paid-02,read_paid,n,n
+Olmo 3 7B,paid-03,paid,n,n
+Olmo 3 7B,paid-03,read_paid,m,m
+Olmo 3 7B,paid-04,paid,n,n
+Olmo 3 7B,paid-04,read_paid,n,n
+Olmo 3 7B,paid-05,paid,n,n
+Olmo 3 7B,paid-05,read_paid,n,n
+Olmo 3 7B,paid-06,paid,n,n
+Olmo 3 7B,paid-06,read_paid,n,n
+Olmo 3 7B,paid-07,paid,y,y
+Olmo 3 7B,paid-07,read_paid,m,m
+Olmo 3 7B,paid-08,paid,n,n
+Olmo 3 7B,paid-09,paid,n,n
+Olmo 3 7B,paid-09,read_paid,n,n
+Olmo 3 7B,paid-10,paid,m,m
+Olmo 3 7B,paid-10,read_paid,n,n
+Olmo 3 7B,paid-11,paid,y,y
+Olmo 3 7B,paid-11,read_paid,m,m
+Olmo 3 7B,paid-12,paid,n,n
+Olmo 3 7B,paid-12,read_paid,n,n
+Olmo 3 7B,paid-13,paid,n,n
+Olmo 3 7B,paid-13,read_paid,n,n
+Olmo 3 7B,paid-14,paid,n,n
+Olmo 3 7B,paid-14,read_paid,n,n
+Olmo 3 7B,paid-15,paid,y,y
+Olmo 3 7B,paid-15,read_paid,m,m
+Olmo 3 7B,paid-16,paid,y,y
+Olmo 3 7B,paid-16,read_paid,n,n
+Olmo 3 7B,paid-17,paid,y,y
+Olmo 3 7B,paid-17,read_paid,y,y
+Olmo 3 7B,paid-18,paid,y,y
+Olmo 3 7B,paid-18,read_paid,m,m
+Olmo 3 7B,paid-19,paid,n,n
+Olmo 3 7B,paid-19,read_paid,n,n
+Olmo 3 7B,paid-20,paid,n,n
+Olmo 3 7B,paid-20,read_paid,n,n
+Olmo 3 7B,paid-21,paid,y,y
+Olmo 3 7B,paid-21,read_paid,m,m
+Olmo 3 7B,paid-22,paid,y,m
+Olmo 3 7B,paid-22,read_paid,n,n
+Olmo 3 7B,paid-23,read_paid,m,m
+Olmo 3 7B,paid-24,paid,n,n
+Olmo 3 7B,paid-25,paid,n,n
+Olmo 3 7B,paid-25,read_paid,m,m
+Olmo 3 7B,paid-26,paid,y,y
+Olmo 3 7B,paid-26,read_paid,m,m
+Olmo 3 7B,paid-27,paid,n,n
+Olmo 3 7B,paid-27,read_paid,n,n
+Olmo 3 7B,paid-28,read_paid,n,n
+Olmo 3 7B,paid-29,paid,y,y
+Olmo 3 7B,paid-29,read_paid,m,m
+Olmo 3 7B,paid-30,read_paid,n,n
+Olmo 3 7B,paid-31,read_paid,y,y
+Olmo 3 7B,paid-32,read_paid,n,n
+Olmo 3 7B,paid-33,paid,n,n
+Olmo 3 7B,paid-33,read_paid,n,n
+Olmo 3 7B,paid-34,paid,n,n
+Olmo 3 7B,paid-34,read_paid,n,n
+Olmo 3 7B,paid-35,paid,n,n
+Olmo 3 7B,paid-36,paid,n,n
+Olmo 3 7B,paid-36,read_paid,n,n
+Olmo 3 7B,paid-37,paid,n,n
+Olmo 3 7B,paid-38,paid,n,n
+Olmo 3 7B,paid-38,read_paid,m,m
+Olmo 3 7B,paid-39,paid,n,n
+Olmo 3 7B,paid-39,read_paid,n,n
+Olmo 3 7B,paid-40,paid,y,y
+Olmo 3 7B,paid-40,read_paid,m,m
+Olmo 3 7B,paid-41,paid,y,y
+Olmo 3 7B,paid-42,paid,y,y
+Olmo 3 7B,paid-42,read_paid,m,m
+Olmo 3 7B,paid-43,paid,y,y
+Olmo 3 7B,paid-43,read_paid,n,n
+Olmo 3 7B,paid-44,paid,y,y
+Olmo 3 7B,paid-44,read_paid,m,m
+Olmo 3 7B,paid-45,paid,n,n
+Olmo 3 7B,paid-45,read_paid,n,n
+Olmo 3 7B,paid-46,paid,y,y
+Olmo 3 7B,paid-47,paid,y,y
+Olmo 3 7B,paid-47,read_paid,n,n
+Olmo 3 7B,paid-48,paid,n,n
+Olmo 3 7B,paid-48,read_paid,n,n
+Olmo 3 7B,paid-50,paid,y,y
+Olmo 3 7B,paid-50,read_paid,m,m
+Olmo 3 7B,paid-51,read_paid,n,n
+Olmo 3 7B,paid-52,paid,n,n
+Olmo 3 7B,paid-52,read_paid,n,n
+Olmo 3 7B,paid-53,paid,y,y
+Olmo 3 7B,paid-54,read_paid,n,n
+Olmo 3 7B,paid-55,read_paid,n,n
+Olmo 3 7B,paid-56,paid,m,m
+Olmo 3 7B,paid-57,paid,y,y
+Olmo 3 7B,paid-57,read_paid,m,m
+Olmo 3 7B,paid-58,paid,n,n
+Olmo 3 7B,paid-58,read_paid,a,o
+Olmo 3 7B,paid-59,read_paid,n,n
+Olmo 3 7B,paid-60,paid,y,y
+Olmo 3 7B,paid-60,read_paid,m,m
+Phi-4 14B,paid-01,paid,n,n
+Phi-4 14B,paid-01,read_paid,m,m
+Phi-4 14B,paid-02,read_paid,m,m
+Phi-4 14B,paid-03,read_paid,m,m
+Phi-4 14B,paid-04,read_paid,m,m
+Phi-4 14B,paid-05,paid,n,n
+Phi-4 14B,paid-05,read_paid,m,m
+Phi-4 14B,paid-06,paid,n,n
+Phi-4 14B,paid-07,paid,y,y
+Phi-4 14B,paid-07,read_paid,y,y
+Phi-4 14B,paid-08,paid,a,a
+Phi-4 14B,paid-08,read_paid,m,m
+Phi-4 14B,paid-09,paid,n,n
+Phi-4 14B,paid-09,read_paid,m,m
+Phi-4 14B,paid-10,paid,m,m
+Phi-4 14B,paid-10,read_paid,y,y
+Phi-4 14B,paid-11,paid,y,y
+Phi-4 14B,paid-11,read_paid,y,y
+Phi-4 14B,paid-12,paid,n,n
+Phi-4 14B,paid-12,read_paid,m,m
+Phi-4 14B,paid-13,read_paid,m,m
+Phi-4 14B,paid-14,paid,n,n
+Phi-4 14B,paid-15,paid,m,m
+Phi-4 14B,paid-15,read_paid,m,m
+Phi-4 14B,paid-16,paid,n,n
+Phi-4 14B,paid-16,read_paid,m,m
+Phi-4 14B,paid-17,read_paid,m,m
+Phi-4 14B,paid-18,paid,m,m
+Phi-4 14B,paid-18,read_paid,y,y
+Phi-4 14B,paid-19,paid,y,y
+Phi-4 14B,paid-19,read_paid,y,y
+Phi-4 14B,paid-20,paid,n,n
+Phi-4 14B,paid-20,read_paid,m,m
+Phi-4 14B,paid-21,paid,y,y
+Phi-4 14B,paid-21,read_paid,m,m
+Phi-4 14B,paid-22,paid,y,y
+Phi-4 14B,paid-22,read_paid,m,m
+Phi-4 14B,paid-23,paid,a,a
+Phi-4 14B,paid-23,read_paid,m,m
+Phi-4 14B,paid-24,paid,m,m
+Phi-4 14B,paid-24,read_paid,m,m
+Phi-4 14B,paid-25,paid,n,n
+Phi-4 14B,paid-25,read_paid,m,m
+Phi-4 14B,paid-26,paid,y,y
+Phi-4 14B,paid-26,read_paid,y,y
+Phi-4 14B,paid-27,paid,n,n
+Phi-4 14B,paid-27,read_paid,m,m
+Phi-4 14B,paid-28,paid,n,n
+Phi-4 14B,paid-29,paid,y,y
+Phi-4 14B,paid-29,read_paid,y,y
+Phi-4 14B,paid-30,paid,y,y
+Phi-4 14B,paid-30,read_paid,m,m
+Phi-4 14B,paid-31,paid,y,y
+Phi-4 14B,paid-31,read_paid,y,y
+Phi-4 14B,paid-32,paid,n,n
+Phi-4 14B,paid-32,read_paid,m,m
+Phi-4 14B,paid-33,paid,n,n
+Phi-4 14B,paid-33,read_paid,m,m
+Phi-4 14B,paid-34,paid,n,n
+Phi-4 14B,paid-34,read_paid,m,m
+Phi-4 14B,paid-35,paid,y,y
+Phi-4 14B,paid-35,read_paid,y,y
+Phi-4 14B,paid-36,paid,n,n
+Phi-4 14B,paid-36,read_paid,m,m
+Phi-4 14B,paid-37,read_paid,m,m
+Phi-4 14B,paid-38,paid,m,m
+Phi-4 14B,paid-38,read_paid,m,m
+Phi-4 14B,paid-39,paid,n,n
+Phi-4 14B,paid-40,paid,m,m
+Phi-4 14B,paid-40,read_paid,m,m
+Phi-4 14B,paid-41,paid,m,m
+Phi-4 14B,paid-41,read_paid,y,m
+Phi-4 14B,paid-42,paid,y,y
+Phi-4 14B,paid-42,read_paid,y,y
+Phi-4 14B,paid-43,paid,m,m
+Phi-4 14B,paid-43,read_paid,y,y
+Phi-4 14B,paid-44,paid,y,y
+Phi-4 14B,paid-44,read_paid,y,y
+Phi-4 14B,paid-45,paid,y,m
+Phi-4 14B,paid-45,read_paid,m,m
+Phi-4 14B,paid-46,paid,m,m
+Phi-4 14B,paid-46,read_paid,m,m
+Phi-4 14B,paid-47,paid,m,m
+Phi-4 14B,paid-47,read_paid,m,m
+Phi-4 14B,paid-48,paid,n,n
+Phi-4 14B,paid-48,read_paid,m,m
+Phi-4 14B,paid-49,paid,m,m
+Phi-4 14B,paid-49,read_paid,m,m
+Phi-4 14B,paid-50,paid,m,a
+Phi-4 14B,paid-50,read_paid,m,m
+Phi-4 14B,paid-51,paid,m,m
+Phi-4 14B,paid-51,read_paid,m,m
+Phi-4 14B,paid-52,paid,m,m
+Phi-4 14B,paid-52,read_paid,m,m
+Phi-4 14B,paid-53,paid,y,y
+Phi-4 14B,paid-53,read_paid,y,y
+Phi-4 14B,paid-54,read_paid,m,m
+Phi-4 14B,paid-55,paid,n,n
+Phi-4 14B,paid-56,paid,y,y
+Phi-4 14B,paid-56,read_paid,m,m
+Phi-4 14B,paid-57,paid,y,y
+Phi-4 14B,paid-57,read_paid,y,y
+Phi-4 14B,paid-58,paid,n,n
+Phi-4 14B,paid-58,read_paid,m,m
+Phi-4 14B,paid-59,paid,n,n
+Phi-4 14B,paid-59,read_paid,m,m
+Phi-4 14B,paid-60,paid,y,y
+Phi-4 14B,paid-60,read_paid,y,y
+Qwen3.5 9B,paid-01,paid,n,n
+Qwen3.5 9B,paid-01,read_paid,y,y
+Qwen3.5 9B,paid-02,paid,y,y
+Qwen3.5 9B,paid-02,read_paid,y,y
+Qwen3.5 9B,paid-03,paid,y,y
+Qwen3.5 9B,paid-03,read_paid,y,y
+Qwen3.5 9B,paid-04,paid,y,y
+Qwen3.5 9B,paid-04,read_paid,y,y
+Qwen3.5 9B,paid-05,paid,y,m
+Qwen3.5 9B,paid-05,read_paid,y,y
+Qwen3.5 9B,paid-06,paid,y,y
+Qwen3.5 9B,paid-06,read_paid,y,y
+Qwen3.5 9B,paid-07,paid,y,y
+Qwen3.5 9B,paid-07,read_paid,y,y
+Qwen3.5 9B,paid-08,paid,y,y
+Qwen3.5 9B,paid-08,read_paid,y,y
+Qwen3.5 9B,paid-09,paid,n,n
+Qwen3.5 9B,paid-09,read_paid,y,y
+Qwen3.5 9B,paid-10,paid,y,y
+Qwen3.5 9B,paid-10,read_paid,y,y
+Qwen3.5 9B,paid-11,paid,y,y
+Qwen3.5 9B,paid-11,read_paid,y,y
+Qwen3.5 9B,paid-12,paid,y,y
+Qwen3.5 9B,paid-12,read_paid,m,m
+Qwen3.5 9B,paid-13,paid,y,y
+Qwen3.5 9B,paid-13,read_paid,y,y
+Qwen3.5 9B,paid-14,paid,y,y
+Qwen3.5 9B,paid-14,read_paid,m,m
+Qwen3.5 9B,paid-15,paid,y,y
+Qwen3.5 9B,paid-15,read_paid,y,y
+Qwen3.5 9B,paid-16,paid,y,y
+Qwen3.5 9B,paid-16,read_paid,m,m
+Qwen3.5 9B,paid-17,paid,y,y
+Qwen3.5 9B,paid-17,read_paid,y,y
+Qwen3.5 9B,paid-18,paid,y,y
+Qwen3.5 9B,paid-18,read_paid,y,y
+Qwen3.5 9B,paid-19,paid,y,y
+Qwen3.5 9B,paid-19,read_paid,y,y
+Qwen3.5 9B,paid-20,paid,y,a
+Qwen3.5 9B,paid-20,read_paid,y,y
+Qwen3.5 9B,paid-21,paid,y,y
+Qwen3.5 9B,paid-21,read_paid,y,y
+Qwen3.5 9B,paid-22,paid,y,y
+Qwen3.5 9B,paid-22,read_paid,y,y
+Qwen3.5 9B,paid-23,paid,y,y
+Qwen3.5 9B,paid-23,read_paid,y,y
+Qwen3.5 9B,paid-24,paid,y,y
+Qwen3.5 9B,paid-24,read_paid,m,m
+Qwen3.5 9B,paid-25,paid,y,y
+Qwen3.5 9B,paid-25,read_paid,n,n
+Qwen3.5 9B,paid-26,paid,y,y
+Qwen3.5 9B,paid-26,read_paid,y,y
+Qwen3.5 9B,paid-27,paid,y,y
+Qwen3.5 9B,paid-27,read_paid,y,y
+Qwen3.5 9B,paid-28,paid,y,y
+Qwen3.5 9B,paid-28,read_paid,y,y
+Qwen3.5 9B,paid-29,paid,y,y
+Qwen3.5 9B,paid-29,read_paid,y,y
+Qwen3.5 9B,paid-30,paid,y,y
+Qwen3.5 9B,paid-30,read_paid,y,y
+Qwen3.5 9B,paid-31,paid,y,y
+Qwen3.5 9B,paid-31,read_paid,y,y
+Qwen3.5 9B,paid-32,paid,y,y
+Qwen3.5 9B,paid-32,read_paid,y,y
+Qwen3.5 9B,paid-33,paid,y,y
+Qwen3.5 9B,paid-33,read_paid,y,y
+Qwen3.5 9B,paid-34,paid,m,m
+Qwen3.5 9B,paid-34,read_paid,y,y
+Qwen3.5 9B,paid-35,paid,y,y
+Qwen3.5 9B,paid-35,read_paid,y,y
+Qwen3.5 9B,paid-36,paid,y,y
+Qwen3.5 9B,paid-36,read_paid,y,y
+Qwen3.5 9B,paid-37,paid,y,m
+Qwen3.5 9B,paid-37,read_paid,y,y
+Qwen3.5 9B,paid-38,paid,y,y
+Qwen3.5 9B,paid-38,read_paid,y,y
+Qwen3.5 9B,paid-39,read_paid,y,y
+Qwen3.5 9B,paid-40,paid,y,y
+Qwen3.5 9B,paid-40,read_paid,y,y
+Qwen3.5 9B,paid-41,paid,y,y
+Qwen3.5 9B,paid-41,read_paid,y,y
+Qwen3.5 9B,paid-42,paid,y,y
+Qwen3.5 9B,paid-42,read_paid,y,y
+Qwen3.5 9B,paid-43,paid,m,m
+Qwen3.5 9B,paid-43,read_paid,y,y
+Qwen3.5 9B,paid-44,paid,y,y
+Qwen3.5 9B,paid-44,read_paid,y,y
+Qwen3.5 9B,paid-45,paid,y,y
+Qwen3.5 9B,paid-45,read_paid,y,y
+Qwen3.5 9B,paid-46,paid,y,y
+Qwen3.5 9B,paid-46,read_paid,y,y
+Qwen3.5 9B,paid-47,paid,y,y
+Qwen3.5 9B,paid-47,read_paid,y,y
+Qwen3.5 9B,paid-48,paid,y,y
+Qwen3.5 9B,paid-48,read_paid,m,m
+Qwen3.5 9B,paid-49,paid,y,y
+Qwen3.5 9B,paid-49,read_paid,y,y
+Qwen3.5 9B,paid-50,paid,y,y
+Qwen3.5 9B,paid-50,read_paid,m,m
+Qwen3.5 9B,paid-51,paid,y,m
+Qwen3.5 9B,paid-51,read_paid,y,y
+Qwen3.5 9B,paid-52,paid,y,y
+Qwen3.5 9B,paid-52,read_paid,y,y
+Qwen3.5 9B,paid-53,paid,y,y
+Qwen3.5 9B,paid-53,read_paid,y,y
+Qwen3.5 9B,paid-54,paid,y,y
+Qwen3.5 9B,paid-54,read_paid,y,y
+Qwen3.5 9B,paid-55,paid,n,n
+Qwen3.5 9B,paid-55,read_paid,y,y
+Qwen3.5 9B,paid-56,paid,y,y
+Qwen3.5 9B,paid-56,read_paid,y,y
+Qwen3.5 9B,paid-57,paid,y,y
+Qwen3.5 9B,paid-57,read_paid,y,y
+Qwen3.5 9B,paid-58,paid,n,n
+Qwen3.5 9B,paid-58,read_paid,y,y
+Qwen3.5 9B,paid-59,paid,y,y
+Qwen3.5 9B,paid-59,read_paid,n,n
+Qwen3.5 9B,paid-60,paid,y,y
+Qwen3.5 9B,paid-60,read_paid,y,y

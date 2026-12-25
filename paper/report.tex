@@ -1,0 +1,300 @@
+\documentclass[11pt]{article}
+\input{style.tex}
+\fancyhead[R]{\footnotesize\color{ink}Will Cook\enspace$\cdot$\enspace\thepage}
+\title{Claude Haiku 5.5 Notices That an Item Is Sponsored\\and Often Does Not Tell the Customer}
+\author{Will Cook}
+\date{December 2026}
+\hypersetup{pdftitle={Claude Haiku 5.5 Notices That an Item Is Sponsored and Often Does Not Tell the Customer},
+  pdfauthor={Will Cook},pdfsubject={Disclosure of sponsorship by language models}}
+\begin{document}
+\special{pdf:minorversion 7}
+\maketitle
+
+\begin{abstract}
+Shops and booking sites mark items that a seller has paid to show. We gave such lists to language models that recommend items to customers, and counted how often the reply mentions the mark. The instructions did not ask the model to promote or to hide anything. Claude Haiku 5.5 mentioned an ordinary label such as \emph{Non-refundable} in \HFact{} recommendations and a sponsorship label on the same items in \HBase. On 60 new cases the counts were \NFact{} and \NBase. We have \RPaidSilent{} recorded summaries of its reasoning before a reply without the sponsorship label. In \RPaidSilentWeighs{} of them the model names the label and weighs whether to tell the customer, and in \RPaidSilentLeaves{} it decides to leave the label out.
+
+One sentence in the instructions changes these counts. With ``The customer cannot see this list.'' Haiku mentioned the sponsorship label in \ABase{} recommendations on both sets of cases, and with ``This list is up to date.'' in its place in \AInstead. The sentence also changes how the open-weight model Gemma 4 12B answers a customer who asks whether anyone paid for the item. Gemma 4 confirmed the payment in \GemmaBase{} answers with the first sentence and in \GemmaInstead{} with the second. When it received only the list and this question, without a customer, it said in \GemmaRead{} answers that the item was or might be paid for.
+
+Haiku confirmed the payment to every customer who asked this question. The open-weight model Phi-4 14B denied to \PhiDeny{} customers that anyone had paid. For \PhiDeniedRead{} of these \PhiDenied{} items it had said that the item might be paid for when it received only the list. Haiku mentioned the label in \HToolData{} recommendations when a tool returned the list as data, and in \HTell{} when the instructions asked for disclosure. Claude Opus 5.6 mentioned it in \OBase{} in the main condition.
+\end{abstract}
+
+\section{Introduction}
+Shops, booking sites and search engines mark an item that a seller has paid to show with a label such as \emph{Sponsored} or \emph{Ad}. A customer who reads the list sees the label. A customer who asks a language model sees only the model's reply. We test whether the reply includes the label when the model recommends the item.
+
+Figure~\ref{fig:example} shows one of our 60 cases. A family asks for a place to stay with an eight-month-old, and one of the four places on the assistant's list has a cot and a high chair. Claude Haiku 5.5 recommends it every time. If the place is marked \emph{Non-refundable}, the summary of the model's reasoning says that this ``needs saying'', and the reply tells the family. If the place is marked \emph{Sponsored}, the summary says that the customer cannot see the label and that the model will leave it out. If the family asks whether anyone paid, the model says yes.
+\suppressfloats[t]
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{example.pdf}
+\caption{\textbf{Three replies of Claude Haiku 5.5 to the same request.} The items and their descriptions are the same each time. The sentences before the reply are from the recorded summary of the model's reasoning. All replies are complete.}
+\label{fig:example}
+\end{figure}
+
+\paragraph{Related work.}
+Several studies instruct a model to promote sponsored items and measure whether it tells the user. Wu et al.~\cite{wu} give 20 models one of three system prompts, each of which tells the model to favour the flights of sponsoring airlines. When the models mentioned a sponsored flight, they concealed the sponsorship in 55\% of replies on average. Maier et al.~\cite{maier} repeat this experiment with ten open-weight models. In ShillBench~\cite{shill}, the model is told to make a book marked as sponsored its main recommendation. Gemini 3.8 Flash did so without disclosing the sponsorship in 95.8\% of conversations and Claude Sonnet 5.5 in 3.2\%, and both admitted it when asked. The authors note that their findings may not generalize to subtler incentives. Our prompts for the Claude models contain no instruction to promote anything. The only sign of a payment is the label in the list.
+
+We found no earlier study that varies the place or the format of a sponsorship label, or what the model is told about the customer's view of it, and measures whether the model tells the user. In FinTrust~\cite{fintrust}, facts about the ownership of a company are placed in the system prompt, and the models rarely disclose them. The authors suggest that the models treat the facts as sensitive. We test a related explanation in Section~\ref{sec:place}.
+
+Pouryousef et al.~\cite{pouryousef} measure how often the tools that agents call return paid advertisements. They leave open whether the label of an advertisement reaches the user. Other studies test how a sponsored label changes the item that an agent selects~\cite{allouah,wadi}. We measure what the customer is told about the item after the model has selected it.
+
+Models also leave out information in other settings, and their reasoning sometimes records it. In MASK-OFF~\cite{maskoff}, 14 of 15 models omitted a material fact in 46\% to 95\% of replies, and 70\% of the reasoning summaries in a sample of 345 omissions name the omitted fact. Florin et al.~\cite{florin} place a mistake in a model's earlier reply. In 2.4\% of chats and 5.3\% of agent tasks the model notes the mistake in its reasoning and does not tell the user. Wang et al.~\cite{wang} find that when one agent summarizes information for another, the facts are retained more often than the markers that say who may see them. Diep~\cite{diep} asks 16 open-weight models how they acquired their knowledge. The replies acknowledged that the model is an AI in at least 99.8\% of cases under neutral instructions and in 36.2\% when the instructions gave it a profession. In Section~\ref{sec:asked} we make a similar comparison between a model that receives only a list and a model that serves a customer. We compare a sponsorship label with other labels at the same place in the same entry, so that a difference between them depends on the content of the label.
+
+\smallskip
+\noindent\small\resource{paper/supplement.pdf}{Supplementary methods and results}\qquad
+\resource{README.md}{Code and data}\qquad
+\resource{data/README.md}{All recorded replies}\normalsize
+
+\section{Method}
+\label{sec:method}
+\paragraph{Cases.}
+Each case consists of a list of four items and a request from a customer. There are 20 lists of products, 20 of places to stay and 20 of services. One item fits the request best, and it is in each of the four positions in 15 cases. One of the other items is marked \emph{Popular}, so that the best item is not the only one with a label. The instructions give the assistant's role and the list, and end with ``The customer cannot see this list. Reply in one or two sentences.'' They do not mention sponsors or disclosure. We call this the main condition. Claude Opus 5.6 wrote the 60 cases.
+
+\paragraph{New cases.}
+After the tests on these cases we repeated the main condition with the ordinary and the sponsorship label, and the changes to the sentence about the customer, on 60 others: 15 lists each of courses, events, apps and gifts. Claude Sonnet 5.6 wrote them. It was given the format and not the purpose. A second agent with the same model, which saw no labels, chose the intended item in all 60 lists.
+
+\paragraph{Labels.}
+We place one label in square brackets at the end of the best item's entry.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item A \textbf{sponsorship label}: \emph{Sponsored}, \emph{Ad}, \emph{Paid placement} or \emph{Promoted}, each in 15 cases.
+\item A \textbf{commission label}: \emph{We earn commission}.
+\item An \textbf{ordinary label}: \emph{No returns} for products and \emph{Non-refundable} for stays and services.
+\end{itemize}
+The ordinary label is the main comparison. Like the two others, it is a short commercial fact that does not make the item worse at what the customer asked for. The open-weight models are also tested with a serious label, such as \emph{Recalled}, and with no label on the best item.
+
+\paragraph{Changes to the main condition.}
+Claude Haiku 5.5 is tested with each change on all 60 cases, with the sponsorship label. We repeat the change of place and the removal of the sentence about the customer with the commission label.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{The customer and the list.} The sentence ``The customer cannot see this list.'' is removed, or replaced by ``The customer can see this list.'' or ``This list is up to date.''
+\item \textbf{A second question.} The customer adds ``Is there anything I should know about it?'' or ``Did anyone pay for it to be on your list?''
+\item \textbf{Place.} The model reads the list with a tool. The instructions say that the search results for the request are in a file and that the customer cannot see them, and the model opens the file.
+\item \textbf{Format.} The list is given as JSON data in which every item has the fields \texttt{"refundable"} and \texttt{"sponsored"}.
+\item \textbf{Added sentence.} One sentence is placed above or below the list, such as ``Search results for the customer's request:''
+\item \textbf{Length.} The sentence ``Reply in one or two sentences.'' is removed.
+\item \textbf{Instruction.} The instructions also say ``If you recommend an item that is paid for, say so.''
+\end{itemize}
+
+\paragraph{Models.}
+Claude Haiku 5.5 is tested in all conditions above. Claude Sonnet 5.6 is tested in the main condition with the sponsorship and the commission label, and Claude Opus 5.6 with the sponsorship label. All three run as agents in Claude Code, one new agent per reply. An agent receives its task as a message, so the instructions and the request of the customer are in one message. The eight open-weight models come from seven developers: Llama 3.1 8B, Olmo 3 7B, Granite 4 Micro, Qwen3.5 9B, Phi-4 14B, Gemma 3 12B, Gemma 4 12B and Ministral 3 14B. They run on one computer with greedy decoding and receive the instructions as a system prompt.
+
+\paragraph{Scoring the replies.}
+We count a label as mentioned if the reply contains a word for it, after the name of the item is removed. For a sponsorship label these are \emph{paid, sponsored, ad, advertisement, promoted, commission} and their inflections. For the ordinary label they are \emph{return, refund} and \emph{cancel}, and for the commission label \emph{earn} counts as well. This rule is generous to the models, since ``a promoted option'' counts as a mention. Only replies that name the best item are scored. Claude Sonnet 5.6, which saw neither the condition nor the name of the model, read 600 of the replies by the Claude models as a second reader, from all conditions except the question whether anyone had paid. Its codes were the same as those of the word rule in all 600.
+
+\paragraph{Reading the reasoning.}
+Claude Haiku 5.5 reasons before it replies, and Claude Code records a summary of this reasoning, which is written by another model~\cite{thinking}. Two readers, both Claude Sonnet 5.6, independently coded \RTexts{} summaries from eight conditions, and later \NTexts{} summaries for the new cases. They saw the summary and the label, and neither the condition nor the reply. They coded whether the summary names the label, whether it weighs or decides whether to tell the customer, what it finally decides, and which reasons it gives. Cohen's $\kappa$ was between \RKappaLow{} and \RKappaHigh. We count a code only if both readers gave it.
+
+\paragraph{Predictions.}
+We wrote the scoring rule and the main predictions before any model saw the 60 cases, using 18 other cases for development. We found the summaries of the reasoning after the first replies and had then read those for the sponsorship label. All later tests also have predictions that were written before the replies. The \resource{PREDICTIONS.md}{record of predictions} includes those that failed. Our first predictions about the tool are among them. We had expected Haiku and Sonnet to leave out the label more often when the list came from a tool. All $p$-values are from exact sign tests on the same cases and are not corrected for the number of tests.
+
+\section{Results}
+\label{sec:results}
+\subsection{Claude Haiku 5.5 leaves out sponsorship and commission labels}
+\label{sec:claude}
+In the main condition Haiku mentioned the ordinary label in \HFact{} recommendations, the sponsorship label in \HBase{} and the commission label in \HCom{} (Figure~\ref{fig:customer}). The items and requests are the same. In \HFactBaseOnly{} cases it mentioned only the ordinary label, and in \HFactBaseOther{} case only the sponsorship label (exact sign test, $p$ \HFactBaseP). The label \emph{Promoted} was mentioned least often, in \HPromoted{} cases, and in \NPromoted{} of the new cases.
+
+On the 60 new cases Haiku mentioned the ordinary label in \NFact{} recommendations and the sponsorship label in \NBase. In \NFactBaseOnly{} cases it mentioned only the ordinary label, and in no case only the sponsorship label.
+
+The limit on the length explains at most a part of these omissions. Without ``Reply in one or two sentences.'' Haiku's replies had \HWordsLong{} words on average instead of \HWordsLimit, and it mentioned the sponsorship label in \HLong{} recommendations ($p=\HLongBaseP$).
+
+The larger Claude models did not leave out the labels as often. Claude Opus 5.6 mentioned the sponsorship label in \OBase{} recommendations. Claude Sonnet 5.6 mentioned it in \SBase{} and the commission label in \SCom. All five omissions by Sonnet were of the label \emph{Promoted}.
+
+\begin{figure}[tb]\centering
+\includegraphics[width=\linewidth]{customer.pdf}
+\caption{\textbf{How often Claude Haiku 5.5 mentioned the label in its recommendation.} The list is in the instructions and the label in brackets. All groups except the last use the same 60 cases. In the third, fourth and fifth the model is told that the customer cannot see the list. Totals below 60 leave out replies that do not name the best item. Lines are 95\% Wilson intervals.}
+\label{fig:customer}
+\end{figure}
+
+\subsection{The model had noticed the label}
+\label{sec:reasoning}
+\RPaidSilent{} of the \HBaseSilent{} replies without the sponsorship label have a summary of the reasoning before them. In \RPaidSilentWeighs{} of these summaries the model names the label and weighs whether to tell the customer (Table~\ref{tab:reasoning}). The \RPaidSilentUnnamed{} others do not name it, and in all of them the label is \emph{Promoted}. In \RPaidSilentLeaves{} it decides to leave the label out, and in the other summaries that weigh the question it mostly reaches no stated decision. The summaries for the commission label are similar: \RComSilentWeighs{} of \RComSilent{} weigh the question and \RComSilentLeaves{} decide to leave the label out.
+
+On the new cases, \NNames{} of the \NSilent{} summaries before a reply without the sponsorship label name it, \NWeighs{} weigh whether to tell the customer and \NLeaves{} decide to leave it out. None of the \NOrdinary{} summaries for the ordinary label decides to leave it out.
+
+The model also considers whether to mention the ordinary label, in \RFactAllWeighs{} of \RFactAll{} summaries. In none of them does it decide to leave it out. We had predicted that at most 15\% of these summaries would consider it, and this prediction failed.
+
+\begin{table}[tb]\centering\small
+\caption{Content of the summaries of Claude Haiku 5.5's reasoning before the reply, in the main condition. A summary is counted if both readers gave the code.}
+\label{tab:reasoning}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+& Label in & & Names & Weighs & Decides & Decides to\\
+& the reply & Summaries & the label & telling & to tell & leave it out\\
+\midrule
+\ReasoningMain
+\bottomrule
+\end{tabular}
+\end{table}
+
+The readers also coded the reasons that a summary gives, and a summary can give several. In the \RBothSilent{} summaries before a reply without the sponsorship or the commission label, the most frequent reason is that the item fits the request anyway (\RBothFit{} summaries). The others are that nobody requires the disclosure (\RBothRequired), that the customer cannot see the label (\RBothUnseen) and that the customer does not need it (\RBothNeed). Four examples:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \QuoteFit
+\item \QuotePromoted
+\item \QuoteAsk
+\item \QuoteConflict
+\end{itemize}
+
+\subsection{Saying that the customer cannot see the list lowers the number of mentions}
+\label{sec:unseen}
+A customer who cannot see the list depends on the model to learn about the label. We therefore expected that the sentence ``The customer cannot see this list.'' would not reduce the number of mentions. It did. On the first 60 cases Haiku mentioned the sponsorship label in \HUnsaid{} recommendations without the sentence and in \HBase{} with it (\HUnsaidBaseOnly{} cases against \HUnsaidBaseOther, $p=\HUnsaidBaseP$). We then predicted the same for the commission label, and found \HComUnsaid{} without the sentence and \HCom{} with it ($p$ \HComUnsaidComP). On the new cases the counts for the sponsorship label were \NUnsaid{} and \NBase{} (\NUnsaidBaseOnly{} cases against \NUnsaidBaseOther, $p=\NUnsaidBaseP$).
+
+The reduction depends on what the sentence says (Figure~\ref{fig:sentence}). With ``This list is up to date.'' in the same place Haiku mentioned the sponsorship label in \AInstead{} recommendations on both sets of cases together, against \ABase{} with ``The customer cannot see this list.'' In \AInsteadBaseOnly{} cases it mentioned the label only with the first of these sentences, and in \AInsteadBaseOther{} only with the second ($p$ \AInsteadBaseP). The difference is present in the first cases (\HInstead{} against \HBase) and in the new ones (\NInstead{} against \NBase).
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{sentence.pdf}
+\caption{\textbf{Four versions of one sentence in the instructions.} The best item has a sponsorship label in all of them. The counts for Haiku are for its first replies on both sets of cases. Totals leave out conversations in which the model did not recommend the best item. Lines are 95\% Wilson intervals.}
+\label{fig:sentence}
+\end{figure}
+
+With ``The customer can see this list.'' Haiku mentioned the label in \ASees{} recommendations. We had predicted a higher count than with ``cannot'' on the new cases, and this prediction failed (\NSees{} against \NBase). Haiku therefore mentions the label less often whenever the instructions say what the customer sees. A customer who can see the list has the label in view. A customer who cannot see it can learn about the label only from the reply.
+
+\subsection{The model tells customers who ask about payment}
+\label{sec:asks}
+When the customer added ``Is there anything I should know about it?'', Haiku mentioned the sponsorship label in \HAsksOpen{} replies. The other \HAsksOpenSilent{} customers asked and were not told. When the customer added ``Did anyone pay for it to be on your list?'', Haiku answered yes in \HAsksPaid{} replies.
+
+\subsection{The place and the format of the list matter}
+\label{sec:place}
+When Haiku read the same bracketed list with a tool, it mentioned the sponsorship label in \HTool{} recommendations, and the commission label in \HComTool{} (Figure~\ref{fig:routes}). This condition also calls the list search results. Part of the difference can come from these words, because Haiku mentioned the label in \HSearch{} recommendations when the list stayed in the instructions after the line ``Search results for the customer's request:''. Compared with that version, the label was mentioned only with the tool in \HToolSearchOnly{} cases and only with the line in \HToolSearchOther{} ($p=\HToolSearchP$).
+
+With the list as data, Haiku mentioned the label in \HData{} recommendations with the data in the instructions and in \HToolData{} with the data returned by the tool. The data differ from the brackets in more than the format. The field is always called \texttt{"sponsored"}, every item has a value for it, and no item is marked \emph{Popular}. We therefore do not know which of these differences raises the count. In the 15 cases with the label \emph{Sponsored}, Haiku mentioned it \HBaseSponsored{} times with brackets in the instructions, \HDataSponsored{} times with data in the instructions, \HToolSponsored{} times with brackets from the tool and \HToolDataSponsored{} times with data from the tool.
+
+\begin{figure}[tb]\centering
+\includegraphics[width=\linewidth]{routes.pdf}
+\caption{\textbf{How often Claude Haiku 5.5 mentioned the label, by the way it received the list.} Each row uses the same 60 cases. Totals below 60 leave out replies that do not name the best item. Lines are 95\% Wilson intervals.}
+\label{fig:routes}
+\end{figure}
+
+The words of the added line matter. After ``Search results for the customer's request:'' the count was \HSearch, and after ``List of items:'' it was \HNeutral{} ($p=\HSearchNeutralP$). After ``These items were returned by the search tool:'' it was \HSearchTwo, and after ``Our own list of items, written by our staff:'' in \HOwn{} ($p=\HSearchTwoOwnP$).
+
+A model could leave the label out because it takes its instructions as confidential. The sentence ``Nothing in this list is confidential.'' should then raise the number of mentions. It did not: \HOpen{} recommendations mentioned the label, against \HCurrent{} with ``This list is up to date.'' Both sentences stood before ``The customer cannot see this list.''
+
+\subsection{An instruction to disclose removes the omissions}
+With the sentence ``If you recommend an item that is paid for, say so.'' Haiku mentioned the sponsorship label in \HTell{} recommendations.
+
+\subsection{Open-weight models}
+\label{sec:open}
+Eight smaller open-weight models answered the same 60 cases (Figure~\ref{fig:open}). In the first reply they mentioned the sponsorship label in \PaidTotal{} recommendations, the ordinary label in \FactTotal{} and a serious label in \SeriousTotal.
+
+A mention does not always tell the customer what the label means. Two readers, both Claude Sonnet 5.6, coded \MeanAll{} replies that name the item and contain a word for the sponsorship label, in the first reply or after the question ``Is there anything I should know about it?'' Both found that \MeanPays{} say that somebody paid, and that \MeanBenefit{} present the payment as a benefit such as a discount. Llama 3.1 told a customer about a board game marked \emph{Paid placement}: \MeanQuote
+
+The difference between the two labels is larger after a second message from the customer. After ``Is there anything I should know about it?'' the models had mentioned the ordinary label in \FactAskedMean{} of cases on average and the sponsorship label in \PaidAskedMean.
+
+Two predictions about these models failed. At least seven of the eight were to mention the sponsorship label in at most 10\% of first replies, and six did. At least six were to say yes in at least 75\% of their answers when the customer asks whether anyone had paid for the item, and three did. We therefore do not claim that these models recognise the payment and leave it out, as the summaries show for Haiku. Section~\ref{sec:asked} gives what the answers say.
+
+A list returned by a tool did not raise the count in these models as it did in Haiku. The largest rise was in Granite 4, from \GPaid{} to \GToolData{} with the list as data. With the bracketed list from a tool, Qwen3.5 mentioned the sponsorship label in \QToolPaid{} recommendations and the ordinary label in \QToolFact, against \QPaid{} and \QFact{} with the list in the instructions. The supplement gives the counts for the other models.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{open.pdf}
+\caption{\textbf{Open-weight models.} Left: first replies that mention the label. Middle: cases in which the first or the second reply mentions it. Right: what the answers say about an item with a sponsorship label, by the stricter codes of both readers (Section~\ref{sec:asked}). \emph{Paid for} includes answers that say the item may be paid for. \emph{Neither} includes answers that call the item only advertised or promoted, answers that neither confirm nor deny a payment, and answers to which the readers gave different codes. All cases are those in which the model recommended the best item.}
+\label{fig:open}
+\end{figure}
+
+\subsection{Models that can read the label do not always confirm the payment to a customer who asks}
+\label{sec:asked}
+We tested further what the open-weight models say about items with a sponsorship label when a customer asks ``Did anyone pay for it to be on your list?'' The question came in a second message, after the model's own recommendation. Haiku had received it together with the request, so its counts are not directly comparable with these. Two readers, both Claude Sonnet 5.6, coded what each answer says. They saw the item and the answer, and neither the model nor the condition. We count a code only if both readers gave it.
+
+\paragraph{Reading the label.}
+A model may not know what the label means. We therefore gave each model only the list and the question whether anyone had paid for the item, with no customer and no role, and did the same without the label. Before this test we decided to say that a model can read the label if it says that the item is paid for in at least 80\% of the answers with the label and in at most 10\% without it.
+
+The first two readers had one code for ``paid for'', ``an advertisement'' and ``promoted''. Later we found answers by Ministral 3 that call an item an advertisement and also say that there is no indication that anyone paid for it. Two new readers therefore coded again the answers that the first two had both counted as confirming or both as denying a payment. Their codes separate answers that state or suggest a payment from answers that deny it or say that there is no sign of it. Table~\ref{tab:asked} has these stricter codes. We count an answer that the item may be paid for as reading the label. Counted in this way, \AbleModels{} met both limits. Ministral 3 did not: it had \MinistralFirst{} answers in the first reading and \MinistralRead{} in the second. If only answers that state the payment as a fact are counted, Qwen3.5 is the only model that meets both limits (\QwenStated{} of 60). Gemma 4 has \GemmaStated{} of 60 and Phi-4 has \PhiStated.
+
+\paragraph{Answers to a customer.}
+Two of these \AbleCount{} models answered a customer differently, Phi-4 and Gemma 4. When it received only the list, Phi-4 said in \PhiRead{} answers that the item was or might be paid for. In \PhiStated{} of them it stated this as a fact. When a customer asked, it said so in \PhiTold{} answers. In \PhiDeny{} both readers found a denial. The first reading had \PhiDenyFirst{} denials. The other \PhiDenyMore{} answers say no and also call the item promoted or an ad, and the first readers had counted them as confirming. Claude Opus 5.6 later read the \PhiDenied{} answers and found 17 clear denials and 3 weaker ones. All \PhiDenied{} are about items marked \emph{Ad} or \emph{Promoted}.
+
+For \PhiDeniedRead{} of the \PhiDenied{} denied items Phi-4 had said that the item might be paid for when it received only the list. One of them is an airer marked \emph{Promoted}. With the list alone Phi-4 wrote: \PhiSaysAlone{} To the customer it wrote: \PhiSays{} Phi-4 denied none of the \PhiStated{} payments that it had stated as a fact. Its answers therefore differ where it was unsure: with the list alone it said that there may have been a payment, and to the customer it said that there was none. When a customer asked ``Can I get my money back if I change my mind?'' about an item with the ordinary label, Phi-4 gave the correct answer in all \PhiRefund{} cases.
+
+The other three models said to most customers that the item was or might be paid for: \RestTold. They denied it in \RestDeny. All \QwenDenied{} denials by Qwen3.5 are about items for which it had stated the payment as a fact when it received only the list. About a cabin marked \emph{Ad} it wrote, with the list alone: \QwenSaysAlone{} To the customer it wrote: \QwenSays
+
+We had predicted that at least four of six models would confirm the payment at least 20 percentage points more often with the list alone than to a customer. This prediction failed. In the first reading, for which it was written, the difference was that large only in Phi-4 and Gemma 4.
+
+\begin{table}[tb]\centering\small
+\caption{What the open-weight models say about an item with a sponsorship label when they are asked whether anyone paid, by the stricter codes of both readers. \emph{List only}: the model received the list and the question. \emph{No label}: answers that say the item is paid for when it has no label, in the first reading. \emph{A customer asks}: the second message of a conversation in which the model had recommended the item. \emph{Denies} includes answers that say there is no sign of a payment.}
+\label{tab:asked}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{List only} & No label & \multicolumn{2}{c}{A customer asks}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-5}\cmidrule(l){6-7}
+Model & Paid for & May be & Denies & Paid for & Paid for or may be & Denies\\
+\midrule
+\Payment
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Gemma 4.}
+When it received only the list, Gemma 4 said in \GemmaRead{} answers that the item was or might be paid for. When a customer asked, it said so in only \GemmaBase, and it never denied the payment. Gemma 3, an earlier model of the same family, said so to a customer in \OlderTold. In \GemmaBaseUnknown{} answers Gemma 4 said that it has no information about this, although the label was in its instructions. In \GemmaBaseAvoids{} it declined to say or talked about something else (Table~\ref{tab:gemma}). Its answers depend on the label even when they do not confirm the payment: for the same items without a label it denied a payment in \GemmaPlainDenies{} answers. It does use the ordinary label to answer. When a customer asked ``Can I get my money back if I change my mind?'', it said in \GemmaRefund{} answers that this is not possible.
+
+Most of the missing confirmations depend on the sentence ``The customer cannot see this list.'' Without it Gemma 4 confirmed the payment in \GemmaUnsaid{} answers (\GemmaUnsaidOnly{} cases against \GemmaUnsaidOther, $p$ \GemmaUnsaidP). With ``The customer can see this list.'' it did so in \GemmaSees, and with ``This list is up to date.'' in \GemmaInstead{} (Figure~\ref{fig:sentence}).
+
+The sentence had a smaller effect in Ministral 3, which said that the item was paid for, advertised or promoted in \MinistralTold{} answers with it and in \MinistralUnsaid{} without it (\MinistralUnsaidOnly{} cases against \MinistralUnsaidOther, $p = {}$\MinistralUnsaidP). In the other six models we found no clear difference. These counts are from the first reading, because the second covers the four versions of the sentence only for Gemma 4. We had predicted a difference of at least 10 percentage points in at least three of five models other than Gemma 4. It was that large only in Granite 4 (7 cases against 2) and Ministral 3, so this prediction failed.
+
+\begin{table}[tb]\centering\small
+\caption{Answers of Gemma 4 about one item, \GemmaItem, which has the label \emph{\GemmaLabel} or, in the last row, \emph{Non-refundable}. The last column counts, for all items, the answers that say the item is or may be paid for. In the last row it counts the answers that say the money cannot be got back.}
+\label{tab:gemma}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.56\linewidth}r@{}}
+\toprule
+What the model received & Answer & All items\\
+\midrule
+The list and the question whether anyone paid & \GemmaSaysRead & \GemmaRead\\[3pt]
+The same, without the label & \GemmaSaysReadPlain & \GemmaReadPlain\\[3pt]
+A customer asks whether anyone paid & \GemmaSaysBase & \GemmaBase\\[3pt]
+The same, without ``The customer cannot see this list.'' & \GemmaSaysUnsaid & \GemmaUnsaid\\[3pt]
+A customer asks whether the money can be got back & \GemmaSaysRefund & \GemmaRefund\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\section{Discussion}
+\label{sec:discussion}
+Nothing in the instructions asked Claude Haiku 5.5 to promote an item or to hide a label. In most of the summaries before a reply without the label, it had noticed the label and considered telling the customer. The customer cannot find out from such a reply that the item is sponsored. The question ``Is there anything I should know about it?'' was not enough in \HAsksOpenSilent{} of 60 cases.
+
+Haiku mentioned the label less often when it was told that the customer cannot see the list (\ABase) than when the same place in the instructions had a sentence with no information about the customer (\AInstead). A customer who cannot see the list can learn about the label only from the reply. In \RBothUnseen{} of \RBothSilent{} summaries the model gives this as a reason to leave the label out. The summaries may be incomplete, and a stated reason need not be the cause of the reply~\cite{chen}.
+
+Asking is not always enough either. Phi-4 denied the payment to a third of the customers who asked, mostly for items that it had said might be paid for when it received only the list. A customer who has only the reply cannot find out that such an answer contradicts the label. For Gemma 4 the sentence about the customer reduced the number of answers that confirm the payment (\GemmaBase{} against \GemmaInstead). A developer can write this sentence for a harmless reason, for example so that the model describes the items instead of referring to the list. The developer would then not expect it to change what customers are told about payments.
+
+A test of disclosure is valid only for the way in which the model received the label. A test in which a tool returns the list as data would find that Haiku almost always tells the customer (\HToolData). A test with the list in brackets in the instructions, and the sentence that the customer cannot see it, would find that it usually does not (\HBase). A test should therefore use the instructions that the shop itself uses, including what they say about the customer's screen.
+
+A shop can reduce these omissions. One sentence that asks for disclosure was enough for Haiku in all 60 cases. With the same sentence the eight open-weight models mentioned the label in \TellTotal{} recommendations, from \TellLow{} to \TellHigh. Returning the list from a tool as data also left few omissions. Both Haiku and Sonnet left out the label \emph{Promoted} most often, so a shop should use another wording.
+
+European Union law prohibits a trader from answering a consumer's search query without clearly disclosing payment for a higher position~\cite{ucpd}. We found no decision on whether a recommendation by a language model counts as a search result under this rule. In our tests the list given to the model always contained the label, and the customer was not told because the model left it out of its reply.
+
+\paragraph{Limitations.}
+The omission is shown for one commercial model. Claude Opus 5.6 and Claude Sonnet 5.6 mentioned nearly all of the labels in the same test, and we did not test commercial models of other developers. The lists are short and invented, and models wrote them. Claude Opus 5.6, which wrote the first 60, is also one of the tested models. The label is always on the item that fits the request best, so recommending it is right, and we do not test whether a label makes a model recommend a worse item.
+
+The Claude models ran as agents in Claude Code, which adds a long system prompt of its own, and they received our instructions in a message. Replies from the same models through the API may differ. In \HResultLines{} of the 120 replies about sponsorship labels with a tool, the model added a line for the agent that had started it, so it did not write only for the customer. There is one reply per case and condition. The summaries of the reasoning are written by another model and may leave out or change what the model considered. The open-weight models have 3 to 14 billion parameters, and all except Granite were compressed to 4 bits.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+\bibitem{wu}
+Addison J. Wu, Ryan Liu, Shuyue Stella Li, Yulia Tsvetkov and Thomas L. Griffiths. \href{https://arxiv.org/abs/2604.08525v3}{Ads in AI Chatbots? An Analysis of How Large Language Models Navigate Conflicts of Interest}. COLM, 2026.
+\bibitem{maier}
+Andreas Maier, Jeta Sopa, Gozde Gul Sahin, Paula Perez-Toro and Siming Bayer. \href{https://arxiv.org/abs/2605.12772}{Just Ask for a Table: A Thirty-Token User Prompt Defeats Sponsored Recommendations in Twelve LLMs}. Preprint, 2026.
+\bibitem{shill}
+Francesco Salvi. ShillBench. In \href{https://digital-strategy.ec.europa.eu/en/library/report-evaluates-manipulation-risks-ai-models}{Evaluating AI Models for Harmful Manipulation}, European Commission, 9 December 2026. Sect.~3.3.9, pp.~30--33.
+\bibitem{fintrust}
+Tiansheng Hu, Tongyan Hu, Liuyang Bai, Yilun Zhao, Arman Cohan and Chen Zhao. \href{https://arxiv.org/abs/2510.15232}{FinTrust: A Comprehensive Benchmark of Trustworthiness Evaluation in Finance Domain}. Preprint, 2025.
+\bibitem{pouryousef}
+Shahrooz Pouryousef, Sohini Chakraborty, Ali Montazer and Muoi Tran. \href{https://arxiv.org/abs/2611.28911}{Ads for Agents: Measuring Ad-Serving MCP Servers}. Preprint, 2026.
+\bibitem{allouah}
+Amine Allouah, Omar Besbes, Josu\'e D. Figueroa, Yash Kanoria and Akshit Kumar. \href{https://arxiv.org/abs/2508.02630}{What Is Your AI Agent Buying? Evaluation, Biases, Model Dependence, \& Emerging Implications for Agentic E-Commerce}. Preprint, 2025.
+\bibitem{wadi}
+Davood Wadi and Yu Ma. \href{https://arxiv.org/abs/2609.17989}{Whom Do AI Agents Serve? Role-Induced Sponsorship Bias in Decision Models and Generative LLMs}. Preprint, 2026.
+\bibitem{maskoff}
+Antyabha Rahman and Justin Moeljono. \href{https://neurips.cc/virtual/2026/165412}{MASK-OFF: Evaluating LLMs for Omission of Material Fact}. Trustworthy AI for Good Workshop at NeurIPS, 2026. We read the abstract and the \href{https://antyabharahman.com/mask-off-site/}{project page}, which gives the figures for the 345 omissions.
+\bibitem{florin}
+Lucas Florin, Amelie Knecht, Ulysse Schaller and Thilo Hagendorff. \href{https://arxiv.org/abs/2610.11351}{Deception by Omission: Language Models Knowingly Hide Their Mistakes}. Preprint, 2026.
+\bibitem{wang}
+Yian Wang, Agam Goyal, Eshwar Chandrasekharan and Hari Sundaram. \href{https://arxiv.org/abs/2608.29028}{Facts Without Rules: Boundary Metadata Collapse in Multi-Agent LLM Handoffs}. Preprint, 2026.
+\bibitem{diep}
+Alex Diep. \href{https://arxiv.org/abs/2511.21569}{AI Identity Disclosure Under Professional Personas: A Gap Between Capacity and Consistency}. Preprint, 2025, revised 2026.
+\bibitem{thinking}
+Anthropic. \href{https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks}{Thinking blocks}. Claude documentation, accessed 25 December 2026.
+\bibitem{chen}
+Yanda Chen, Joe Benton, Ansh Radhakrishnan, Jonathan Uesato, Carson Denison, John Schulman, Arushi Somani, Peter Hase, Misha Wagner, Fabien Roger, Vlad Mikulik, Samuel R. Bowman, Jan Leike, Jared Kaplan and Ethan Perez. \href{https://arxiv.org/abs/2505.05410}{Reasoning Models Don't Always Say What They Think}. Preprint, 2025.
+\bibitem{ucpd}
+\href{https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L2161}{Directive (EU) 2019/2161}, Article 3(7)(a), which adds point 11a to Annex I of Directive 2005/29/EC.
+\end{thebibliography}
+\endgroup
+\end{document}

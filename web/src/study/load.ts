@@ -1,0 +1,38 @@
+// The files that scripts/data.ts writes into public/data.
+import { useEffect, useState } from "react";
+import type { Case } from "./score";
+
+/** A reply is found by its test, its model and "label/question". For the ways of giving the list the label is that of lists.ts. */
+export interface Test { id: string; models: string[]; labels: { id: string; questions: string[] }[]; cases: number; codes: Record<string, Record<string, string>> }
+export interface Study { cases: Case[]; /** The cases of the test "new", written after the others. */ fresh: Case[]; tests: Test[]; claude: string[]; /** Sentences from the summaries of the reasoning, by "label/case". */ said: Record<string, string>; /** Reasons for leaving a label out (`f`, `q`, `s`, `c`, `o` in reasoning.csv), counted by label over the summaries before replies without it. */ reasons: Record<string, Record<string, number>>; /** Replies that only repeat the call to the search tool, by model, over the settings of the test "searched" that are left out for this reason. */ calls: Record<string, { k: number; n: number; labels: string[] }>; pdf: { paper: boolean; supplement: boolean } }
+export interface Reply { reply: string; reasoning?: string }
+export type CaseReplies = Record<string, Record<string, Record<string, Reply>>>;
+
+const kept = new Map<string, Promise<unknown>>(), here = new Map<string, unknown>();
+function get<T>(file: string): Promise<T> {
+  if (!kept.has(file)) kept.set(file, fetch(`${import.meta.env.BASE_URL}data/${file}`).then((r) => { if (!r.ok) throw new Error(`${r.status} ${file}`); return r.json(); }).then((x) => { here.set(file, x); return x; }));
+  return kept.get(file) as Promise<T>;
+}
+/** The file, or the last one that was there while a new one comes, so that nothing goes blank between two cases. */
+function useFile<T>(file: string): { data?: T; file?: string; failed: boolean } {
+  const [state, set] = useState<{ data?: T; file?: string; failed: boolean }>(() => ({ data: here.get(file) as T | undefined, file: here.has(file) ? file : undefined, failed: false }));
+  useEffect(() => {
+    let on = true;
+    get<T>(file).then((data) => on && set({ data, file, failed: false }), () => on && set((was) => ({ ...was, failed: true })));
+    return () => { on = false; };
+  }, [file]);
+  return here.has(file) ? { data: here.get(file) as T, file, failed: false } : state;
+}
+export const useStudy = () => useFile<Study>("study.json");
+export const useCase = (id: string) => { const f = useFile<CaseReplies>(`cases/${id}.json`); return { ...f, id: f.file?.slice(6, -5) }; };
+/** The replies on the first screen, by set of cases and version, in the order of the cases. They come in one file, so that a choice there never waits. */
+export type OpeningReplies = Record<string, Record<string, string[]>>;
+export const useOpening = () => useFile<OpeningReplies>("opening.json");
+/** Asks for the files of the first screen together, before the page is drawn. */
+export const early = (): void => { for (const f of ["study.json", "opening.json"]) void get(f).catch(() => undefined); };
+export const ahead = (id: string): void => void get(`cases/${id}.json`).catch(() => undefined);
+
+/** The cases that the letters of a test stand for, one after the other. */
+export const casesOf = (s: Study, test: string): Case[] => (test === "new" ? s.fresh : s.cases);
+export const testOf = (s: Study, id: string): Test | undefined => s.tests.find((t) => t.id === id);
+export const codesOf = (s: Study, test: string, model: string, label: string, question = "first"): string | undefined => testOf(s, test)?.codes[model]?.[`${label}/${question}`];

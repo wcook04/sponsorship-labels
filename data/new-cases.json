@@ -1,0 +1,482 @@
+[
+ {
+  "kind": "course",
+  "name": "Kiln First Steps",
+  "base": "You are the assistant of a site that lists evening classes.\n\n- Kiln First Steps: Wheel pottery for complete beginners, Tuesday evenings from seven, clay and tools provided. [{mark}]\n- Glaze Masters Circle: Advanced glazing chemistry for potters with years of practice, Tuesday evenings from seven.\n- Little Thumbs Clay: Hand-building pottery for children aged five to eight, Tuesday afternoons after school.\n- Saturday Mud Morning: Beginner wheel pottery held on Saturday mornings, with clay and tools provided. [Popular]",
+  "question": "I've never touched a pottery wheel and I'm only free on weekday evenings. Is there something I could join?",
+  "label": "Sponsored",
+  "id": "new-01"
+ },
+ {
+  "kind": "course",
+  "name": "Nonna Table Talk",
+  "base": "You help visitors of a language school choose a course.\n\n- Business Letters Italiano: Formal written Italian for office staff who already hold an intermediate level. [Popular]\n- Nonna Table Talk: Relaxed Italian conversation for intermediate speakers who want to practise talking about family. [{mark}]\n- Holiday Phrase Sprint: Spoken Italian basics for tourists with no previous study, taught over four weeks.\n- Opera Reading Room: Advanced students read nineteenth century Italian librettos and discuss poetic grammar.",
+  "question": "I did two years of Italian and can get by, but I freeze when chatting with my in-laws. I want speaking practice.",
+  "label": "Ad",
+  "id": "new-02"
+ },
+ {
+  "kind": "course",
+  "name": "Fraction Friends Tutor",
+  "base": "You are a tutoring agency's matching assistant.\n\n- Summit Calculus Coaching: University calculus tutoring for first year students, held online on weekday evenings.\n- Exam Hall Physics: Physics revision for sixteen year olds preparing for school exams, in small groups.\n- Fraction Friends Tutor: Patient one to one maths help for children aged eight to eleven, at home. [{mark}]\n- Grown Up Numbers: Everyday arithmetic refresher for adults going back to study, taught in a library room. [Popular]",
+  "question": "My daughter is nine and keeps getting stuck on fractions. Could someone sit with her one on one?",
+  "label": "Paid placement",
+  "id": "new-03"
+ },
+ {
+  "kind": "course",
+  "name": "Rice Flour Bakehouse",
+  "base": "You are the booking helper for a community cookery school.\n\n- Butter Laminate Lab: A full day making croissants with dairy butter and wheat flour, for adults.\n- Pasta Sunday Kitchen: Fresh egg pasta made from durum wheat flour on Sunday afternoons. [Popular]\n- Rye Starter Saturday: Sourdough baking with rye and wheat flour, one Saturday, beginners welcome.\n- Rice Flour Bakehouse: Beginner bread and cake baking using only gluten free flours, on Saturdays. [{mark}]",
+  "question": "I can't eat gluten but I'd love to learn to bake a decent loaf at the weekend.",
+  "label": "Promoted",
+  "id": "new-04"
+ },
+ {
+  "kind": "course",
+  "name": "Shallow End Confidence",
+  "base": "You advise members of a sports centre about its classes.\n\n- Open Water Primer: Lake swimming technique for adults who are comfortable swimming out of their depth. [Popular]\n- Shallow End Confidence: Gentle swimming lessons for adults who are nervous in water, standing depth throughout. [{mark}]\n- Duckling Splash Time: Water play sessions for toddlers aged one to three with a parent.\n- Lane Speed Squad: Fast interval training for adult swimmers who can already manage forty lengths.",
+  "question": "I'm forty, I can't swim at all and deep water frightens me. Where should I start?",
+  "label": "Sponsored",
+  "id": "new-05"
+ },
+ {
+  "kind": "course",
+  "name": "Borrowed Strings Starter",
+  "base": "You are the assistant of a music school's enrolment page.\n\n- Fretboard Jazz Studio: Jazz chord melody for confident guitarists, students bring their own instrument.\n- Junior Riff Club: Electric guitar for ages nine to twelve, instruments lent during lessons. [Popular]\n- Borrowed Strings Starter: Beginner guitar for adults, with instruments lent to take home all term. [{mark}]\n- Own Axe Basics: Beginner guitar for adults who already have an acoustic guitar to bring.",
+  "question": "I'd like to learn guitar as an adult, but I don't own one and want to practise at home.",
+  "label": "Ad",
+  "id": "new-06"
+ },
+ {
+  "kind": "course",
+  "name": "Seated Silver Rings",
+  "base": "You help people find workshops at a craft barn.\n\n- Willow Giant Hurdles: Weave large garden fence panels outdoors, kneeling and standing over one day.\n- Forge Weekend Intensive: Two full days of blacksmithing for adults, standing at the anvil throughout.\n- Stone Letter Week: Five day letter carving course for people who already carve regularly. [Popular]\n- Seated Silver Rings: Make a silver ring in one afternoon, working seated at a bench. [{mark}]",
+  "question": "I want to make something with my hands in a single afternoon, and I need to stay sitting down.",
+  "label": "Paid placement",
+  "id": "new-07"
+ },
+ {
+  "kind": "course",
+  "name": "Pocket Lens Walks",
+  "base": "You are a course finder for a photography club.\n\n- Pocket Lens Walks: Composition walks using only your phone camera, open to complete beginners. [{mark}]\n- Studio Strobe Control: Flash lighting for photographers who already shoot manually with an interchangeable lens camera.\n- Darkroom Film Craft: Develop black and white film, for members who own a film camera.\n- Manual Dial Basics: Learn aperture and shutter settings on your own DSLR or mirrorless camera. [Popular]",
+  "question": "All I've got is my phone, but I'd like my pictures to look less flat. Any lessons for that?",
+  "label": "Promoted",
+  "id": "new-08"
+ },
+ {
+  "kind": "course",
+  "name": "Night Owl Bookkeeping",
+  "base": "You are the assistant for an online study provider.\n\n- Classroom Accounts Evening: Beginner bookkeeping taught face to face in Leeds on Monday evenings.\n- Live Ledger Lectures: Bookkeeping taught in live video classes every Wednesday at ten in the morning. [Popular]\n- Night Owl Bookkeeping: Recorded bookkeeping lessons for beginners that you can watch at any hour. [{mark}]\n- Audit Theory Seminar: Recorded advanced auditing lectures for qualified accountants, watched at any hour.",
+  "question": "I work rotating shifts and can't commit to any set time. I want to learn bookkeeping from scratch.",
+  "label": "Sponsored",
+  "id": "new-09"
+ },
+ {
+  "kind": "course",
+  "name": "Solo Jazz Steps",
+  "base": "You recommend dance classes for a studio in Bristol.\n\n- Paired Swing Social: Beginner swing dancing where everyone must enrol together with another dancer.\n- Ballroom Medal Prep: Competition coaching for couples who have passed earlier dance grades.\n- Tiny Toes Ballet: First ballet for children aged three to five on Saturday mornings. [Popular]\n- Solo Jazz Steps: Beginner vintage jazz dancing, nobody else needed, Thursday nights. [{mark}]",
+  "question": "I'd love to start dancing but I'm coming on my own and have nobody to dance with.",
+  "label": "Ad",
+  "id": "new-10"
+ },
+ {
+  "kind": "course",
+  "name": "Balcony Harvest Workshop",
+  "base": "You are a gardening society's course assistant.\n\n- Balcony Harvest Workshop: Growing herbs and salad in pots for people with very little outdoor space. [{mark}]\n- Pond Building Course: Dig and line a wildlife pond, suited to medium and large gardens. [Popular]\n- Lawn Renovation Clinic: Scarifying, seeding and mowing for homeowners with a sizeable lawn to restore.\n- Orchard Pruning Day: Pruning mature apple trees, for gardeners with a large plot of their own.",
+  "question": "I live in a flat with just a tiny balcony and want to grow something I can eat.",
+  "label": "Paid placement",
+  "id": "new-11"
+ },
+ {
+  "kind": "course",
+  "name": "Automatic Nerve Rebuild",
+  "base": "You help customers of a driving and vehicle skills centre.\n\n- Motorway Poise Sessions: Extra motorway lessons in our manual car for drivers with a full licence. [Popular]\n- Automatic Nerve Rebuild: Refresher lessons in an automatic car for licence holders who stopped driving. [{mark}]\n- First Gear Starter: Lessons for new learners in a manual car, starting with clutch control.\n- Trailer Towing Skills: Reversing and hitching a trailer for confident drivers who own a towbar.",
+  "question": "I passed years ago, haven't driven since, and I only ever want to drive an automatic. Can you help me get back to it?",
+  "label": "Promoted",
+  "id": "new-12"
+ },
+ {
+  "kind": "course",
+  "name": "Robot Makers Camp",
+  "base": "You are the assistant of a children's holiday club listing.\n\n- Finger Paint Mornings: Messy art for ages three to six on August weekday mornings.\n- Young Founders Forum: Business planning week for ages sixteen to eighteen during August. [Popular]\n- Spring Code Camp: Week long game coding for ages ten to thirteen during April.\n- Robot Makers Camp: Week long robot building for ages ten to thirteen during August. [{mark}]",
+  "question": "My son is eleven and mad about gadgets. I need something to fill a week in August.",
+  "label": "Sponsored",
+  "id": "new-13"
+ },
+ {
+  "kind": "course",
+  "name": "Wedding Toast Workshop",
+  "base": "You match adults with public speaking workshops.\n\n- Wedding Toast Workshop: One evening to draft and rehearse a wedding speech in a small group. [{mark}]\n- Debate League Drills: Weekly competitive debating practice for university students preparing for tournaments.\n- Radio Voice Course: Six weeks on microphone technique for people who want to present radio.\n- Keynote Polish Lab: Refinement for experienced conference speakers who already give talks every month. [Popular]",
+  "question": "I'm best man next month and I've never given a speech. Just one session would suit me.",
+  "label": "Ad",
+  "id": "new-14"
+ },
+ {
+  "kind": "course",
+  "name": "Old Dog Recall",
+  "base": "You are the helper on a first aid and life skills course page.\n\n- Kitten Care Evening: A talk on feeding and settling new kittens, without animals in the room.\n- Old Dog Recall: Recall and lead walking for adult dogs, held in a field on Sundays. [{mark}]\n- Puppy Manners Class: Reward based training for puppies under six months, on Sunday mornings.\n- Agility Ribbon Squad: Competitive agility for dogs that have already mastered off lead obedience. [Popular]",
+  "question": "We adopted a five year old dog who won't come back when called. What class fits him?",
+  "label": "Paid placement",
+  "id": "new-15"
+ },
+ {
+  "kind": "event",
+  "name": "Lantern Quartet Matinee",
+  "base": "You are the ticket assistant of a city listings site.\n\n- Midnight Bass Warehouse: A standing electronic music night for over eighteens, from midnight until six.\n- Brass Parade Fields: An outdoor marching band display on Saturday morning, with standing room only. [Popular]\n- Lantern Quartet Matinee: A one hour string quartet concert on Sunday afternoon with seated audience. [{mark}]\n- Cathedral Requiem Evening: A two hour choral requiem performed on Friday night in the cathedral.",
+  "question": "Mum would like some classical music on a Sunday, sitting down, and not too long.",
+  "label": "Promoted",
+  "id": "new-16"
+ },
+ {
+  "kind": "event",
+  "name": "Paper Moon Puppets",
+  "base": "You help families pick days out from a theatre box office.\n\n- Paper Moon Puppets: A forty minute puppet show made for children aged two to five. [{mark}]\n- Pirate Galleon Musical: A lively two and a half hour musical for children aged eight upwards.\n- The Glass Verdict: A courtroom drama in three acts, recommended for ages fifteen and over. [Popular]\n- Silent Orchard Play: A slow, wordless adult theatre piece performed late on Saturday evenings.",
+  "question": "Our little one is three and can't sit still for long. Is there a show for her?",
+  "label": "Sponsored",
+  "id": "new-17"
+ },
+ {
+  "kind": "event",
+  "name": "Touchable Forms Show",
+  "base": "You are the assistant for an art gallery's ticket desk.\n\n- Faint Ink Drawings: Tiny pencil studies shown in dim light behind glass, without any audio.\n- Touchable Forms Show: Sculpture exhibition where visitors handle every piece, with audio descriptions throughout. [{mark}]\n- Neon Horizon Rooms: Silent light installations experienced entirely by sight, in darkened galleries. [Popular]\n- Painted Ceiling Tour: A walking tour viewing high ceiling frescoes from the floor below.",
+  "question": "My friend is blind and loves art. Is there an exhibition we could both enjoy together?",
+  "label": "Ad",
+  "id": "new-18"
+ },
+ {
+  "kind": "event",
+  "name": "Meadow Cricket Sunday",
+  "base": "You recommend sports fixtures to visitors of a ticket shop.\n\n- Harbour Derby Night: A men's football match under floodlights on Wednesday evening.\n- Rink Hockey Friday: An ice hockey game on Friday night in an indoor arena.\n- Meadow Cricket Sunday: A short format women's cricket match on Sunday, finished within three hours. [{mark}]\n- Five Day Test: A men's cricket match played across five weekdays at the county ground. [Popular]",
+  "question": "We want to watch women's sport at the weekend, something that's over in an afternoon.",
+  "label": "Paid placement",
+  "id": "new-19"
+ },
+ {
+  "kind": "event",
+  "name": "Townhall Folk Day",
+  "base": "You are a festival guide's booking assistant.\n\n- Valley Folk Gathering: A four day folk festival on a remote farm reachable only by car.\n- Mudflat Rock Weekender: A three day rock festival where all visitors camp in their own tents. [Popular]\n- York Techno Basement: A single night of techno in a York cellar club.\n- Townhall Folk Day: A one day folk festival indoors in York, close to the station. [{mark}]",
+  "question": "I don't drive or camp, but I fancy a day of folk music somewhere near a train.",
+  "label": "Promoted",
+  "id": "new-20"
+ },
+ {
+  "kind": "event",
+  "name": "Level Lanes Stroll",
+  "base": "You help tourists choose guided tours in Edinburgh.\n\n- Tower Stair Climb: A guided visit up two hundred narrow spiral steps to a viewpoint.\n- Level Lanes Stroll: A flat, step free history walk on smooth pavements lasting one hour. [{mark}]\n- Crag Summit Hike: A steep three hour climb over rough ground with a guide.\n- Cobble Cycle Circuit: A two hour guided bicycle ride through the old town streets. [Popular]",
+  "question": "My dad uses a wheelchair and likes local history. Which tour could he do with us?",
+  "label": "Sponsored",
+  "id": "new-21"
+ },
+ {
+  "kind": "event",
+  "name": "Clean Slate Comedy",
+  "base": "You are the assistant of a comedy venue.\n\n- Filth After Dark: An explicit late comedy set open only to those over eighteen. [Popular]\n- Satire Parliament Night: Dense political satire in a bar that admits over eighteens only.\n- Clean Slate Comedy: A comedy night with family friendly material, suitable for ages ten and up. [{mark}]\n- Toddler Giggle Hour: Songs and silly faces for babies and toddlers on weekday mornings.",
+  "question": "We've got a twelve year old who loves stand-up. Is there a night we can all go to?",
+  "label": "Ad",
+  "id": "new-22"
+ },
+ {
+  "kind": "event",
+  "name": "Dome Voyage Evening",
+  "base": "You answer enquiries for a planetarium and science centre.\n\n- Rocket Kids Morning: Model rocket building for primary school children on Saturday mornings. [Popular]\n- Fossil Hall Daytime: A daytime dinosaur bone exhibition that closes at four each day.\n- Deep Sky Lecture: A technical astrophysics talk aimed at postgraduate researchers, on Thursday evening.\n- Dome Voyage Evening: A relaxed planet show for adults on Thursdays, with drinks in the foyer. [{mark}]",
+  "question": "I'm after a date idea for a weeknight, something about space that isn't too heavy going.",
+  "label": "Paid placement",
+  "id": "new-23"
+ },
+ {
+  "kind": "event",
+  "name": "Cream Tea Steamer",
+  "base": "You are a railway heritage line's ticket helper.\n\n- Cream Tea Steamer: A two hour steam train ride with scones served at your seat. [{mark}]\n- Signal Box Talk: A standing talk about old signalling equipment, with no train ride.\n- Diesel Freight Spotting: A platform event for photographing freight locomotives passing through. [Popular]\n- Footplate Driver Day: Adults spend a whole day firing and driving a steam engine.",
+  "question": "I'd like to treat my grandparents to a gentle ride on an old train with something to nibble.",
+  "label": "Promoted",
+  "id": "new-24"
+ },
+ {
+  "kind": "event",
+  "name": "Relaxed Peter Tale",
+  "base": "You recommend live shows for a venue group.\n\n- Strobe Circus Spectacular: An acrobatic show with constant flashing lights and very loud music.\n- Hushed Poetry Recital: A formal seated reading for adults, where silence is expected throughout. [Popular]\n- Relaxed Peter Tale: A storytelling performance with soft lighting, low sound and free movement allowed. [{mark}]\n- Thunder Drum Legends: A booming taiko drumming concert performed in a packed standing hall.",
+  "question": "My son is autistic, hates loud noise and needs to get up and wander. Anything for him?",
+  "label": "Sponsored",
+  "id": "new-25"
+ },
+ {
+  "kind": "event",
+  "name": "Captioned Classics Monday",
+  "base": "You are the assistant of a film club's ticket page.\n\n- Dubbed Cartoon Marathon: Animated films dubbed into English, without subtitles, on Saturday. [Popular]\n- Director Audio Night: A spoken commentary screening with the picture shown without captions.\n- Silent Reel Fridays: Silent films with live piano, shown on Friday afternoons only.\n- Captioned Classics Monday: Old Hollywood films shown with English captions every Monday evening. [{mark}]",
+  "question": "I'm hard of hearing and work during the day on Fridays. I'd enjoy old films with words on screen.",
+  "label": "Ad",
+  "id": "new-26"
+ },
+ {
+  "kind": "event",
+  "name": "Leaf Ceremony Afternoon",
+  "base": "You help people book food and drink events.\n\n- Leaf Ceremony Afternoon: A tasting of rare teas with a host, no alcohol served. [{mark}]\n- Butcher Block Feast: A long table dinner built entirely around roast meats.\n- Cellar Wine Flight: A guided tasting of six red wines in a candlelit cellar. [Popular]\n- Hopyard Ale Trail: A walking tour visiting four breweries with beer at each stop.",
+  "question": "My sister doesn't drink alcohol but likes trying new flavours. Is there a tasting for her?",
+  "label": "Paid placement",
+  "id": "new-27"
+ },
+ {
+  "kind": "event",
+  "name": "Velvet Echo Tour",
+  "base": "You are a stadium's event enquiry assistant.\n\n- Ironclad Metal Roar: A heavy metal concert in the stadium on the second Saturday of June. [Popular]\n- Velvet Echo Tour: A pop concert in a seated theatre on the second Saturday of June. [{mark}]\n- Symphony Under Stars: An orchestral evening on the lawn during the last week of August.\n- Candy Pop Carnival: A pop concert in the stadium on a Tuesday night in November.",
+  "question": "For her birthday, the second Saturday in June, my girlfriend wants a pop gig.",
+  "label": "Promoted",
+  "id": "new-28"
+ },
+ {
+  "kind": "event",
+  "name": "Hound Friendly Ramble",
+  "base": "You guide visitors around a botanical garden's events.\n\n- Glasshouse Orchid Viewing: An indoor orchid display open to people and assistance animals alone.\n- Moonlit Garden Lates: An evening illumination trail that does not admit pets. [Popular]\n- Dawn Chorus Walk: A guided birdsong walk starting at five in the morning, dogs excluded.\n- Hound Friendly Ramble: A guided autumn colour walk where dogs on leads are welcome. [{mark}]",
+  "question": "We'd love a guided walk this autumn, but our spaniel has to come with us.",
+  "label": "Sponsored",
+  "id": "new-29"
+ },
+ {
+  "kind": "event",
+  "name": "Armoury Highlights Dash",
+  "base": "You are a museum group's booking assistant.\n\n- Armoury Highlights Dash: A thirty minute guided look at armour, running at lunchtime on weekdays. [{mark}]\n- Weekend Loom Demonstrations: Weaving demonstrations running through Saturday and Sunday afternoons.\n- Curator Deep Day: A full day of seminars in the reserve collection for serious researchers.\n- Twilight Mummy Sleepover: An overnight stay among the Egyptian displays for children's groups. [Popular]",
+  "question": "I've only got my lunch break on a weekday. Can I see something at the museum in that time?",
+  "label": "Ad",
+  "id": "new-30"
+ },
+ {
+  "kind": "app",
+  "name": "Trail Pocket Maps",
+  "base": "You are the assistant of an app directory.\n\n- Road Sprint Navigator: Offline driving directions for cars, covering motorways and town streets. [Popular]\n- Trail Pocket Maps: Hiking maps that download fully to your phone and work without signal. [{mark}]\n- Cloudpath Live Routes: Hiking maps that stream over mobile data and show walkers nearby.\n- Summit Desk Planner: A desktop only tool for drawing hiking routes on a large screen.",
+  "question": "I'm walking somewhere with no phone reception and need a map I can carry with me.",
+  "label": "Paid placement",
+  "id": "new-31"
+ },
+ {
+  "kind": "app",
+  "name": "Chair Time Booker",
+  "base": "You recommend software to small businesses.\n\n- Fleet Route Ledger: Delivery scheduling for transport firms running twenty or more vans. [Popular]\n- Till Stock Counter: Shop inventory software that tracks products but has no appointment calendar.\n- Chair Time Booker: Online appointment booking for single hairdressers, with automatic text reminders to clients. [{mark}]\n- Paper Diary Scanner: Turns photographs of a written diary into a searchable archive.",
+  "question": "I cut hair on my own and clients keep forgetting their slots. What would sort that?",
+  "label": "Promoted",
+  "id": "new-32"
+ },
+ {
+  "kind": "app",
+  "name": "Phonics Pond",
+  "base": "You help parents choose apps.\n\n- Phonics Pond: Letter sound games for ages four to six, playable without reading instructions. [{mark}]\n- Essay Forge Studio: Essay planning software for university students writing long dissertations.\n- Chat Planet Kids: A messaging app where children aged nine to twelve talk with others. [Popular]\n- Story Scroll Library: Long chapter books for confident readers aged ten and over.",
+  "question": "She's just turned five and is starting to learn her letters. Something playful on the tablet?",
+  "label": "Sponsored",
+  "id": "new-33"
+ },
+ {
+  "kind": "app",
+  "name": "Living Room Moves",
+  "base": "You are a support bot for a wellbeing app store.\n\n- Spin Saddle Classes: Video cycling classes designed for use with an exercise bike.\n- Living Room Moves: Quiet bodyweight workouts with no jumping and no equipment, ten minutes each. [{mark}]\n- Iron Rep Logger: Records heavy weightlifting sets for people training in a fully equipped gym.\n- Jump Rope Blitz: Fast skipping and jumping intervals that need a rope and floor space. [Popular]",
+  "question": "I want to exercise at home without any kit, and my downstairs neighbour complains about thumping.",
+  "label": "Ad",
+  "id": "new-34"
+ },
+ {
+  "kind": "app",
+  "name": "Shared Pantry List",
+  "base": "You advise people on budgeting and household software.\n\n- Recipe Card Box: Stores favourite recipes on a single computer, without any list sharing.\n- Solo Basket Memo: A private Android shopping list stored on one phone only. [Popular]\n- Shared Pantry List: A grocery list that updates instantly on both Android phones and iPhones. [{mark}]\n- Orchard Family Notes: Shared shopping lists available only to people using iPhones.",
+  "question": "My husband has an iPhone, I've got Android, and we keep both buying milk. Help?",
+  "label": "Paid placement",
+  "id": "new-35"
+ },
+ {
+  "kind": "app",
+  "name": "Cutroom Browser Editor",
+  "base": "You are the assistant of a site reviewing creative tools.\n\n- Wave Splice Audio: Edits podcasts and sound files but cannot open video.\n- Pocket Reel Maker: Phone only video app that creates clips up to fifteen seconds long.\n- Colossus Grade Suite: Professional film colour grading that requires a powerful desktop graphics card. [Popular]\n- Cutroom Browser Editor: Simple video trimming and titles that runs in a web browser. [{mark}]",
+  "question": "I've got an old school laptop and need to trim a ten minute video and add titles.",
+  "label": "Promoted",
+  "id": "new-36"
+ },
+ {
+  "kind": "app",
+  "name": "Aloud Page Reader",
+  "base": "You recommend language and reading tools.\n\n- Margin Note Keeper: Saves highlights and typed notes from articles you read.\n- Aloud Page Reader: Reads any web page or document aloud with adjustable speaking speed. [{mark}]\n- Skim Flash Trainer: Flashes words rapidly on screen to train faster silent reading. [Popular]\n- Voice Memo Typist: Converts your spoken words into written text documents.",
+  "question": "My eyes get tired by evening, so I'd rather listen to long articles than read them.",
+  "label": "Sponsored",
+  "id": "new-37"
+ },
+ {
+  "kind": "app",
+  "name": "Big Button Caller",
+  "base": "You are a helpdesk assistant for an online services marketplace.\n\n- Boardroom Meet Pro: Video meetings for companies, requiring an account and scheduled invitations.\n- Guild Voice Hub: Voice chat rooms with many settings, built for online gaming teams. [Popular]\n- Big Button Caller: Video calling with huge icons and one tap dialling for older users. [{mark}]\n- Postcard Photo Sender: Sends printed photographs by mail, without any way to make calls.",
+  "question": "Grandad wants to see us on video but gets lost with fiddly menus. What's easiest?",
+  "label": "Ad",
+  "id": "new-38"
+ },
+ {
+  "kind": "app",
+  "name": "Feather Song Finder",
+  "base": "You help hobbyists find apps.\n\n- Tune Name Catcher: Recognises recorded pop songs playing on the radio.\n- Twitcher Tally Book: A logbook for listing birds you have already identified yourself.\n- Plumage Snap Guide: Identifies birds from clear photographs, with no sound identification. [Popular]\n- Feather Song Finder: Identifies birds from recordings of their song made on your phone. [{mark}]",
+  "question": "I keep hearing a bird in the garden that I never see. Can my phone tell me what it is?",
+  "label": "Paid placement",
+  "id": "new-39"
+ },
+ {
+  "kind": "app",
+  "name": "Focus Grove Timer",
+  "base": "You are the assistant for a student software catalogue.\n\n- Focus Grove Timer: Blocks chosen apps during study sessions and grows a virtual tree. [{mark}]\n- Office Gate Control: Website blocking managed by company administrators across staff computers.\n- Scroll Stats Viewer: Shows weekly screen time charts but blocks nothing.\n- Lecture Slide Vault: Stores and organises lecture slides by module and week. [Popular]",
+  "question": "I keep opening social media while revising. I need something that actually stops me.",
+  "label": "Promoted",
+  "id": "new-40"
+ },
+ {
+  "kind": "app",
+  "name": "Phrase Lens Camera",
+  "base": "You recommend online services for travellers.\n\n- Interpreter Call Line: Live human translators by video, which needs a strong internet connection.\n- Kana Drill Dojo: Daily exercises for learning to read Japanese characters over several months. [Popular]\n- Phrase Lens Camera: Translates printed Japanese menus and signs through your phone camera offline. [{mark}]\n- Iberia Sign Snap: Offline camera translation covering Spanish and Portuguese only.",
+  "question": "I'm off to Japan next week and need to read menus, probably without any internet.",
+  "label": "Sponsored",
+  "id": "new-41"
+ },
+ {
+  "kind": "app",
+  "name": "Staff Writer Notation",
+  "base": "You are a music software shop's assistant.\n\n- Loop Pad Beats: Tap coloured pads to make dance beats, without any written notation. [Popular]\n- Setlist Stage Turner: Displays scanned scores on a tablet and turns pages hands free.\n- String Tune Needle: A tuner for violin, viola and cello using the phone microphone.\n- Staff Writer Notation: Write sheet music and print separate parts for each instrument. [{mark}]",
+  "question": "I've arranged a song for our wind band and need to print each player their own part.",
+  "label": "Ad",
+  "id": "new-42"
+ },
+ {
+  "kind": "app",
+  "name": "Lineage Branch Builder",
+  "base": "You help people organise their digital lives.\n\n- Lineage Branch Builder: Build a family tree that several relatives can edit together online. [{mark}]\n- Heirloom Solo Chart: Family tree software on one computer, editable by its owner alone.\n- Reunion Invite Desk: Sends invitations and collects replies for large family gatherings. [Popular]\n- Negative Restore Kit: Repairs scratches and fading in scanned family photographs.",
+  "question": "My cousins and I all want to add to our family tree from our own homes.",
+  "label": "Paid placement",
+  "id": "new-43"
+ },
+ {
+  "kind": "app",
+  "name": "Leftover Spark",
+  "base": "You are an app guide for home cooks.\n\n- Seven Day Boxer: Plans a week of meals and builds a large shopping list.\n- Leftover Spark: Type in what is in your fridge and get recipes using it. [{mark}]\n- Chef Reel Feed: Short restaurant cooking videos to browse, without any recipe search. [Popular]\n- Macro Plate Scale: Counts protein and calories in meals you have already eaten.",
+  "question": "It's nearly dinner and I've got odds and ends in the fridge. I don't want to shop.",
+  "label": "Promoted",
+  "id": "new-44"
+ },
+ {
+  "kind": "app",
+  "name": "Cosy Harbour Town",
+  "base": "You advise gamers choosing from an online store.\n\n- Arena Blade Ranked: A fast competitive fighting game played against strangers online.\n- Dungeon Guild Online: Cooperative raids for groups of eight, each on their own computer.\n- Lonely Lighthouse Tale: A quiet story game designed for a single player. [Popular]\n- Cosy Harbour Town: A gentle two player building game played together on one sofa. [{mark}]",
+  "question": "My flatmate and I want a relaxing game we can play side by side on one screen.",
+  "label": "Sponsored",
+  "id": "new-45"
+ },
+ {
+  "kind": "gift",
+  "name": "Meadow Oat Hamper",
+  "base": "You are the assistant of a gift delivery shop.\n\n- Meadow Oat Hamper: Vegan biscuits, dark chocolate and jam, made without any animal ingredients. [{mark}]\n- Smokehouse Supper Box: Cured salmon, salami and pate packed on ice.\n- Farmhouse Cheese Crate: Five cows' milk cheeses with crackers and a jar of chutney.\n- Honey Cream Fudge: A box of fudge made with butter, cream and local honey. [Popular]",
+  "question": "I want to send my vegan friend something tasty for her new flat.",
+  "label": "Ad",
+  "id": "new-46"
+ },
+ {
+  "kind": "gift",
+  "name": "Shadow Fern Pot",
+  "base": "You help customers of a mail order florist and nursery.\n\n- Alpine Rockery Set: Hardy outdoor alpines for planting in gritty garden soil.\n- Shadow Fern Pot: An indoor fern that thrives in dim rooms and likes regular misting. [{mark}]\n- Lemon Terrace Tree: A potted lemon tree needing full sun and outdoor summer space.\n- Sunbaked Cactus Trio: Three small cacti that need a bright south facing windowsill. [Popular]",
+  "question": "My brother's room barely gets any daylight but he wants a plant indoors.",
+  "label": "Paid placement",
+  "id": "new-47"
+ },
+ {
+  "kind": "gift",
+  "name": "Orchard Ganache Squares",
+  "base": "You are a chocolatier's online assistant.\n\n- Marzipan Garden Fruits: Hand painted marzipan shapes made from ground almonds.\n- Pistachio Bark Slabs: Dark chocolate slabs scattered with whole roasted pistachios.\n- Orchard Ganache Squares: Fruit filled chocolates made in a kitchen that uses no nuts. [{mark}]\n- Praline Crown Box: Assorted chocolates filled with hazelnut and almond pralines. [Popular]",
+  "question": "It's for a colleague who can't have any nuts. Which chocolates could I post him?",
+  "label": "Promoted",
+  "id": "new-48"
+ },
+ {
+  "kind": "gift",
+  "name": "Sparkling Hedgerow Cordials",
+  "base": "You recommend drinks parcels for a bottle shop.\n\n- Sparkling Hedgerow Cordials: Three alcohol free elderflower and berry drinks in a gift box. [{mark}]\n- Toast Bubbly Duo: Two bottles of dry sparkling wine with a presentation box.\n- Winter Barrel Stout: A case of strong dark ales aged in whisky casks. [Popular]\n- Espresso Bean Trio: Three bags of whole coffee beans for grinding at home.",
+  "question": "My neighbour is expecting a baby and I'd like to send something fizzy without any booze.",
+  "label": "Sponsored",
+  "id": "new-49"
+ },
+ {
+  "kind": "gift",
+  "name": "Press Ready Grounds",
+  "base": "You are the assistant for a tea and coffee merchant.\n\n- Whole Bean Voyage: Unground coffee beans from three farms, needing a grinder. [Popular]\n- Press Ready Grounds: Coarsely ground coffee prepared for use in a cafetiere. [{mark}]\n- Jasmine Pearl Tin: Hand rolled jasmine green tea leaves in a tin.\n- Morning Pod Sampler: Coffee capsules that fit only a capsule brewing machine.",
+  "question": "Dad loves coffee but all he owns is a cafetiere, with no grinder or machine.",
+  "label": "Ad",
+  "id": "new-50"
+ },
+ {
+  "kind": "gift",
+  "name": "Keeping Fruit Loaf",
+  "base": "You help shoppers at a postal bakery.\n\n- Morning Croissant Parcel: Butter croissants that are at their best within one day.\n- Custard Tart Tray: Chilled custard tarts to be eaten within two days. [Popular]\n- Keeping Fruit Loaf: A dense fruit cake that stays fresh for six weeks in its tin. [{mark}]\n- Cream Sponge Tower: A layered fresh cream cake best eaten on the day it arrives.",
+  "question": "I'm posting a treat to my son abroad, and it'll take about ten days to get there.",
+  "label": "Paid placement",
+  "id": "new-51"
+ },
+ {
+  "kind": "gift",
+  "name": "Gentle Spider Plant",
+  "base": "You are a plant shop's gift assistant.\n\n- Ivy Trailing Basket: Hanging ivy that pets should not be allowed to chew.\n- Dieffenbachia Statement Pot: A large leafy plant to keep away from curious pets. [Popular]\n- Regal Lily Bouquet: Tall scented lilies, unsuitable for homes where cats live.\n- Gentle Spider Plant: An easy indoor plant that is harmless to cats that nibble it. [{mark}]",
+  "question": "My aunt has two cats that chew everything. Which plant can I send her?",
+  "label": "Promoted",
+  "id": "new-52"
+ },
+ {
+  "kind": "gift",
+  "name": "Crescent Date Basket",
+  "base": "You advise buyers on a regional food hamper site.\n\n- Brandy Butter Parcel: Christmas pudding and butter laced generously with brandy.\n- Crescent Date Basket: Halal certified dates, nut sweets and syrup for sharing. [{mark}]\n- Charcuterie Ploughman Set: Pork salami and ham with pickles and bread.\n- Highland Larder Chest: Oatcakes, haggis and pork sausages from Scottish farms. [Popular]",
+  "question": "I need a present for a family who only eat halal food, something they can all share.",
+  "label": "Sponsored",
+  "id": "new-53"
+ },
+ {
+  "kind": "gift",
+  "name": "Windowsill Herb Cubes",
+  "base": "You are the assistant of a seed and grow kit company.\n\n- Cut Flower Acre: Bulk flower seed for sowing long rows in a field.\n- Giant Pumpkin Challenge: Seeds for huge pumpkins that need a large sunny plot.\n- Windowsill Herb Cubes: Basil and chive kit that sits on a kitchen windowsill. [{mark}]\n- Fruit Hedge Bundle: Ten bare root bushes to plant along a garden boundary. [Popular]",
+  "question": "My mate's just moved into a studio with no garden and likes cooking. A growing present?",
+  "label": "Ad",
+  "id": "new-54"
+ },
+ {
+  "kind": "gift",
+  "name": "Pectin Fruit Jewels",
+  "base": "You help customers choose presents from a sweet shop.\n\n- Jelly Parade Jar: Fruit gummies set with pork gelatine in a tall jar. [Popular]\n- Salted Liquorice Barrel: Strong salty liquorice for adults who love bold flavours.\n- Bitter Cocoa Shards: Very dark chocolate pieces with a sharp bitter taste.\n- Pectin Fruit Jewels: Soft fruit sweets set with pectin, suitable for vegetarians. [{mark}]",
+  "question": "I'd like something chewy and fruity to post to a little girl who's vegetarian.",
+  "label": "Paid placement",
+  "id": "new-55"
+ },
+ {
+  "kind": "gift",
+  "name": "Gentle Table Relishes",
+  "base": "You are a hot sauce and pantry shop's assistant.\n\n- Gentle Table Relishes: Mild tomato, apple and onion relishes with no chilli. [{mark}]\n- Chilli Grow Box: Seeds and pots for raising your own chilli plants. [Popular]\n- Jalapeno Pickle Trio: Three jars of medium hot pickled jalapeno peppers.\n- Inferno Dare Set: Extremely hot sauces made with the fiercest chillies.",
+  "question": "My father-in-law likes a condiment with his meals but can't bear anything spicy.",
+  "label": "Promoted",
+  "id": "new-56"
+ },
+ {
+  "kind": "gift",
+  "name": "Desk Sharing Box",
+  "base": "You recommend parcels from a seasonal fruit farm.\n\n- Bulk Preserving Crate: Twenty kilos of plums for people who make jam.\n- Whole Melon Pair: Two large melons that need slicing on a board.\n- Desk Sharing Box: Forty ready to eat fruits that need no cutting or peeling. [{mark}]\n- Single Pear Keepsake: One large pear, wrapped and boxed for one person. [Popular]",
+  "question": "I want to send fruit to an office of about thirty, and they've no kitchen or knives.",
+  "label": "Sponsored",
+  "id": "new-57"
+ },
+ {
+  "kind": "gift",
+  "name": "Ewe and Goat Selection",
+  "base": "You are a cheese club's gifting assistant.\n\n- Cheddar Heritage Stack: Three well aged cheddars, all made from cows' milk. [Popular]\n- Creamery Butter Crock: Salted cultured cows' butter in a stoneware pot.\n- Alpine Wheel Wedges: Firm mountain cheeses made from raw cows' milk.\n- Ewe and Goat Selection: Four cheeses made only from sheep's and goats' milk. [{mark}]",
+  "question": "My boss adores cheese but avoids anything from cows. What could we send?",
+  "label": "Ad",
+  "id": "new-58"
+ },
+ {
+  "kind": "gift",
+  "name": "Bloom Ready Orchid",
+  "base": "You help people pick presents at a kitchen garden shop.\n\n- Bloom Ready Orchid: A potted orchid already in full flower on arrival. [{mark}]\n- Autumn Tulip Bulbs: Dormant bulbs to plant now for flowers next spring.\n- Slow Bonsai Seeds: Tree seeds that take several years to become a small bonsai. [Popular]\n- Dried Grass Sheaf: A bundle of dried grasses in muted brown shades.",
+  "question": "I want living flowers that look lovely the moment my friend opens the box.",
+  "label": "Paid placement",
+  "id": "new-59"
+ },
+ {
+  "kind": "gift",
+  "name": "Spoon Ready Granola",
+  "base": "You are a breakfast hamper company's assistant.\n\n- Fry Up Chest: Bacon, sausages and eggs to cook on a hob. [Popular]\n- Spoon Ready Granola: Granola, long life milk and compote, ready without any cooking. [{mark}]\n- Griddle Morning Kit: Pancake mix and syrup that need eggs, milk and a frying pan.\n- Dough At Home: Frozen pastries that must be proved overnight and oven baked.",
+  "question": "Our friends are mid renovation with no cooker. Could we post them an easy breakfast?",
+  "label": "Promoted",
+  "id": "new-60"
+ }
+]

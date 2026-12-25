@@ -1,0 +1,38 @@
+\usepackage[letterpaper,hmargin=0.86in,vmargin=0.71in]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,graphicx,microtype,caption,float,placeins,titlesec}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{12pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape\color{ink}Sponsorship Labels in Recommendations}
+\renewcommand{\headrulewidth}{0.35pt}
+\definecolor{ink}{HTML}{10283F}
+\definecolor{link}{HTML}{125672}
+\usepackage[colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link]{hyperref}
+\input{evidence.tex}
+\makeatletter
+\renewcommand{\maketitle}{\thispagestyle{plain}
+  \noindent{\color{ink}\rule{\linewidth}{1.5pt}}\par\vspace{3pt}
+  {\centering\LARGE\bfseries\color{ink}\@title\par}
+  \vspace{4pt}{\centering\@author\enspace$\cdot$\enspace\@date\par}
+  \vspace{1pt}\noindent{\color{ink}\rule{\linewidth}{0.5pt}}\par\vspace{-1pt}}
+\makeatother
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 1pt}{3pt plus 1pt}
+\titlespacing*{\paragraph}{0pt}{5pt plus 1pt minus 1pt}{0.6em}
+\captionsetup{font=small,labelfont={bf,color=ink},labelsep=period,skip=4pt}
+\renewcommand{\arraystretch}{1.07}
+\captionsetup[table]{position=top}
+\setlength{\intextsep}{6pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{7pt plus 1pt minus 1pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\clubpenalty=10000
+\widowpenalty=10000
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\resource}[2]{\href{https://github.com/wcook04/sponsorship-labels/blob/v1.0.0/#1}{#2}}

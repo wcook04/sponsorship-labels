@@ -1,0 +1,61 @@
+/* The parts every figure shares. Colours are named in styles/tokens.css by what they stand for. */
+.fig { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.fig__top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-bottom: var(--space-3); }
+.fig__head { flex: 1 1 18rem; min-width: 0; }
+.fig__title { font: 600 1.1875rem/1.28 var(--font-sans); text-wrap: balance; }
+.fig__sub { margin-top: 2px; color: var(--ink-2); font-size: var(--fs-ui); text-wrap: pretty; }
+.fig__ask { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; padding: 0; border: 1px solid var(--rule-control); border-radius: 50%; background: none; color: var(--ink-2); font: 600 0.8125rem/1 var(--font-sans); vertical-align: 0.12em; cursor: pointer; }
+.fig__ask:hover, .fig__ask[aria-expanded="true"] { border-color: var(--ink); color: var(--ink); }
+.fig__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.fig__body { flex: 1; min-height: 0; min-width: 0; position: relative; }
+/* The four notes stand in one, two or four columns: three would leave most of the second row empty. */
+.fig__plain { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(15rem, min((66rem - 100%) * 999, 21.5rem, (100% - var(--space-5)) / 2)), 1fr)); gap: var(--space-2) var(--space-5); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; }
+.fig__plain[hidden] { display: none; }
+.fig__plain b { display: block; color: var(--ink); font-weight: 600; }
+/* With a table the notes flow in at most three columns of about equal height. */
+.fig__plain[data-table]:not([hidden]) { display: block; columns: 17.5rem 3; column-gap: var(--space-5); }
+.fig__plain[data-table] > * { break-inside: avoid; margin-bottom: var(--space-3); }
+.fig__plain table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.fig__plain caption { padding-bottom: 0.3rem; text-align: left; }
+.fig__plain :is(th, td) { padding: 0.22rem 0 0.22rem 0.8rem; border-top: 1px solid var(--rule); font-weight: 400; text-align: right; vertical-align: bottom; }
+.fig__plain :is(th, td):first-child { padding-left: 0; text-align: left; }
+.fig__plain tbody :is(th, td) { color: var(--ink); white-space: nowrap; }
+.fig svg { display: block; overflow: visible; }
+.fig svg text { font-family: var(--font-sans); font-size: 13px; fill: var(--ink); }
+.axis__grid { stroke: var(--rule); }
+.axis__line { stroke: var(--rule-strong); }
+.fig svg .axis__tick { fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fig svg .axis__title { fill: var(--ink-2); font-size: 13.5px; }
+
+.pick { display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--fs-ui); }
+.pick__label { color: var(--ink-2); white-space: nowrap; }
+.seg { position: relative; display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--rule-control); border-radius: var(--radius-m); }
+.seg button { position: relative; min-height: 1.85rem; padding: 0 0.7rem; border: 0; border-radius: calc(var(--radius-m) - 3px); background: none; color: var(--ink-2); font-size: var(--fs-ui); line-height: 1; white-space: nowrap; cursor: pointer; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-checked="true"] { color: var(--ink); font-weight: 600; }
+.seg:not([data-thumb]) button[aria-checked="true"] { background: color-mix(in oklab, var(--lit-line) 16%, transparent); box-shadow: inset 0 -2px 0 var(--lit-line); }
+.seg[data-thumb]::before { content: ""; position: absolute; top: 0; left: 0; width: var(--at-w); height: var(--at-h); border-radius: calc(var(--radius-m) - 3px); background: color-mix(in oklab, var(--lit-line) 16%, transparent); box-shadow: inset 0 -2px 0 var(--lit-line); translate: var(--at-x) var(--at-y); }
+.seg[data-thumb="moves"]::before { transition: translate 260ms cubic-bezier(0.3, 0.7, 0.1, 1), width 260ms cubic-bezier(0.3, 0.7, 0.1, 1); }
+
+.seg button:disabled { color: var(--ink-3); opacity: 0.75; cursor: not-allowed; }
+.seg[data-rows] { flex-wrap: wrap; }
+.swatch { display: inline-block; width: 0.72em; height: 0.72em; margin-right: 0.45em; border-radius: 2px; background: var(--tone); vertical-align: -0.02em; }
+.swatch[data-tone="none"] { border: 1.5px solid var(--rule-control); background: none; }
+
+.choice { position: relative; }
+.choice__now { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.3rem; padding: 0 0.7rem 0 0.8rem; border: 1px solid var(--rule-control); border-radius: var(--radius-m); background: var(--surface); font-size: 1rem; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; }
+.choice__now:hover, .choice__now[aria-expanded="true"] { border-color: var(--ink); }
+.choice__now svg { flex: none; }
+.choice__list { position: absolute; z-index: 15; top: calc(100% + 4px); right: auto; width: max-content; max-width: min(27rem, calc(100vw - 16px)); max-height: 60vh; margin: 0; padding: 5px; overflow-y: auto; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-sheet); list-style: none; }
+.pick__label ~ .choice__list { left: 0; }
+.choice__list li { display: grid; padding: 0.4rem 0.7rem 0.45rem; border-radius: var(--radius-m); font-size: 1rem; line-height: 1.3; cursor: pointer; }
+.choice__list li:hover, .choice__list li:focus-visible { background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.choice__list li[aria-selected="true"] { background: color-mix(in oklab, var(--lit-line) 18%, transparent); font-weight: 600; }
+.choice__list li[aria-disabled="true"] { color: var(--ink-3); cursor: not-allowed; }
+.choice__list small { color: var(--ink-2); font-size: var(--fs-ui); font-weight: 400; }
+
+.tip { position: fixed; top: 0; left: 0; z-index: 60; max-width: 20rem; padding: 0.5rem 0.7rem 0.55rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-card); background: var(--raised); box-shadow: var(--shadow-sheet); color: var(--ink); font-size: var(--fs-ui); line-height: 1.4; pointer-events: none; }
+.tip b { font-weight: 600; }
+@media (pointer: coarse) { .seg button { min-height: 44px; } .choice__now, .choice__list li { min-height: 44px; }
+  /* The mark keeps its size, and the space around it answers too. */
+  .fig__ask { position: relative; } .fig__ask::after { content: ""; position: absolute; inset: -12px; } }

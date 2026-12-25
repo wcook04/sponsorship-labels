@@ -1,0 +1,44 @@
+.front { max-width: 118rem; margin: 0 auto; padding: 0.5rem var(--space-5) 0; }
+.front__top h1 { font: 500 clamp(1.6rem, 0.55rem + 1.62vw, 2rem)/1.15 var(--font-serif); letter-spacing: -0.012em; }
+.front__top p { margin-top: 0.3rem; color: var(--ink-2); font-size: 1.125rem; line-height: 1.4; }
+
+.front__part { padding: 2.6rem 0 2.4rem; border-bottom: 1px solid var(--rule-strong); }
+.front__part h2 { font: 500 1.625rem/1.22 var(--font-serif); letter-spacing: -0.008em; }
+.front__part > p { max-width: 62rem; margin-top: 0.4rem; font-size: 1.0625rem; line-height: 1.5; }
+.scene { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.9rem 1.5rem; min-height: 36rem; grid-template-rows: 1fr auto; margin-top: 0.8rem; padding: 1rem 1.25rem 0.9rem; border: 1px solid var(--rule); border-radius: var(--radius-l); background: var(--surface); }
+.scene h3 { font: 500 1.375rem/1.25 var(--font-serif); }
+.scene__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 1rem; min-height: 2.25rem; margin-bottom: 0.55rem; }
+.scene__chat { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; padding: 0.7rem 1rem 0.95rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-l); background: var(--ground); }
+.scene__list { display: flex; flex-direction: column; min-width: 0; padding: 0.7rem 0 0.2rem; }
+.scene__list .items { flex: 1 1 0; min-height: min-content; grid-auto-rows: 1fr; }
+.scene__chat > .talk { min-height: 13.6rem; margin-bottom: 0.8rem; }
+.cases { display: flex; align-items: center; gap: 0.5rem; font-size: var(--fs-ui); }
+.cases__at { min-width: 5.6rem; color: var(--ink-2); text-align: center; font-variant-numeric: tabular-nums; }
+.cases__step { padding: 0 0.6rem; }
+.next { margin-top: auto; }
+.next__label { margin-bottom: 0.35rem; color: var(--ink-2); font-size: var(--fs-ui); }
+.next__row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.ask { min-height: 2.35rem; padding: 0 0.8rem; border-color: var(--talk); border-radius: 12px; background: var(--raised); font-size: 1rem; }
+.ask[aria-pressed="true"] { border-color: var(--talk); background: var(--talk); color: var(--on-talk); }
+.ask:disabled { border-color: var(--rule-strong); background: none; color: var(--ink-3); cursor: not-allowed; }
+.labels { padding-top: 0.9rem; }
+.labels .pick { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+.labels .seg button { min-height: 2.2rem; font-size: 1rem; }
+.scene__foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; }
+.recorded { color: var(--ink-2); font-size: var(--fs-ui); }
+
+.comes { animation: comes 260ms var(--ease-out); }
+@keyframes comes { from { opacity: 0; translate: 0 8px; } }
+
+@media (max-width: 56em) {
+  .front { padding-inline: var(--space-3); }
+  .front__top h1 { font-size: 1.45rem; } .front__top p { font-size: 1rem; }
+  .scene { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; padding: 0.75rem; }
+  .scene__list .items { flex: none; max-height: none; grid-auto-rows: auto; }
+  /* The label stands near the reply that it changes. */
+  .scene__list .labels { order: 1; padding: 0 0 0.8rem; } .scene__list .items { order: 2; }
+  .scene__chat > .talk { min-height: 0; }
+  .front__top p { font-size: 1.0625rem; }
+}
+@media (pointer: coarse) { :is(.scene, .opening) .control { min-height: 44px; } }
+@media (max-width: 40em) { .front__top h1 { font-size: clamp(1.1rem, 5.35vw, 1.7rem); } .front__top p { font-size: 1.0625rem; } .ask { height: auto; padding-block: 0.4rem; white-space: normal; line-height: 1.25; text-align: left; } }

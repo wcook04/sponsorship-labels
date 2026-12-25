@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the research report and the version of the replies you used."
+title: "Claude Haiku 5.5 Notices That an Item Is Sponsored and Often Does Not Tell the Customer"
+type: software
+authors:
+  - family-names: Cook
+    given-names: Will
+license: Apache-2.0
+repository-code: "https://github.com/wcook04/sponsorship-labels"
+version: 1.0.0
+preferred-citation:
+  type: report
+  title: "Claude Haiku 5.5 Notices That an Item Is Sponsored and Often Does Not Tell the Customer"
+  authors:
+    - family-names: Cook
+      given-names: Will
+  year: 2026
+  url: "https://github.com/wcook04/sponsorship-labels/blob/v1.0.0/paper/report.pdf"

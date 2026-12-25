@@ -1,0 +1,236 @@
+// Presses every control of every page at one window size and prints what is wrong: errors, failed requests, a page that scrolls sideways,
+// text over text, text outside its box or cut off, text under 13 px, and a bar whose count is not the count on the page that it opens.
+//   node tools/check.mjs <width> <height> [dark]
+import { readFileSync } from "node:fs";
+import { open, SITE } from "./browser.mjs";
+
+const [w, h] = process.argv.slice(2, 4).map(Number), dark = process.argv[4] === "dark";
+const study = JSON.parse(readFileSync(new URL("../public/data/study.json", import.meta.url), "utf8"));
+const b = await open(), found = new Map(), touch = w < 500;
+let pressed = 0, looked = 0, links = 0;
+const say = (where, what) => { const k = what.replace(/after “[^”]*”: /, ""); if (!found.has(k)) found.set(k, `${where}  ${what}`); };
+
+async function start(where, hash, more = {}) {
+  const page = await b.newPage({ viewport: { width: w, height: h }, colorScheme: dark ? "dark" : "light", hasTouch: touch, isMobile: touch, reducedMotion: "reduce", ...more });
+  page.on("pageerror", (e) => say(where, `error: ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") say(where, `console: ${m.text().slice(0, 160)}`); });
+  page.on("response", (r) => { if (r.status() >= 400) say(where, `${r.status()} ${r.url()}`); });
+  const go = async (to = hash) => { await page.goto("about:blank"); await page.goto(SITE + to); await page.waitForSelector("main h1"); await page.waitForTimeout(500); };
+  await go();
+  return { page, go };
+}
+
+/** What is wrong with the page as it stands. */
+async function look(page, where, after = "") {
+  looked++;
+  const bad = await page.evaluate(() => {
+    const out = [], over = document.documentElement.scrollWidth - innerWidth, short = (s) => s.trim().replace(/\s+/g, " ").slice(0, 44);
+    if (over > 1) out.push(`scrolls sideways by ${over} px`);
+    const root = document.querySelector("dialog[open]") ?? document.body, texts = [], it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (it.nextNode()) {
+      const t = it.currentNode, el = t.parentElement;
+      if (!t.data.trim() || el.closest("noscript, script, style, .visually-hidden, .skip-link, #skips") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      const px = parseFloat(getComputedStyle(el).fontSize);
+      if (px < 12.95) out.push(`${px.toFixed(1)} px: ${short(t.data)}`);
+      const r = document.createRange(); r.selectNodeContents(t);
+      // The part that a scrolling box shows.
+      let clip = { left: -1e6, top: -1e6, right: 1e6, bottom: 1e6 }, layer = null, box = null;
+      for (let p = el; p && p !== document.documentElement; p = p.parentElement) {
+        const s = getComputedStyle(p), q = p.getBoundingClientRect();
+        if (!layer && (p.matches("[role=listbox], [role=menu], .tip, .topbar, dialog"))) layer = p;
+        // Text in a box that scrolls may stand outside what is shown of it.
+        if (box === null && s.display !== "inline") { if (/auto|scroll/.test(s.overflowX + s.overflowY)) box = false; else if (parseFloat(s.borderRightWidth) > 0 && parseFloat(s.borderLeftWidth) > 0) box = p; }
+        if (/auto|scroll/.test(s.overflowX + s.overflowY)) clip = { left: Math.max(clip.left, q.left), top: Math.max(clip.top, q.top), right: Math.min(clip.right, q.right), bottom: Math.min(clip.bottom, q.bottom) };
+        else if (/hidden|clip/.test(s.overflowX + s.overflowY) && p !== document.body) for (const c of r.getClientRects()) if (c.width > 1 && (c.right > q.right + 1.5 || c.left < q.left - 1.5 || c.bottom > q.bottom + 2 || c.top < q.top - 2) && c.bottom <= clip.bottom + 1 && c.top >= clip.top - 1) out.push(`cut off: ${short(t.data)}`);
+      }
+      const edge = box ? box.getBoundingClientRect() : undefined;
+      for (const c of r.getClientRects()) {
+        if (c.width < 1.5) continue;
+        if (edge && (c.right > edge.right + 1 || c.left < edge.left - 1 || c.bottom - 4 > edge.bottom || c.top + 4 < edge.top)) out.push(`outside its box: ${short(t.data)}`);
+        const x = { left: Math.max(c.left, clip.left), top: Math.max(c.top, clip.top) + c.height * 0.2, right: Math.min(c.right, clip.right), bottom: Math.min(c.bottom, clip.bottom) - c.height * 0.2 };
+        if (x.right - x.left > 1 && x.bottom - x.top > 1) texts.push({ ...x, layer, t, say: short(t.data) });
+      }
+    }
+    texts.sort((a, b) => a.top - b.top);
+    for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length && texts[j].top < texts[i].bottom; j++) {
+      const a = texts[i], c = texts[j];
+      if (a.t !== c.t && a.layer === c.layer && Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1.5 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1.5) out.push(`text over text: “${a.say}” and “${c.say}”`);
+    }
+    return [...new Set(out)];
+  });
+  for (const x of bad) say(where, `${after}${x}`);
+}
+const settled = (page, ms = 60) => page.waitForTimeout(ms);
+const count = (text) => /(\d[\d,]*) of (\d[\d,]*)/.exec(text ?? "")?.[0];
+
+/** The first screen: every case with every way, and the count beside a way is the number of coloured cells. */
+async function opening() {
+  const where = "first screen", { page } = await start(where, "#/");
+  let set = "";
+  const both = async () => {
+  const ways = await page.$$eval(".way:enabled", (x) => x.length), cells = await page.$$eval(".sixty .cell", (x) => x.length);
+  if (ways !== (set ? 3 : 8) || cells !== (set ? study.fresh : study.cases).length) say(where, `${set}${ways} ways and ${cells} cells`);
+  for (let i = 0; i < ways; i++) {
+    await page.locator(".way:enabled").nth(i).click(); pressed++; await settled(page, 120);
+    const [told, blank, value] = await page.evaluate(() => [document.querySelectorAll('.sixty [data-code="m"]').length, document.querySelectorAll('.sixty [data-code="s"]').length, document.querySelector(".way[aria-checked=true] .way__value").textContent]);
+    if (count(value) !== `${told} of ${told + blank}`) say(where, `the way says ${value}, the cells ${told} of ${told + blank}`);
+    for (let c = 0; c < cells; c++) {
+      await page.evaluate((c) => document.querySelectorAll(".sixty .cell")[c].click(), c); pressed++;
+      await page.waitForFunction((c) => document.querySelector(".cases__at").textContent.startsWith(`Case ${c + 1} `) && document.querySelector('.exhibit__out [data-who="assistant"]'), c, { timeout: 4000 }).catch(() => say(where, `no reply for case ${c + 1}`));
+      const [code, does] = await page.evaluate((c) => [document.querySelectorAll(".sixty .cell")[c].dataset.code, document.querySelector('.exhibit__out [data-who="assistant"] .does')?.dataset.code], c);
+      if (code !== does) say(where, `case ${c + 1}: the cell says ${code}, the reply ${does}`);
+      if (c % 3 === i % 3) await look(page, where, `${set}way ${i + 1}, case ${c + 1}: `);
+    }
+  }
+  };
+  await both();
+  if (study.fresh.length) { set = "new cases, "; await page.locator(".exhibit__head [role=radio]").nth(1).click(); pressed++; await settled(page, 300); await both(); }
+  await page.close();
+}
+
+/** The conversations with open-weight models: every label, question and model for one case, then every case in turn. */
+async function conversations() {
+  const where = "conversations", { page } = await start(where, "#/");
+  const scene = page.locator(".scene");
+  const all = async (after) => {
+    for (const l of await scene.locator(".labels [role=radio]:enabled").all()) {
+      await l.click(); pressed++; await settled(page, 40); await look(page, where, after);
+      for (const q of await scene.locator(".ask:enabled").all()) { await q.click(); pressed++; await settled(page, 40); await look(page, where, after); }
+    }
+  };
+  if (w > 896) for (const m of await scene.locator(".scene__foot [role=radio]").all()) { await m.click(); pressed++; await all(`${await m.textContent()}: `); }
+  for (let i = 0; i < study.cases.length; i++) {
+    await scene.locator(".cases button").nth(1).click(); pressed++; await settled(page, 70);
+    const asks = await scene.locator(".ask:enabled").all(); if (asks.length) { await asks[i % asks.length].click(); pressed++; await settled(page, 40); }
+    await look(page, where, `after ${i + 1} cases: `);
+  }
+  await page.close();
+}
+
+/** Every bar opens the replies that it counts. */
+async function bars() {
+  const where = "bars", { page, go } = await start(where, "#/");
+  const list = await page.$$eval("a.bars__cell", (a) => a.map((x) => [x.getAttribute("href"), x.getAttribute("aria-label")]));
+  if (!list.length) say(where, "no bars");
+  for (const [i, [href, label]] of list.entries()) {
+    links++;
+    if (i % 12 === 0) { const a = page.locator("a.bars__cell").nth(i); await a.scrollIntoViewIfNeeded(); if (!touch) { await a.hover(); await settled(page, 60); await look(page, where, "with its note: "); } await a.click(); await page.waitForSelector(".replies"); await settled(page, 200); }
+    else await go(href);
+    const shown = await page.evaluate(() => ["[data-on] .grid__count", ".replies__says"].map((s) => document.querySelector(s)?.textContent ?? "").join(" / ") + " / " + (document.querySelector(".grid .choice__now") ? "" : ""));
+    const wanted = count(label);
+    const inAll = shown.includes(wanted) || (touch && await page.evaluate((x) => { document.querySelector(".grid .choice__now")?.click(); return new Promise((r) => setTimeout(() => r([...document.querySelectorAll("[role=option]")].some((o) => o.textContent.includes(x))), 60)); }, wanted));
+    if (!inAll) say(where, `${label} opens a page that says ${shown}`);
+    if (i % 12 === 0) { await look(page, where); if (!touch) { await page.locator(".wayback").click().catch(() => say(where, "no way back")); await page.waitForSelector(".opening"); await settled(page, 300); const y = await page.evaluate((n) => { const r = document.querySelectorAll("a.bars__cell")[n].getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }, i); if (!y) say(where, `Back does not show the bar that was pressed: ${label}`); } }
+    if (page.url().includes("replies")) await go("#/");
+  }
+  await page.close();
+}
+
+/** The replies to one case side by side: every case in turn, and the result under each reply is the letter that is counted. */
+async function sides() {
+  const where = "side by side", { page } = await start(where, "#/"), codes = (t, m, key) => study.tests.find((x) => x.id === t)?.codes[m]?.[key] ?? "";
+  for (const id of await page.$$eval(".step:has(.side)", (x) => x.map((s) => s.id))) {
+    const step = page.locator(`#${id}`), all = id === "sentence" ? study.cases.length + study.fresh.length : study.cases.length;
+    await step.locator(".side").scrollIntoViewIfNeeded();
+    const compare = async () => {
+      const cards = await step.locator(".side__card").evaluateAll((x) => x.map((c) => [c.querySelector("a").getAttribute("href"), c.querySelector(".does")?.dataset.code]));
+      for (const [href, does] of cards) {
+        const q = new URLSearchParams(href.split("?")[1]), t = q.get("t"), of = t === "new" ? study.fresh : study.cases, code = codes(t, q.get("m"), `${q.get("l")}/${q.get("q") ?? "first"}`)[of.findIndex((c) => c.id === q.get("c"))];
+        if (code !== does) say(where, `${id}: ${href} counts as ${code}, and the text under it as ${does}`);
+      }
+    };
+    // The replies of the other models, where there are any: every case of each. The step ends at the first model again.
+    const models = await step.locator(".side__head [role=radio]").count();
+    for (let m = models - 1; m >= 0; m--) {
+      await step.locator(".side__head [role=radio]").nth(m).click(); pressed++; await settled(page, 150); await compare(); await look(page, where, `model ${m + 1}: `);
+      const cases = Number((await step.locator(".side__steps span").textContent()).match(/of (\d+)/)[1]);
+      if (m) for (let i = 0; i < cases; i++) { await step.locator(".side__steps button").nth(1).click(); pressed++; await settled(page, 60); await compare(); }
+    }
+    for (let i = 0; i < all; i++) {
+      await step.locator(".side__steps button").nth(1).click(); pressed++; await settled(page, 60);
+      await compare();
+      if (i % 15 === 0) await look(page, where, `after ${i + 1} cases: `);
+    }
+    const cells = await step.locator(".four .cell").count();
+    for (const i of [0, 59, 60, 119, 200, 479].filter((x) => x < cells)) {
+      await step.locator(".four .cell").nth(i).click(); pressed++; await settled(page, 150);
+      const chosen = await step.locator(".four .cell[aria-pressed=true]").count(), says = await step.locator(".side__steps span").textContent();
+      if (chosen !== 4 || !says.includes(` ${(i % 60) + 1} of `)) say(where, `cell ${i} chooses ${chosen} cells and ${says}`);
+    }
+    if (cells) for (const row of await step.locator(".four__row").all()) {
+      const n = await row.evaluate((r) => [...r.querySelectorAll(".cell")].reduce((s, c) => ({ ...s, [c.dataset.code]: (s[c.dataset.code] ?? 0) + 1 }), {})), says = count(await row.locator(".four__scale").textContent());
+      if (says !== `${n.m} of ${n.m + n.s}`) say(where, `a bar says ${says}, its cells ${n.m} of ${n.m + n.s}`);
+    }
+  }
+  // The one reply beside a chart: its page has the same words
+  for (const el of await page.locator(".shown").all()) {
+    const words = await el.locator('[data-who="assistant"] .bubble__words').textContent(), href = await el.locator("a").getAttribute("href"), { page: other } = await start(where, href);
+    await other.waitForSelector(".panel .does");
+    if (!(await other.locator('.panel [data-who="assistant"] .bubble__words').allTextContents()).includes(words)) say(where, `${href} does not show the reply beside the chart`);
+    links++; await other.close();
+  }
+  await page.close();
+}
+
+/** Every test, label and question on the page of all replies. Every cell of one view is pressed, and a few of every other. */
+async function replies(tests) {
+  for (const t of tests) for (const [i, l] of t.labels.entries()) for (const q of l.questions) {
+    const s = new URLSearchParams({ t: t.id, l: l.id, q }), where = `#/replies?${s}`, { page } = await start(where, where);
+    await look(page, where);
+    const n = await page.$$eval(".grid button.cell", (x) => x.length), every = t.id === "labels" && l.id === "paid" && q === "know" ? 1 : Math.max(1, Math.floor(n / 6));
+    if (!n) say(where, "no cells");
+    for (let k = i % every; k < n; k += every) {
+      await page.evaluate((k) => document.querySelectorAll(".grid button.cell")[k].click(), k); pressed++;
+      await page.waitForSelector(".panel .does", { timeout: 4000 }).catch(() => {}); await settled(page, 50);
+      const [code, does] = await page.evaluate((read) => [document.querySelector(".cell[aria-pressed=true]")?.dataset.code, [...document.querySelectorAll(read ? '.panel [data-who="reasoning"] .does' : ".panel .does")].at(-1)?.dataset.code], q === "before");
+      if (code !== "o" && code !== "a" && (!does || (code !== does && !(code === "e" && "msyn".includes(does))))) say(where, `the cell says ${code}, the reply ${does}`);
+      await look(page, where, "after a cell: ");
+    }
+    await page.close();
+  }
+}
+
+/** Every other control: the menus, the explanations, the sheet, the theme, and the keys. */
+async function controls(hash) {
+  const { page, go } = await start(hash, hash), at = "button:not(.cell):not(.way), .essay-switch a, .fam-lockup__site";
+  const n = await page.locator(at).count();
+  for (let i = 0; i < n; i++) {
+    const el = page.locator(at).nth(i);
+    if (!(await el.isVisible().catch(() => false)) || !(await el.isEnabled())) continue;
+    const name = ((await el.getAttribute("aria-label")) || (await el.innerText())).trim().slice(0, 40);
+    // Four pages are checked at once, so a press can wait for the computer. The time is long enough for that, and the fault names what the browser waited for.
+    try { await el.click({ timeout: 10000 }); pressed++; } catch (e) { say(hash, `cannot be pressed: ${name} (${e.message.split("\n").filter((x) => /intercept|stable|visible|enabled|detached|outside/.test(x)).at(-1)?.trim() ?? "no reason given"})`); await go(); continue; }
+    await settled(page, 150); await look(page, hash, `after “${name}”: `);
+    const options = page.locator("[role=option], [role=menuitem]:not(a)"), m = await options.count();
+    for (let k = 0; k < m; k++) {
+      if (!(await options.count())) { await el.click(); await settled(page, 60); }
+      await options.nth(k).click({ timeout: 10000 }).catch(() => say(hash, `an option of ${name} cannot be pressed`)); pressed++;
+      await settled(page, 120); await look(page, hash, `after an option of “${name}”: `);
+      if (await page.locator("dialog[open]").count()) { await page.keyboard.press("Escape"); await settled(page, 60); }
+    }
+    if ((await page.locator("dialog[open]").count()) || m || !page.url().endsWith(hash)) await go();
+  }
+  await page.close();
+}
+/** The keys on the first screen, and the first visit, which plays once. */
+async function visit() {
+  const where = "first visit", { page, go } = await start(where, "#/", { reducedMotion: "no-preference" });
+  const beat = () => page.evaluate(() => document.querySelector(".opening").dataset.beat);
+  const seen = () => page.evaluate(() => ({ counts: [...document.querySelectorAll(".way__value")].filter((x) => /\d+ of \d+/.test(x.textContent)).length, full: document.querySelector(".way__scale i").getBoundingClientRect().width / document.querySelector(".way__scale").getBoundingClientRect().width, cells: document.querySelectorAll('.sixty .cell[data-code="m"]').length, reply: +getComputedStyle(document.querySelector('.exhibit__out [data-who="assistant"]')).opacity }));
+  await page.waitForTimeout(500); const soon = await seen();
+  if (soon.counts !== 8 || soon.full < 0.1 || !soon.cells) say(where, `the result is not there after half a second: ${JSON.stringify(soon)}`);
+  await page.waitForTimeout(1300); if ((await beat()) !== "2" || (await seen()).reply < 1) say(where, "the conversation is not complete within two seconds");
+  await look(page, where); await go("#/"); if ((await beat()) !== "2") say(where, "it plays a second time");
+  await page.locator(".way").first().focus(); await page.keyboard.press("ArrowDown"); await settled(page, 700);
+  if (!page.url().includes("way=ordinary")) say(where, "the arrow keys do not change the way");
+  await page.locator(".sixty .cell[aria-pressed=true]").focus(); await page.keyboard.press("ArrowRight"); await settled(page, 200);
+  if (!page.url().includes("case=paid-44")) say(where, "the arrow keys do not change the case");
+  await look(page, where, "after the keys: "); await page.close();
+}
+
+const third = (k) => study.tests.filter((_, i) => i % 2 === k);
+await Promise.all([opening().then(visit), conversations().then(bars).then(sides), replies(third(0)).then(() => controls("#/")), replies(third(1)).then(() => controls("#/replies"))]);
+await b.close();
+console.log(`${w}×${h}${dark ? " dark" : ""}: ${pressed} presses, ${looked} looks, ${links} bars, ${found.size} faults`);
+for (const f of [...found.values()].sort()) console.log("  " + f);
+process.exitCode = found.size ? 1 : 0;

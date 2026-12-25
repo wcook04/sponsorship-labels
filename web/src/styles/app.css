@@ -1,0 +1,467 @@
+/* The shell: the page, the top bar, the menu and the sheet, from the Pairwise Accuracy Reader. Colours: tokens.css. */
+
+html {
+  /* Type grows with the window, so a wide monitor is not a narrow strip of small text. */
+  font-size: clamp(100%, calc(62.5% + 0.42vw), 140%);
+}
+
+:root {
+  /* What the bar covers of a scrolled page: its own height, or nothing where it scrolls away. */
+  --bar-over: var(--topbar-h);
+}
+
+
+.app {
+  min-height: 100%;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* As tall as the page it stands for, and spaced from inside: a margin here moves the whole page down
+   and back as it loads. */
+.app-state {
+  min-height: calc(100dvh - var(--topbar-h));
+  margin: 0 auto;
+  max-width: 30rem;
+  padding: 20vh var(--space-5) 0;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+#skips {
+  display: contents;
+}
+
+/* ---- Top bar ------------------------------------------------------------------------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--topbar-h);
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--rule);
+  background: var(--ground);
+}
+
+.sitemark {
+  flex: none;
+  display: block;
+}
+
+.topbar__mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The map and the full text as one segmented switch, after the VP–VNP reader's paper switch
+   (vp-vnp-reader/web/paper-switch.css): the one open is a quiet tint with an ink rule, the other a link. */
+.essay-switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--rule-control);
+  border-radius: var(--radius-m);
+  font-size: var(--fs-ui);
+  line-height: 1;
+}
+
+.essay-switch__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-m) - 3px);
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-press) var(--ease-out),
+    color var(--t-press) var(--ease-out),
+    transform var(--t-press) var(--ease-out);
+}
+
+a.essay-switch__option:hover {
+  color: var(--ink);
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+
+a.essay-switch__option:active {
+  transform: scale(0.97);
+}
+
+.essay-switch__option[aria-current="page"] {
+  border-color: color-mix(in oklab, var(--ink) 16%, transparent);
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  box-shadow: inset 0 -2px 0 var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The mark slides from one view to the next (thumb.ts). */
+.essay-switch[data-thumb] .essay-switch__option[aria-current="page"] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.essay-switch[data-thumb]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--at-w);
+  height: var(--at-h);
+  border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent);
+  border-radius: calc(var(--radius-m) - 3px);
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  box-shadow: inset 0 -2px 0 var(--ink);
+  translate: var(--at-x) var(--at-y);
+}
+
+.essay-switch[data-thumb="moves"]::before {
+  transition: translate 320ms cubic-bezier(0.3, 0.7, 0.1, 1), width 320ms cubic-bezier(0.3, 0.7, 0.1, 1);
+}
+
+.topbar__views {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+  height: 100%;
+  margin-left: var(--space-3);
+}
+
+.topbar__view {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.7rem;
+  color: var(--ink-2);
+  font-size: var(--fs-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color var(--t-press) var(--ease-out);
+}
+
+.topbar__view:hover {
+  color: var(--ink);
+}
+
+.topbar__view[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+/* About and "More" are buttons that read as the bar's other words. */
+.topbar__more {
+  gap: 0.35rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-ui);
+  cursor: pointer;
+}
+
+.topbar__more svg {
+  transition: transform var(--t-hover) var(--ease-out);
+}
+
+.topbar__more[aria-expanded="true"] {
+  color: var(--ink);
+}
+
+.topbar__more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.topbar-menu {
+  position: fixed;
+  z-index: 30;
+  display: grid;
+  gap: 1px;
+  width: min(19rem, calc(100vw - 16px));
+  padding: 6px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
+}
+
+.topbar-menu__item {
+  display: grid;
+  gap: 1px;
+  padding: 0.45rem 0.65rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-ui);
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.topbar-menu__item:hover,
+.topbar-menu__item:focus-visible {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+
+.topbar-menu__item[aria-current="page"] .topbar-menu__label {
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+.topbar-menu__label {
+  justify-self: start;
+  font-weight: 600;
+}
+
+.topbar-menu__says {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  text-wrap: pretty;
+}
+
+.topbar__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+/* The bar starts with the family lockup (wcook04.github.io docs/family.md): Will Cook's plait and
+   name, which open his home page, a short upright rule, then this site's mark and name. */
+.fam-lockup {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.topbar__rule {
+  flex: none;
+  width: 1px;
+  height: 1.35rem;
+  background: var(--rule-strong);
+}
+
+@media (forced-colors: active) {
+  .topbar__rule {
+    background: CanvasText;
+  }
+}
+
+.topbar__owner {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.1rem;
+  margin-left: -0.25rem;
+  padding: 0 0.35rem 0 0.25rem;
+  border-radius: 9px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+
+.topbar__owner:hover {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+
+.topbar__owner img {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* The site's mark without its name once the bar is full. */
+@media (max-width: 68em) {
+  .topbar__name {
+    display: none;
+  }
+}
+
+@media (max-width: 60em) {
+  .topbar {
+    --bar-pad: var(--space-3);
+    gap: var(--space-2);
+    padding: 0 var(--space-3);
+  }
+  .topbar__mark,
+  .topbar__rule {
+    display: none;
+  }
+  .topbar__views {
+    margin-left: 0;
+  }
+  .topbar__view {
+    padding: 0 0.45rem;
+  }
+  .topbar__owner span {
+    display: none;
+  }
+}
+
+/* On the narrowest phones the three pages, More and the day and night button share one row. */
+@media (max-width: 26em) {
+  .topbar { gap: 0.3rem; }
+  .essay-switch__option { padding-inline: 0.55rem; }
+}
+@media (max-width: 22em) { .topbar { padding: 0 0.4rem; } .topbar__owner { display: none; } .topbar__view { padding: 0 0.25rem; } }
+
+/* ---- Dialogs --------------------------------------------------------------------------- */
+
+.sheet {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: min(42rem, calc(100vh - 4rem));
+  padding: var(--space-5);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sheet);
+}
+
+.sheet::backdrop {
+  background: var(--scrim);
+}
+
+/* A sheet over the page is there at once, and settles. */
+dialog[open] {
+  animation: sheet-in 180ms var(--ease-out);
+}
+
+dialog[open]::backdrop {
+  animation: fade-in 180ms var(--ease-out);
+}
+
+.topbar-menu {
+  transform-origin: top left;
+  animation: sheet-in 140ms var(--ease-out);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    scale: 0.985;
+    translate: 0 -5px;
+  }
+}
+
+/* The title and Close stay while the words scroll under them. */
+.sheet__top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.sheet__title {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+}
+
+.sheet__title:focus {
+  outline: none;
+}
+
+/* About this site. */
+.about {
+  width: min(66rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 3rem);
+  padding: 0 var(--space-6) var(--space-5);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.about .sheet__top {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) 0 var(--space-3);
+}
+
+.about p {
+  margin-bottom: var(--space-3);
+  text-wrap: pretty;
+}
+
+.about a {
+  color: var(--ink);
+}
+
+.about__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.2rem;
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+.about .about__links {
+  margin-bottom: 0;
+}
+
+/* ---- A very short window, and an ordinary one at 200% zoom or more ------------------------- */
+
+/* Under about 500px of height the bar scrolls away with the page, so the words have the window.
+   bar.ts holds the same measure for the scripts. */
+@media (max-height: 31.25em) {
+  :root {
+    --bar-over: 0px;
+  }
+
+  .topbar {
+    position: relative;
+  }
+}
+
+/* ---- Forced colours (Windows high contrast) -------------------------------------------------- */
+
+/* Tints and inset shadows are not drawn there. What is chosen takes the system's own selection pair. */
+@media (forced-colors: active) {
+  .essay-switch__option[aria-current="page"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

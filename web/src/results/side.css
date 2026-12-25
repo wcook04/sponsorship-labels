@@ -1,0 +1,53 @@
+/* The chart of the four versions: name, bar, and one cell for each case. */
+.four { display: grid; flex: 1; align-content: space-between; grid-template-columns: minmax(0, 1fr); font-size: 1rem; }
+.four__rows { display: grid; gap: 0.35rem; }
+.four__row { display: grid; grid-template-columns: minmax(0, 1fr); }
+.four__y, .four__cells-h, .four__x, .four__n { color: var(--ink-2); font-size: var(--fs-ui); line-height: 1.25; }
+.four__y { padding-bottom: 0.3rem; }
+.four__name { display: flex; align-items: end; padding: 0.45rem 0 0.1rem; line-height: 1.2; }
+.four__scale { position: relative; min-height: 2rem; margin-right: var(--over); background: linear-gradient(var(--rule-strong) 0 0) 0 0 / 1px 100% no-repeat, linear-gradient(var(--rule) 0 0) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--rule) 0 0) 100% 0 / 1px 100% no-repeat; }
+.four__scale i { position: absolute; top: 50%; left: 0; height: 1.3rem; border-radius: 0 3px 3px 0; background: var(--tone); translate: 0 -50%; }
+.four__scale span { position: absolute; top: 50%; margin-left: 0.2rem; padding: 0.15rem 0.2rem; background: var(--surface); color: var(--ink-2); font-size: var(--fs-ui); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; translate: 0 -50%; }
+.four__scale b { color: var(--ink); font-size: 0.9375rem; font-weight: 650; }
+.four__ticks { position: relative; height: 1.4rem; margin-right: var(--over); border-top: 1px solid var(--rule-strong); }
+.four__ticks i, .four__nums i { position: absolute; top: 0.3rem; color: var(--ink-2); font-size: var(--fs-sm); font-style: normal; line-height: 1; font-variant-numeric: tabular-nums; translate: -50% 0; }
+.four__ticks i:nth-child(1) { left: 0; translate: 0 0; } .four__ticks i:nth-child(2) { left: 50%; } .four__ticks i:nth-child(3) { left: 100%; }
+.four__x { margin: 0.35rem var(--over) 0 0; text-align: center; }
+
+.four[data-squares] { --cols: minmax(0, 17rem) minmax(0, 0.62fr) minmax(0, 1fr); grid-template-columns: var(--cols); column-gap: 1.1rem; }
+.four[data-squares] .four__rows { grid-column: 1 / -1; gap: 0.55rem; }
+.four[data-squares] .four__row { grid-template-columns: var(--cols); column-gap: 1.1rem; }
+.four[data-squares] .four__name { align-items: center; padding: 0; }
+.four[data-squares] .four__cells-h { grid-column: 3; padding-bottom: 0.3rem; }
+.four[data-squares] :is(.four__ticks, .four__x) { grid-column: 2; }
+.four__cells { display: grid; gap: 3px; }
+.four__cells > div { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); grid-auto-rows: 1.2rem; }
+.four__cells .cell { height: 100%; margin: 0 0.75px; border-width: 1px; border-radius: 2.5px; }
+.four__cells .cell[aria-pressed="true"] { outline-width: 2.5px; outline-offset: 0.5px; }
+.four__nums { position: relative; grid-column: 3; height: 1.4rem; }
+.four[data-squares] :is(.four__ticks, .four__nums) { grid-row: 3; } .four[data-squares] :is(.four__x, .four__n) { grid-row: 4; }
+.four__n { grid-column: 3; margin-top: 0.35rem; text-align: center; }
+.four__key { display: grid; align-content: end; grid-area: 3 / 1 / 5 / 2; margin: 0; padding: 0; list-style: none; font-size: var(--fs-ui); line-height: 1.35; }
+.four__key li { display: flex; align-items: center; gap: 0.4rem; }
+
+/* Replies to one case, side by side. */
+.side { grid-column: 1 / -1; min-width: 0; }
+.side__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 1.2rem; }
+.side__head h3 { font: 500 1.25rem/1.3 var(--font-serif); }
+.side__steps { display: flex; align-items: center; gap: 0.6rem; font-size: var(--fs-ui); font-variant-numeric: tabular-nums; }
+.side__case { margin-top: 0.35rem; font-size: 1.0625rem; line-height: 1.5; }
+.side__case b { font-weight: 650; }
+.side__case .tag { margin: 0 0.5rem 0 0.2rem; padding-block: 0.08em 0.12em; }
+.side__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: 0.9rem 1.25rem; margin-top: 0.7rem; }
+.side[data-n="4"] .side__cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.side__card { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; padding: 0.7rem 0.9rem 0.75rem; border: 1px solid var(--rule); border-radius: var(--radius-l); background: var(--surface); }
+.side__card h4 { font-size: 1rem; font-weight: 650; line-height: 1.3; }
+.side__card .bubble { max-width: 100%; }
+.side__card .bubble[data-who="customer"] { max-width: 92%; }
+.side__card .bubble__words { padding: 0.45rem 0.8rem 0.55rem; background: var(--ground); font-size: 1.0625rem; }
+.side__card .bubble[data-who="customer"] .bubble__words { background: var(--talk); }
+.side__card .does { padding-left: 0; font-size: 1rem; line-height: 1.4; }
+.side__card > a { margin-top: auto; font-size: var(--fs-ui); }
+@media (max-width: 66em) { .side[data-n="4"] .side__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40em) { .side[data-n="4"] .side__cards { grid-template-columns: minmax(0, 1fr); } .side__card { padding: 0.6rem 0.75rem; } }
+@media (pointer: coarse) { .side__steps .control { min-height: 44px; min-width: 44px; justify-content: center; } .side__card > a { padding-block: 0.6rem; } }

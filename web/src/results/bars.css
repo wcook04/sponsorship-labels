@@ -1,0 +1,51 @@
+.bars { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.bars__band { display: grid; flex: 1; align-items: stretch; }
+.bars__band + .bars__band { margin-top: 1rem; }
+.bars__y, .bars__col { align-self: end; padding-bottom: 0.45rem; font-size: var(--fs-ui); line-height: 1.25; }
+.bars__y { color: var(--ink-2); }
+.bars__col { padding-right: 0.8rem; font-weight: 600; text-wrap: balance; }
+.bars__row { display: flex; align-items: center; padding: 0.2rem 0.9rem 0.2rem 0; font-size: 1rem; line-height: 1.2; }
+.bars__over { grid-column: 1 / -1; padding: 0.7rem 0 0.2rem; color: var(--ink-2); font-size: var(--fs-ui); font-weight: 600; }
+.bars__cell { position: relative; display: block; min-height: 2.2rem; padding-right: 3.5rem; border-radius: 4px; color: var(--ink); text-decoration: none; }
+.bars[data-counts] .bars__cell, .bars[data-counts] .bars__ticks { padding-right: 7.4rem; }
+.bars[data-inside] .bars__cell, .bars[data-inside] .bars__ticks { padding-right: 2.6rem; }
+.bars[data-few] .bars__cell { min-height: 2.8rem; }
+a.bars__cell:hover, a.bars__cell:focus-visible { outline: 1.5px solid var(--ink-3); }
+.bars__scale { position: relative; display: block; height: 100%; background: linear-gradient(var(--rule-strong) 0 0) 0 0 / 1px 100% no-repeat, linear-gradient(var(--rule) 0 0) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--rule) 0 0) 100% 0 / 1px 100% no-repeat; }
+.bars__bar { position: absolute; top: 50%; height: 1.15rem; min-width: 2px; border-radius: 0 3px 3px 0; background: var(--tone); translate: 0 -50%; }
+.bars__bar[data-look="light"] { border: 1.5px solid var(--tone); background: color-mix(in oklab, var(--tone) 28%, var(--surface)); }
+.bars[data-inside] .bars__bar { display: grid; place-items: center; height: 1.6rem; border-radius: 3px; border-right: 2px solid var(--surface); overflow: hidden; }
+.bars__bar[data-look="yes"] { background: var(--yes); color: var(--on-mark); }
+.bars__bar[data-look="neither"] { background: var(--neither); color: var(--ink); }
+.bars__bar[data-look="no"] { background: var(--no); color: var(--on-mark); }
+.bars__in { font-size: var(--fs-ui); font-weight: 600; white-space: nowrap; }
+.bars__each { position: absolute; top: 50%; width: 2px; height: 0.8rem; margin-left: -1px; background: var(--ink); opacity: 0.55; translate: 0 -50%; }
+.bars__value { position: absolute; top: 50%; margin-left: 0.2rem; padding: 0.15rem 0.2rem; background: var(--surface); font-size: 0.9375rem; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; translate: 0 -50%; }
+.bars__value b { font-weight: 650; }
+.bars__value span { color: var(--ink-2); font-size: var(--fs-ui); }
+.bars[data-each] .bars__value { margin-left: 0.45rem; }
+.bars__none small { position: absolute; top: 50%; left: 0.5rem; color: var(--ink-3); font-size: var(--fs-ui); white-space: nowrap; translate: 0 -50%; }
+.bars__ticks { padding-right: 3.5rem; }
+.bars__ticks .bars__scale { height: 1.4rem; border-top: 1px solid var(--rule-strong); background: none; }
+.bars__ticks i { position: absolute; top: 0.3rem; color: var(--ink-2); font-size: var(--fs-sm); font-style: normal; line-height: 1; translate: -50% 0; }
+.bars__ticks i:first-child { translate: 0 0; }
+.bars__x { margin-top: 0.35rem; padding-right: 3.5rem; color: var(--ink-2); font-size: var(--fs-ui); text-align: center; }
+@media (pointer: coarse) { .bars__cell { min-height: 44px; } }
+/* What a summary of the reasoning decides. */
+.bars__bar[data-look="L"] { background: var(--no); color: var(--on-mark); }
+.bars__bar[data-look="T"] { background: var(--yes); color: var(--on-mark); }
+.bars__bar[data-look="W"] { background: var(--neither); color: var(--ink); }
+.bars__bar[data-look="N"] { background: var(--none-wash); color: var(--ink); }
+/* What an answer to a direct question says. */
+.bars__bar[data-look="C"] { background: var(--yes); color: var(--on-mark); }
+.bars__bar[data-look="D"] { background: var(--no); color: var(--on-mark); }
+.bars__bar[data-look="F"] { background: color-mix(in oklab, var(--yes) 28%, var(--surface)); color: var(--ink); }
+.bars__bar[data-look="I"] { background: var(--none-wash); color: var(--ink); }
+.bars__bar[data-look="U"] { background: var(--neither); color: var(--ink); }
+.bars__bar[data-look="V"] { background: repeating-linear-gradient(135deg, var(--rule-strong) 0 1.5px, transparent 1.5px 5px); color: var(--ink); }
+/* A name above its bar. */
+.bars[data-stack] :is(.bars__y, .bars__row) { grid-column: 1 / -1; }
+.bars[data-stack] .bars__row { align-items: end; padding: 0.55rem 0 0.1rem; }
+.bars[data-stack] .bars__cell { grid-column: 2; min-height: 1.9rem; }
+.bars[data-stack] .bars__over { padding-top: 1.1rem; }
+@media (pointer: coarse) { .bars[data-stack] .bars__cell { min-height: 44px; } }

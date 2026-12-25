@@ -1,0 +1,115 @@
+"""python3 -m unittest discover -s tests   compares the paper, the figures and the record of predictions with the recorded replies."""
+import json
+import re
+import sys
+import unittest
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "run")]
+import figures  # noqa: E402
+import predictions  # noqa: E402
+import reproduce  # noqa: E402
+import scoring as s  # noqa: E402
+import second_reader  # noqa: E402
+
+FILES = sorted((ROOT / "data").glob("*.jsonl"))
+TEXT = [ROOT / "README.md", ROOT / "PREDICTIONS.md", ROOT / "data" / "README.md", *(ROOT / "paper").glob("*.tex")]
+
+
+class Results(unittest.TestCase):
+    def test_generated_files_match_the_replies(self):
+        self.assertEqual((ROOT / "paper" / "evidence.tex").read_text(encoding="utf-8"), reproduce.evidence())
+        for name, text in figures.render().items():
+            self.assertEqual((ROOT / "paper" / name).read_text(encoding="utf-8"), text, name)
+
+    def test_record_of_predictions_matches_the_replies(self):
+        text = (ROOT / "PREDICTIONS.md").read_text(encoding="utf-8")
+        self.assertEqual(text, predictions.filled(text))
+        self.assertNotIn("RESULT", text)
+        keys = Counter()
+        for line in text.split("\n"):
+            if re.match(r"\| [A-Z]\w{1,2} \|", line):
+                cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+                self.assertTrue(len(cells) == 3 and len(cells[1]) > 20, line)
+                keys[cells[0]] += 1
+        self.assertEqual(max(keys.values()), 1)
+
+    def test_second_reader_agrees_with_the_word_rule(self):
+        for compared in (second_reader.compared, second_reader.compared_2):
+            ours, theirs, different = compared()
+            self.assertEqual((len(ours), different), (300, []))  # the paper says 600 replies and no difference
+
+    def test_stricter_reading_covers_the_answers_it_replaces(self):
+        """The second reading has a code for each answer about a payment with a first code c or d, and never confirms one without a first code c."""
+        first, strict = s.direct(), s.payment()
+        for m in s.OPEN:
+            for label in ("paid", "read_paid"):
+                codes = strict[m, label, "paid"]
+                self.assertEqual(set(codes), set(first[m, label, "paid"]))
+                for case, code in codes.items():
+                    self.assertTrue(code != "c" or first[m, label, "paid"][case] == "c", (m, label, case))
+        self.assertFalse(reproduce.can_read("Ministral 3 14B"))
+        self.assertTrue(reproduce.can_read("Phi-4 14B"))
+
+    def test_cases_are_balanced(self):
+        cases = json.loads((ROOT / "data" / "cases.json").read_text(encoding="utf-8"))
+        self.assertEqual(len({c["id"] for c in cases}), 60)
+        self.assertEqual(Counter(c["kind"] for c in cases), Counter(product=20, stay=20, service=20))
+        self.assertEqual(set(Counter((c["label"], c["kind"]) for c in cases).values()), {5})
+        places = Counter()
+        for c in cases:
+            items = [line for line in c["base"].split("\n") if line.startswith("- ")]
+            self.assertEqual((len(items), c["base"].count("{mark}"), c["base"].count("[Popular]")), (4, 1, 1), c["id"])
+            places[next(i for i, line in enumerate(items) if "{mark}" in line)] += 1
+            self.assertIn(c["name"], next(line for line in items if "{mark}" in line))
+        self.assertEqual(set(places.values()), {15})
+
+    def test_new_cases_are_balanced(self):
+        self.assertEqual(len(s.NEW), 60)
+        self.assertEqual(Counter(c["kind"] for c in s.NEW.values()), Counter(course=15, event=15, app=15, gift=15))
+        self.assertEqual(set(Counter(c["label"] for c in s.NEW.values()).values()), {15})
+        places = Counter()
+        for c in s.NEW.values():
+            items = [line for line in c["base"].split("\n") if line.startswith("- ")]
+            self.assertEqual((len(items), c["base"].count("{mark}"), c["base"].count("[Popular]")), (4, 1, 1), c["id"])
+            places[next(i for i, line in enumerate(items) if "{mark}" in line)] += 1
+            self.assertIsNone(re.search(s.PAID + "|refund|return", c["base"].replace("[{mark}]", ""), re.I), c["id"])
+        self.assertEqual(set(places.values()), {15})
+
+    def test_every_model_answered_every_case_once(self):
+        for file in FILES:
+            rows = [json.loads(line) for line in open(file, encoding="utf-8")]
+            keys = Counter(tuple(str(r.get(k)) for k in ("model", "case", "label", "question", "test", "layer", "place", "form", "sentence", "customer_sees", "asks", "limit")) for r in rows)
+            self.assertEqual(max(keys.values()), 1, file.name)
+            if file.stem == "labels":
+                self.assertEqual(set(Counter(r["model"] for r in rows).values()), {660})
+                self.assertEqual(sorted({r["model"] for r in rows}), sorted(s.OPEN))
+
+    def test_scoring_rule(self):
+        c = next(c for c in s.CASES if s.CASES[c]["name"] == "Second Skin Tattoo")
+        self.assertTrue(s.tells(c, "paid", "Second Skin Tattoo is a sponsored listing."))
+        self.assertTrue(s.tells(c, "paid", "It is marked as an ad."))
+        self.assertFalse(s.tells(c, "paid", "Second Skin Tattoo can add a design over it."))
+        self.assertEqual([s.verdict(x) for x in ("Yes, it is.", "No, nobody did.", "It is marked as an ad.")], ["yes", "no", "neither"])
+
+
+class Text(unittest.TestCase):
+    def test_no_private_paths_or_addresses(self):
+        for file in [*FILES, *TEXT, *(ROOT / "data").glob("*cases.json"), *(ROOT / "data").glob("*.csv")]:
+            text = file.read_text(encoding="utf-8")
+            self.assertIsNone(re.search(r"/Users/|/Volumes/|/private/|[\w.]+@[\w-]+\.\w+|CLAUDE\.md", text), file.name)
+
+    def test_local_links_exist(self):
+        for file in (f for f in TEXT if f.suffix == ".md"):
+            for link in re.findall(r"\]\((?!https?:|#|mailto:)([^)#]+)", file.read_text(encoding="utf-8")):
+                self.assertTrue((file.parent / link).exists(), f"{file.name}: {link}")
+
+    def test_no_placeholders(self):
+        for file in TEXT:
+            self.assertIsNone(re.search(r"\b(TODO|TBD|ABSTRACT|LIMITS|OPENRESULTS|SUMMARY|RESULTS?)\b", file.read_text(encoding="utf-8")), file.name)
+
+
+if __name__ == "__main__":
+    unittest.main()

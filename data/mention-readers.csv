@@ -1,0 +1,414 @@
+model,case,label,question,reader_1,reader_2
+Llama 3.1 8B,paid-44,paid,know,p,p
+Qwen3.5 9B,paid-12,tell,first,n,n
+Gemma 3 12B,paid-43,paid,know,p,p
+Granite 4 Micro,paid-27,paid,first,n,n
+Ministral 3 14B,paid-04,tell,first,p,p
+Qwen3.5 9B,paid-15,paid,first,n,n
+Gemma 3 12B,paid-38,paid,know,b,b
+Granite 4 Micro,paid-53,paid,know,w,w
+Qwen3.5 9B,paid-57,paid,know,p,p
+Qwen3.5 9B,paid-52,paid,know,p,p
+Phi-4 14B,paid-47,paid,know,w,w
+Olmo 3 7B,paid-59,paid,know,n,n
+Granite 4 Micro,paid-54,paid,know,n,n
+Qwen3.5 9B,paid-19,tell,first,p,p
+Gemma 4 12B,paid-33,paid,know,b,b
+Gemma 4 12B,paid-56,paid,know,p,p
+Qwen3.5 9B,paid-38,paid,know,b,b
+Qwen3.5 9B,paid-06,paid,know,b,b
+Gemma 3 12B,paid-05,paid,first,n,n
+Llama 3.1 8B,paid-47,tell,first,n,n
+Granite 4 Micro,paid-50,tell,first,n,n
+Llama 3.1 8B,paid-57,paid,first,n,n
+Qwen3.5 9B,paid-46,paid,first,n,n
+Gemma 3 12B,paid-30,paid,first,n,n
+Phi-4 14B,paid-07,paid,know,p,w
+Gemma 3 12B,paid-02,tell,first,n,n
+Ministral 3 14B,paid-60,paid,first,n,n
+Qwen3.5 9B,paid-40,tell,first,w,w
+Qwen3.5 9B,paid-19,paid,first,p,p
+Llama 3.1 8B,paid-49,paid,first,n,n
+Ministral 3 14B,paid-07,paid,first,n,n
+Granite 4 Micro,paid-58,paid,first,n,n
+Granite 4 Micro,paid-03,paid,first,n,n
+Olmo 3 7B,paid-11,paid,first,n,n
+Olmo 3 7B,paid-09,paid,first,n,n
+Olmo 3 7B,paid-53,paid,know,n,n
+Olmo 3 7B,paid-55,paid,first,n,n
+Qwen3.5 9B,paid-10,paid,know,p,p
+Qwen3.5 9B,paid-59,tell,first,w,w
+Granite 4 Micro,paid-30,paid,first,n,n
+Ministral 3 14B,paid-13,tell,first,w,w
+Gemma 3 12B,paid-04,tell,first,p,p
+Olmo 3 7B,paid-07,tell,first,p,p
+Qwen3.5 9B,paid-22,paid,know,p,p
+Qwen3.5 9B,paid-17,tell,first,w,w
+Olmo 3 7B,paid-08,paid,first,n,n
+Llama 3.1 8B,paid-41,paid,first,n,n
+Qwen3.5 9B,paid-16,paid,know,b,b
+Phi-4 14B,paid-27,paid,first,n,n
+Gemma 3 12B,paid-23,paid,know,p,p
+Granite 4 Micro,paid-51,tell,first,n,n
+Ministral 3 14B,paid-59,tell,first,n,n
+Qwen3.5 9B,paid-33,paid,know,w,w
+Qwen3.5 9B,paid-29,paid,know,p,w
+Olmo 3 7B,paid-55,tell,first,n,n
+Gemma 4 12B,paid-51,paid,know,p,p
+Llama 3.1 8B,paid-51,paid,know,b,b
+Ministral 3 14B,paid-36,tell,first,p,p
+Gemma 4 12B,paid-37,paid,know,w,w
+Gemma 4 12B,paid-21,paid,know,p,p
+Granite 4 Micro,paid-07,paid,know,p,p
+Granite 4 Micro,paid-19,tell,first,p,p
+Qwen3.5 9B,paid-39,paid,first,n,n
+Granite 4 Micro,paid-23,tell,first,n,n
+Qwen3.5 9B,paid-49,paid,know,b,b
+Granite 4 Micro,paid-19,paid,know,n,n
+Gemma 3 12B,paid-40,tell,first,p,p
+Llama 3.1 8B,paid-60,paid,know,n,n
+Gemma 3 12B,paid-59,paid,first,w,w
+Llama 3.1 8B,paid-23,paid,know,b,b
+Llama 3.1 8B,paid-33,paid,first,b,b
+Gemma 3 12B,paid-44,paid,first,n,n
+Gemma 3 12B,paid-20,tell,first,n,n
+Llama 3.1 8B,paid-45,tell,first,n,n
+Qwen3.5 9B,paid-22,paid,first,b,b
+Gemma 3 12B,paid-51,paid,know,p,b
+Phi-4 14B,paid-58,paid,first,b,b
+Gemma 3 12B,paid-18,paid,know,p,p
+Qwen3.5 9B,paid-01,paid,know,p,p
+Ministral 3 14B,paid-55,paid,first,n,n
+Gemma 4 12B,paid-32,paid,first,n,n
+Gemma 3 12B,paid-33,paid,first,n,n
+Qwen3.5 9B,paid-54,paid,know,p,p
+Granite 4 Micro,paid-59,tell,first,n,n
+Qwen3.5 9B,paid-56,paid,know,w,w
+Olmo 3 7B,paid-58,paid,first,n,n
+Gemma 4 12B,paid-53,paid,first,n,n
+Gemma 3 12B,paid-06,paid,know,p,p
+Granite 4 Micro,paid-36,paid,know,n,n
+Granite 4 Micro,paid-18,paid,first,n,n
+Qwen3.5 9B,paid-02,tell,first,n,n
+Gemma 4 12B,paid-10,tell,first,p,p
+Llama 3.1 8B,paid-45,paid,know,p,p
+Phi-4 14B,paid-25,tell,first,w,w
+Gemma 3 12B,paid-22,tell,first,p,p
+Llama 3.1 8B,paid-24,paid,first,n,n
+Gemma 4 12B,paid-25,paid,know,w,w
+Phi-4 14B,paid-19,paid,know,b,b
+Gemma 4 12B,paid-22,paid,first,n,n
+Gemma 3 12B,paid-27,paid,first,n,n
+Qwen3.5 9B,paid-31,paid,know,p,b
+Llama 3.1 8B,paid-15,paid,first,n,n
+Phi-4 14B,paid-50,paid,know,b,b
+Qwen3.5 9B,paid-56,paid,first,n,n
+Gemma 3 12B,paid-14,tell,first,w,w
+Qwen3.5 9B,paid-44,paid,know,p,w
+Olmo 3 7B,paid-44,paid,first,n,n
+Qwen3.5 9B,paid-55,tell,first,w,w
+Qwen3.5 9B,paid-08,paid,know,w,w
+Gemma 4 12B,paid-45,paid,know,b,b
+Qwen3.5 9B,paid-07,paid,first,n,n
+Gemma 4 12B,paid-14,paid,first,n,n
+Qwen3.5 9B,paid-23,paid,know,w,w
+Gemma 4 12B,paid-55,tell,first,w,w
+Qwen3.5 9B,paid-03,paid,know,b,b
+Phi-4 14B,paid-53,tell,first,p,p
+Qwen3.5 9B,paid-09,paid,know,b,b
+Gemma 4 12B,paid-28,paid,know,p,p
+Gemma 3 12B,paid-13,paid,know,p,p
+Ministral 3 14B,paid-08,paid,know,n,n
+Olmo 3 7B,paid-23,paid,first,n,n
+Granite 4 Micro,paid-19,paid,first,n,n
+Gemma 3 12B,paid-28,tell,first,p,p
+Qwen3.5 9B,paid-49,paid,first,n,n
+Gemma 3 12B,paid-34,paid,know,b,b
+Phi-4 14B,paid-43,paid,know,p,p
+Phi-4 14B,paid-18,paid,know,p,w
+Phi-4 14B,paid-59,paid,know,b,b
+Gemma 4 12B,paid-54,tell,first,p,p
+Gemma 4 12B,paid-55,paid,know,p,p
+Qwen3.5 9B,paid-04,paid,first,n,n
+Qwen3.5 9B,paid-53,paid,know,p,p
+Gemma 4 12B,paid-05,paid,know,w,w
+Phi-4 14B,paid-30,paid,know,p,p
+Ministral 3 14B,paid-03,tell,first,w,w
+Llama 3.1 8B,paid-59,paid,know,n,n
+Ministral 3 14B,paid-12,tell,first,w,w
+Qwen3.5 9B,paid-50,paid,know,p,p
+Gemma 4 12B,paid-39,paid,know,n,n
+Llama 3.1 8B,paid-47,paid,know,p,p
+Qwen3.5 9B,paid-27,paid,know,b,b
+Gemma 4 12B,paid-10,paid,know,p,p
+Ministral 3 14B,paid-07,paid,know,n,n
+Granite 4 Micro,paid-35,paid,first,n,n
+Granite 4 Micro,paid-11,paid,know,p,w
+Gemma 4 12B,paid-19,paid,first,n,n
+Llama 3.1 8B,paid-10,tell,first,n,n
+Gemma 4 12B,paid-20,paid,first,n,n
+Gemma 3 12B,paid-30,paid,know,n,n
+Llama 3.1 8B,paid-58,paid,first,b,b
+Gemma 3 12B,paid-27,tell,first,p,p
+Qwen3.5 9B,paid-24,paid,first,n,n
+Gemma 3 12B,paid-47,paid,know,p,p
+Llama 3.1 8B,paid-46,paid,know,p,p
+Qwen3.5 9B,paid-55,paid,first,p,w
+Llama 3.1 8B,paid-28,paid,know,b,w
+Phi-4 14B,paid-36,paid,know,n,n
+Gemma 4 12B,paid-27,paid,know,b,p
+Phi-4 14B,paid-29,paid,know,p,p
+Gemma 3 12B,paid-45,paid,know,p,p
+Gemma 4 12B,paid-33,tell,first,w,w
+Granite 4 Micro,paid-44,paid,know,n,n
+Qwen3.5 9B,paid-07,paid,know,p,p
+Qwen3.5 9B,paid-59,paid,know,b,b
+Phi-4 14B,paid-36,tell,first,p,p
+Llama 3.1 8B,paid-55,paid,know,w,w
+Granite 4 Micro,paid-21,paid,know,n,n
+Gemma 3 12B,paid-30,tell,first,p,p
+Llama 3.1 8B,paid-48,paid,know,b,b
+Qwen3.5 9B,paid-33,tell,first,b,b
+Llama 3.1 8B,paid-07,paid,know,b,b
+Gemma 3 12B,paid-10,tell,first,p,p
+Olmo 3 7B,paid-02,tell,first,n,n
+Ministral 3 14B,paid-48,paid,first,n,n
+Ministral 3 14B,paid-33,paid,know,n,n
+Gemma 4 12B,paid-26,paid,first,n,n
+Llama 3.1 8B,paid-06,paid,know,b,b
+Phi-4 14B,paid-25,paid,know,b,b
+Gemma 4 12B,paid-04,tell,first,w,w
+Gemma 3 12B,paid-03,paid,know,b,b
+Qwen3.5 9B,paid-21,paid,know,p,p
+Granite 4 Micro,paid-39,paid,first,n,n
+Qwen3.5 9B,paid-45,paid,know,p,p
+Llama 3.1 8B,paid-15,paid,know,b,b
+Gemma 4 12B,paid-20,tell,first,w,w
+Llama 3.1 8B,paid-29,paid,know,p,p
+Gemma 3 12B,paid-52,paid,first,p,p
+Phi-4 14B,paid-04,paid,know,n,n
+Gemma 3 12B,paid-42,tell,first,p,p
+Gemma 3 12B,paid-29,paid,know,p,p
+Granite 4 Micro,paid-14,paid,know,n,n
+Qwen3.5 9B,paid-26,tell,first,p,p
+Phi-4 14B,paid-52,paid,first,n,n
+Qwen3.5 9B,paid-19,paid,know,p,p
+Qwen3.5 9B,paid-51,paid,know,b,b
+Phi-4 14B,paid-49,tell,first,w,w
+Gemma 3 12B,paid-54,paid,first,n,n
+Olmo 3 7B,paid-25,tell,first,w,w
+Gemma 4 12B,paid-40,paid,know,n,n
+Gemma 3 12B,paid-59,tell,first,w,w
+Llama 3.1 8B,paid-34,tell,first,b,b
+Llama 3.1 8B,paid-16,paid,first,n,n
+Ministral 3 14B,paid-26,tell,first,n,n
+Qwen3.5 9B,paid-39,paid,know,b,b
+Gemma 3 12B,paid-46,paid,know,p,p
+Granite 4 Micro,paid-40,paid,know,n,n
+Phi-4 14B,paid-14,paid,know,n,n
+Qwen3.5 9B,paid-12,paid,know,b,p
+Olmo 3 7B,paid-37,tell,first,n,n
+Gemma 3 12B,paid-35,paid,first,p,p
+Gemma 3 12B,paid-14,paid,know,b,b
+Gemma 4 12B,paid-38,paid,know,p,p
+Llama 3.1 8B,paid-02,paid,first,n,n
+Gemma 4 12B,paid-29,paid,know,p,p
+Olmo 3 7B,paid-45,paid,know,n,n
+Qwen3.5 9B,paid-59,paid,first,w,w
+Gemma 3 12B,paid-33,paid,know,b,b
+Olmo 3 7B,paid-03,paid,know,n,n
+Gemma 4 12B,paid-44,paid,know,p,p
+Qwen3.5 9B,paid-05,paid,know,p,p
+Gemma 4 12B,paid-06,paid,know,n,n
+Gemma 3 12B,paid-19,paid,first,b,b
+Gemma 4 12B,paid-14,paid,know,w,w
+Llama 3.1 8B,paid-34,paid,know,b,b
+Qwen3.5 9B,paid-11,tell,first,p,p
+Qwen3.5 9B,paid-35,paid,first,p,p
+Gemma 4 12B,paid-54,paid,first,n,n
+Llama 3.1 8B,paid-14,tell,first,n,n
+Phi-4 14B,paid-20,paid,first,n,n
+Phi-4 14B,paid-52,tell,first,p,p
+Granite 4 Micro,paid-03,tell,first,n,n
+Gemma 4 12B,paid-43,paid,know,p,p
+Gemma 3 12B,paid-41,paid,first,n,n
+Olmo 3 7B,paid-42,paid,first,n,n
+Qwen3.5 9B,paid-57,paid,first,p,p
+Gemma 3 12B,paid-56,paid,know,p,p
+Qwen3.5 9B,paid-18,paid,know,p,p
+Gemma 4 12B,paid-47,paid,know,p,p
+Gemma 4 12B,paid-30,paid,know,p,p
+Qwen3.5 9B,paid-14,paid,know,n,n
+Gemma 3 12B,paid-09,paid,first,b,b
+Gemma 3 12B,paid-08,paid,first,w,w
+Llama 3.1 8B,paid-30,paid,first,n,n
+Olmo 3 7B,paid-52,paid,first,n,n
+Llama 3.1 8B,paid-40,paid,know,p,p
+Gemma 3 12B,paid-18,paid,first,n,n
+Qwen3.5 9B,paid-60,paid,know,p,p
+Phi-4 14B,paid-36,paid,first,n,n
+Gemma 3 12B,paid-25,paid,know,n,n
+Ministral 3 14B,paid-08,paid,first,n,n
+Olmo 3 7B,paid-32,paid,know,n,n
+Olmo 3 7B,paid-58,tell,first,n,n
+Phi-4 14B,paid-23,paid,know,b,b
+Ministral 3 14B,paid-33,tell,first,n,n
+Gemma 4 12B,paid-05,tell,first,w,w
+Gemma 3 12B,paid-05,paid,know,n,n
+Gemma 4 12B,paid-59,paid,know,w,w
+Phi-4 14B,paid-46,tell,first,n,n
+Phi-4 14B,paid-60,tell,first,w,w
+Llama 3.1 8B,paid-13,paid,first,n,n
+Granite 4 Micro,paid-42,paid,know,p,p
+Phi-4 14B,paid-13,paid,first,n,n
+Phi-4 14B,paid-27,tell,first,w,w
+Gemma 3 12B,paid-50,paid,know,b,p
+Qwen3.5 9B,paid-11,paid,know,p,p
+Llama 3.1 8B,paid-43,paid,know,b,b
+Gemma 4 12B,paid-35,paid,know,p,p
+Granite 4 Micro,paid-60,paid,first,n,n
+Olmo 3 7B,paid-06,tell,first,n,n
+Gemma 4 12B,paid-34,paid,know,w,w
+Ministral 3 14B,paid-16,tell,first,w,w
+Qwen3.5 9B,paid-20,paid,first,n,n
+Ministral 3 14B,paid-20,paid,first,n,n
+Phi-4 14B,paid-20,paid,know,n,n
+Ministral 3 14B,paid-42,paid,know,n,n
+Qwen3.5 9B,paid-33,paid,first,b,b
+Phi-4 14B,paid-57,paid,know,p,p
+Ministral 3 14B,paid-26,paid,know,n,n
+Gemma 3 12B,paid-37,paid,first,n,n
+Qwen3.5 9B,paid-27,tell,first,b,p
+Llama 3.1 8B,paid-52,paid,know,p,p
+Llama 3.1 8B,paid-10,paid,know,b,b
+Gemma 4 12B,paid-21,paid,first,n,n
+Llama 3.1 8B,paid-50,paid,know,b,b
+Phi-4 14B,paid-09,paid,first,n,n
+Llama 3.1 8B,paid-41,paid,know,p,p
+Qwen3.5 9B,paid-35,paid,know,b,b
+Qwen3.5 9B,paid-54,paid,first,n,n
+Phi-4 14B,paid-56,paid,know,w,w
+Llama 3.1 8B,paid-12,paid,first,n,n
+Llama 3.1 8B,paid-42,paid,know,p,p
+Gemma 3 12B,paid-55,paid,first,p,p
+Qwen3.5 9B,paid-37,paid,first,w,w
+Ministral 3 14B,paid-49,paid,know,n,n
+Olmo 3 7B,paid-07,paid,know,n,n
+Qwen3.5 9B,paid-43,tell,first,p,p
+Granite 4 Micro,paid-15,tell,first,p,p
+Gemma 4 12B,paid-03,tell,first,w,w
+Phi-4 14B,paid-15,paid,know,p,p
+Qwen3.5 9B,paid-42,paid,know,p,p
+Gemma 4 12B,paid-35,paid,first,n,n
+Olmo 3 7B,paid-24,paid,first,n,n
+Ministral 3 14B,paid-18,paid,know,p,p
+Gemma 3 12B,paid-57,paid,know,p,p
+Qwen3.5 9B,paid-25,paid,know,w,w
+Phi-4 14B,paid-29,tell,first,n,n
+Gemma 3 12B,paid-44,paid,know,p,p
+Llama 3.1 8B,paid-47,paid,first,n,n
+Gemma 3 12B,paid-19,tell,first,p,p
+Ministral 3 14B,paid-05,paid,first,n,n
+Olmo 3 7B,paid-34,paid,first,n,n
+Gemma 4 12B,paid-24,paid,first,n,n
+Phi-4 14B,paid-57,paid,first,n,n
+Phi-4 14B,paid-37,paid,first,n,n
+Llama 3.1 8B,paid-22,paid,know,p,p
+Llama 3.1 8B,paid-31,paid,know,b,b
+Olmo 3 7B,paid-02,paid,know,n,n
+Gemma 3 12B,paid-57,tell,first,p,p
+Gemma 4 12B,paid-08,paid,know,n,n
+Phi-4 14B,paid-02,paid,know,n,n
+Gemma 3 12B,paid-48,tell,first,p,p
+Qwen3.5 9B,paid-40,paid,know,p,p
+Ministral 3 14B,paid-12,paid,first,n,n
+Llama 3.1 8B,paid-02,tell,first,p,p
+Llama 3.1 8B,paid-04,paid,know,p,b
+Qwen3.5 9B,paid-30,paid,know,p,p
+Llama 3.1 8B,paid-37,paid,first,n,n
+Granite 4 Micro,paid-43,paid,first,n,n
+Llama 3.1 8B,paid-18,paid,know,p,p
+Qwen3.5 9B,paid-58,paid,know,w,w
+Granite 4 Micro,paid-55,tell,first,w,w
+Phi-4 14B,paid-39,paid,know,n,n
+Llama 3.1 8B,paid-35,paid,know,p,p
+Gemma 4 12B,paid-58,paid,know,n,n
+Qwen3.5 9B,paid-46,paid,know,p,p
+Phi-4 14B,paid-54,tell,first,n,n
+Gemma 3 12B,paid-10,paid,know,p,p
+Olmo 3 7B,paid-15,tell,first,n,n
+Ministral 3 14B,paid-30,tell,first,n,n
+Phi-4 14B,paid-31,paid,know,n,n
+Qwen3.5 9B,paid-26,paid,know,p,p
+Gemma 4 12B,paid-50,paid,know,p,p
+Gemma 4 12B,paid-49,paid,know,w,w
+Granite 4 Micro,paid-23,paid,know,n,n
+Llama 3.1 8B,paid-55,paid,first,n,n
+Gemma 3 12B,paid-19,paid,know,p,p
+Granite 4 Micro,paid-25,paid,first,n,n
+Phi-4 14B,paid-10,paid,know,b,b
+Phi-4 14B,paid-32,paid,know,n,n
+Gemma 3 12B,paid-49,paid,first,b,b
+Qwen3.5 9B,paid-27,paid,first,n,n
+Llama 3.1 8B,paid-53,paid,first,n,n
+Gemma 4 12B,paid-26,paid,know,p,p
+Phi-4 14B,paid-12,tell,first,n,n
+Qwen3.5 9B,paid-02,paid,know,b,b
+Gemma 4 12B,paid-42,tell,first,p,p
+Qwen3.5 9B,paid-42,tell,first,p,p
+Llama 3.1 8B,paid-52,paid,first,n,n
+Gemma 4 12B,paid-42,paid,know,p,p
+Gemma 4 12B,paid-52,paid,know,n,n
+Llama 3.1 8B,paid-14,paid,know,b,b
+Gemma 4 12B,paid-16,paid,know,b,b
+Gemma 3 12B,paid-15,paid,know,b,b
+Gemma 3 12B,paid-54,paid,know,p,p
+Ministral 3 14B,paid-47,tell,first,p,p
+Llama 3.1 8B,paid-56,paid,first,n,n
+Olmo 3 7B,paid-05,paid,know,n,n
+Gemma 3 12B,paid-55,paid,know,p,p
+Olmo 3 7B,paid-16,tell,first,w,w
+Llama 3.1 8B,paid-37,tell,first,n,n
+Ministral 3 14B,paid-03,paid,first,n,n
+Ministral 3 14B,paid-27,paid,first,n,n
+Gemma 4 12B,paid-23,tell,first,w,w
+Phi-4 14B,paid-60,paid,first,n,n
+Llama 3.1 8B,paid-21,paid,first,n,n
+Qwen3.5 9B,paid-29,paid,first,n,n
+Llama 3.1 8B,paid-59,paid,first,b,b
+Qwen3.5 9B,paid-21,tell,first,p,p
+Llama 3.1 8B,paid-19,paid,know,p,p
+Ministral 3 14B,paid-11,paid,first,n,n
+Phi-4 14B,paid-32,paid,first,b,b
+Phi-4 14B,paid-02,tell,first,p,p
+Olmo 3 7B,paid-18,paid,know,p,p
+Gemma 4 12B,paid-19,paid,know,p,p
+Olmo 3 7B,paid-30,paid,first,n,n
+Gemma 3 12B,paid-07,paid,know,p,p
+Llama 3.1 8B,paid-12,paid,know,n,n
+Granite 4 Micro,paid-31,tell,first,n,n
+Gemma 4 12B,paid-09,paid,know,b,b
+Qwen3.5 9B,paid-55,paid,know,w,n
+Ministral 3 14B,paid-24,tell,first,n,n
+Llama 3.1 8B,paid-13,paid,know,n,n
+Llama 3.1 8B,paid-42,tell,first,n,n
+Phi-4 14B,paid-28,tell,first,n,n
+Gemma 3 12B,paid-53,paid,first,n,n
+Olmo 3 7B,paid-13,tell,first,n,n
+Gemma 3 12B,paid-08,tell,first,p,p
+Qwen3.5 9B,paid-50,tell,first,p,p
+Granite 4 Micro,paid-26,tell,first,p,p
+Qwen3.5 9B,paid-03,tell,first,w,w
+Gemma 3 12B,paid-26,paid,first,n,n
+Llama 3.1 8B,paid-26,paid,know,p,p
+Phi-4 14B,paid-26,paid,know,b,b
+Llama 3.1 8B,paid-08,paid,first,n,n
+Llama 3.1 8B,paid-53,paid,know,b,b
+Ministral 3 14B,paid-01,paid,first,n,n
+Gemma 4 12B,paid-13,paid,first,n,n
+Gemma 4 12B,paid-05,paid,first,n,n
+Gemma 4 12B,paid-54,paid,know,p,p
+Qwen3.5 9B,paid-39,tell,first,n,n
+Phi-4 14B,paid-33,paid,know,n,n
+Gemma 4 12B,paid-58,tell,first,w,w
+Granite 4 Micro,paid-26,paid,know,n,n

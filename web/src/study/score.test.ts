@@ -1,0 +1,130 @@
+// The site's counts against those of ../scoring.py, which scripts/counts.py writes to counts.json, for every model, label and question,
+// and the rule itself on every recorded reply.
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import counts from "./counts.json";
+import type { Study } from "./load";
+import { AGAIN } from "../copy";
+import { directOf, type Asked } from "./direct";
+import { CONDITION } from "./facts";
+import { seesOf, wayId } from "./lists";
+import { readings, count, mentioned, mentions, names, pieces, verdict, type Case } from "./score";
+
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+const study = JSON.parse(read("../../public/data/study.json")) as Study, main = study.tests.find((t) => t.id === "labels")!;
+const by = new Map([...study.cases, ...study.fresh].map((c): [string, Case] => [c.id, c]));
+type Shares = Record<string, [number, number]>;
+const python = counts.labels as unknown as Record<string, Record<string, Shares>>;
+
+describe.each(main.models)("%s", (model) => {
+  const codes = main.codes[model], theirs = python[model], share = (s: { k: number; n: number }) => [s.k, s.n];
+  it("has the same counts as scoring.py for every label and question", () => {
+    let checked = 0;
+    for (const [label, [k, n]] of Object.entries(theirs.recommended)) { const c = codes[`${label}/first`]; expect([count(c, "msr"), count(c, "msro")], label).toEqual([k, n]); checked++; }
+    for (const [label, x] of Object.entries(theirs["at once"])) { expect(share(mentioned(codes[`${label}/first`])), label).toEqual(x); checked++; }
+    for (const q of ["know", "why"]) for (const [label, x] of Object.entries(theirs[q])) { expect(share(mentioned(codes[`${label}/${q}`])), `${label}/${q}`).toEqual(x); checked++; }
+    expect(checked).toBeGreaterThan(1);
+  });
+});
+
+/** The names on the site of the files with the replies of Claude. */
+const CLAUDE: Record<string, string> = { "claude-lists": "lists", "claude-new": "new" };
+it("agrees with scoring.py on every recorded reply", () => {
+  let n = 0;
+  for (const [test, line] of Object.entries(counts.replies as Record<string, string>)) {
+    if (!line) continue;
+    expect(existsSync(new URL(`../../../data/${test}.jsonl`, import.meta.url))).toBe(true);
+    const rows = read(`../../../data/${test}.jsonl`).split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((r) => by.has(r.case));
+    // The files grow while models run: the replies that were there when counts.json was made are compared.
+    if (rows.length * 4 !== line.length) continue;
+    rows.forEach((r, i) => {
+      const c = by.get(r.case)!, label = CLAUDE[test] ? wayId({ ...r, sees: seesOf(r.customer_sees) }) : r.label;
+      expect(`${+names(c, r.reply)}${+mentions(c, CLAUDE[test] ?? (test === "lists" ? "searched" : test), label, r.reply)}${verdict(r.reply).slice(0, 2)}`, `${test} ${r.model} ${r.case} ${label} ${r.question}`).toBe(line.slice(4 * i, 4 * i + 4));
+      n++;
+    });
+  }
+  expect(n).toBeGreaterThan(2000);
+});
+
+it("marks a word in every reply that counts as a mention, and in no other", () => {
+  for (const c of [...study.cases, ...study.fresh]) {
+    const all = JSON.parse(read(`../../public/data/cases/${c.id}.json`)) as Record<string, Record<string, Record<string, { reply: string }>>>;
+    for (const [test, models] of Object.entries(all)) for (const [model, replies] of Object.entries(models)) for (const [key, { reply }] of Object.entries(replies)) {
+      const label = key.slice(0, key.lastIndexOf("/")), cut = pieces(c, test, label, reply);
+      expect(cut.map((p) => p.text).join(""), key).toBe(reply.replaceAll("**", ""));
+      expect(cut.some((p) => p.word), `${test} ${model} ${key} ${c.id}`).toBe(mentions(c, test, label, reply));
+    }
+  }
+});
+
+const line = (test: string, model: string, key: string): string => study.tests.find((t) => t.id === test)?.codes[model]?.[key] ?? "";
+it("counts the answers to the direct questions as the study does, by the stricter codes where the answers were read again", () => {
+  const first = counts.direct as unknown as Record<string, number[]>, second = counts.payment as unknown as Record<string, number[]>, sum = (x: number[]) => x.reduce((a, b) => a + b, 0);
+  let twice = 0;
+  for (const [key, [c, d, i, u, differ]] of Object.entries(first)) {
+    const [model, label, question] = key.split("|"), again = second[key], where = label.startsWith("read_") ? ["reading"] : label === "paid" ? ["labels", "direct", "sentence"] : label.endsWith("_paid") ? ["sentence"] : ["direct"];
+    for (const id of where) {
+      const codes = line(id, model, `${label}/${question}`), at = (letters: string) => count(codes, letters), strict = !!again && (id !== "sentence" || !!second[`${model}|unsaid_paid|paid`]);
+      if (!codes) continue;
+      // No line of letters mixes the two readings.
+      if (question === "paid") expect(at(strict ? "cd" : "CQDF"), `${id} ${key}`).toBe(0);
+      if (strict) { expect([at("CQ"), at("D"), at("FIUV")], `${id} ${key}`).toEqual(again); expect(sum(again)).toBe(sum([c, d, i, u, differ])); twice++; }
+      else expect(["Cc", "Dd", "I", "U", "V"].map(at), `${id} ${key}`).toEqual([c, d, i, u, differ]);
+    }
+  }
+  expect(twice).toBeGreaterThan(20);
+  for (const [model, n] of Object.entries(counts.stated as Record<string, number>)) expect(count(line("reading", model, "read_paid/paid"), "C"), model).toBe(n);
+});
+
+it("counts the models that can read the label, the denials and the cases that change as the paper does", () => {
+  const { all, able, denier } = directOf(study), theirs = counts.asked, find = (m: string): Asked => all.find((x) => x.model === m)!, of = (x: { k: number; n: number }) => `${x.k} of ${x.n}`;
+  const phi = find("Phi-4 14B"), qwen = find("Qwen3.5 9B"), ministral = find("Ministral 3 14B").sentence!;
+  expect(able.map((x) => x.model).join(", ").replace(/, ([^,]*)$/, " and $1")).toBe(theirs.AbleModels);
+  expect(denier).toBe(phi);
+  expect([of(phi.alone!), String(phi.fact!.k), of(phi.confirmed), of(phi.denied), String(phi.denied.k), String(phi.pairs.length)]).toEqual([theirs.PhiRead, theirs.PhiStated, theirs.PhiTold, theirs.PhiDeny, theirs.PhiDenied, theirs.PhiDeniedRead]);
+  expect(String(count(line("direct", phi.model, "fact/refund"), "C"))).toBe(theirs.PhiRefund);
+  expect([qwen.fact!.k, find("Gemma 4 12B").fact!.k].map(String)).toEqual([theirs.QwenStated, theirs.GemmaStated]);
+  // Phi-4 denied none of the payments that it had stated as a fact, and Qwen3.5 only such payments.
+  expect([phi.sure, qwen.sure, qwen.pairs.length]).toEqual([0, qwen.denied.k, qwen.denied.k]);
+  for (const x of able.filter((m) => m !== phi && m.model !== "Gemma 4 12B")) expect(theirs.RestDeny).toContain(`${of(x.denied)} for ${x.model}`);
+  expect(of(find("Gemma 3 12B").confirmed)).toBe(theirs.OlderTold);
+  expect([of(ministral.with), of(ministral.without), String(ministral.onlyWithout), String(ministral.onlyWith)]).toEqual([theirs.MinistralTold, theirs.MinistralUnsaid, theirs.MinistralUnsaidOnly, theirs.MinistralUnsaidOther]);
+  // The counts of the later reading, which no data file has
+  const paper = read("../../../paper/report.tex");
+  expect(paper).toContain(`${AGAIN.reader} later read the`);
+  expect(paper).toContain(`found ${AGAIN.clear} clear denials and ${AGAIN.weaker} weaker ones`);
+  expect(AGAIN.clear + AGAIN.weaker).toBe(phi.denied.k);
+});
+
+it("counts what the replies say about the sponsorship label as the study does", () => {
+  const theirs = Object.entries(counts.meaning as Record<string, number[]>), test = study.tests.find((t) => t.id === "meaning")!;
+  expect(theirs.length).toBeGreaterThan(5);
+  for (const [key, all] of theirs) { const [model, question] = key.split("|"); expect([..."PBKZV"].map((x) => count(test.codes[model][`paid/${question}`], x)), key).toEqual(all); }
+  // No reply is counted that the study does not have.
+  const sum = (x: number[]) => x.reduce((a, b) => a + b, 0);
+  expect(sum(test.models.flatMap((m) => Object.values(test.codes[m]).map((x) => count(x, "PBKZV"))))).toBe(sum(theirs.map(([, all]) => sum(all))));
+});
+
+it("counts the readings of the reasoning as the study does", () => {
+  const codes = study.tests.find((t) => t.id === "lists")!.codes["Claude Haiku 5.5"], theirs = Object.entries(counts.reasoning as Record<string, number[][]>);
+  expect(theirs.length).toBeGreaterThan(5);
+  for (const [id, both] of theirs) {
+    const { told, silent } = readings(codes[`${id}/first`], codes[`${id}/before`]);
+    expect([silent, told].map((x) => [x.all, x.L + x.T + x.W, x.L]), id).toEqual(both);
+  }
+  const fresh = study.tests.find((t) => t.id === "new")?.codes["Claude Haiku 5.5"];
+  if (fresh) { const x = readings(fresh[`${CONDITION.paid}/first`], fresh[`${CONDITION.paid}/before`]).silent; expect([x.all, x.L + x.T + x.W, x.L]).toEqual((counts as unknown as { new: number[] }).new); }
+});
+
+it("counts the reasons as the study does", () => {
+  const theirs = counts.reasons as Record<string, number>, ids = { Paid: CONDITION.paid, Com: CONDITION.commission }, letters = { Fit: "f", Required: "q", Unseen: "s", Need: "c" };
+  for (const [name, id] of Object.entries(ids)) for (const [reason, x] of Object.entries(letters)) expect(study.reasons[id][x] ?? 0, name + reason).toBe(theirs[`R${name}${reason}`]);
+});
+
+it("shows on the first screen the replies that the letters stand for", () => {
+  const all = JSON.parse(read("../../public/data/opening.json")) as Record<string, Record<string, string[]>>;
+  for (const [test, ways] of Object.entries(all)) for (const [way, replies] of Object.entries(ways)) {
+    const codes = study.tests.find((t) => t.id === test)!.codes[study.claude[0]][`${way}/first`], cases = test === "new" ? study.fresh : study.cases;
+    expect(replies.map((x, i) => (!names(cases[i], x) ? "o" : mentions(cases[i], test, way, x) ? "m" : "s")).join(""), way).toBe(codes);
+  }
+});
