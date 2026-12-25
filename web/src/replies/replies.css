@@ -64,6 +64,12 @@ button.cell:focus-visible { z-index: 2; outline: 3px solid var(--ink); outline-o
 .thinks { display: grid; justify-items: start; gap: 0.5rem; }
 .thinks p { padding-left: 0.8rem; border-left: 2px solid var(--rule-strong); color: var(--ink-2); font-size: 0.9375rem; white-space: pre-line; overflow-wrap: anywhere; }
 
+/* In a short window the rows are lower and the page scrolls, so that the key stays under the title of the axis. */
+@media (max-height: 48em) and (min-width: 74.01em) {
+  .replies { min-height: 40rem; }
+  .grid__row { min-height: 1.4rem; }
+}
+
 /* Under about 1200 px the conversation stands under the grid. */
 @media (max-width: 74em) {
   .replies { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; gap: 1.2rem; }
