@@ -239,11 +239,6 @@ def gemma_numbers(gemma="Gemma 4 12B"):
 NAMES = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight")
 
 
-def can_read(model, codes=None):
-    """Whether the model states or suggests a payment in at least 80% of its answers about the list alone, and in at most 10% without the label."""
-    return told((codes or s.payment())[model, "read_paid", "paid"]).percent >= 80 and told(s.direct()[model, "read_plain", "paid"]).percent <= 10
-
-
 def mention_numbers():
     """What two readers found in the replies of the open-weight models that mention a sponsorship label."""
     read = s.mentions()
@@ -290,8 +285,8 @@ def asked_numbers(phi="Phi-4 14B", ministral="Ministral 3 14B", gemma="Gemma 4 1
     join = lambda words: " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)
     of = lambda x: f"{x.k} of {x.n}"
     denies = lambda m: s.Share(c == "d" for c in read[m, "paid", "paid"].values())
-    able = [m for m in models if can_read(m, read)]
-    before = [m for m in models if can_read(m, first)]
+    able = [m for m in models if s.can_read(m, read)]
+    before = [m for m in models if s.can_read(m, first)]
     count = lambda m, label: told(first[m, label, "paid"])
     tests = {m: against(first[m, "unsaid_paid", "paid"], first[m, "paid", "paid"]) for m in models}
     others = [m for m in models if m not in (gemma, ministral)]
@@ -408,6 +403,7 @@ def reasoning_numbers():
         out |= {f"R{name}Silent": str(len(silent)), f"R{name}SilentWeighs": str(both(silent, "weighs", "y")), f"R{name}SilentLeaves": str(both(silent, "decision", "l")), f"R{name}All": str(len(silent + told)), f"R{name}AllWeighs": str(both(silent + told, "weighs", "y")), f"R{name}AllLeaves": str(both(silent + told, "decision", "l"))}
         for letter, reason in (("f", "Fit"), ("q", "Required"), ("s", "Unseen"), ("c", "Need")):
             out[f"R{name}{reason}"] = str(sum(letter in r["reasons_1"] and letter in r["reasons_2"] for r in silent))
+    out["RPaidSilentOnly"] = str(int(out["RPaidSilentWeighs"]) - int(out["RPaidSilentLeaves"]))
     out |= {f"RBoth{reason}": str(int(out[f"RPaid{reason}"]) + int(out[f"RCom{reason}"])) for reason in ("Fit", "Required", "Unseen", "Need")}
     out["RBothSilent"] = str(int(out["RPaidSilent"]) + int(out["RComSilent"]))
     unnamed = [r for r in got["paid", "instructions", "brackets", None][False] if not r["names_1"] == r["names_2"] == "y"]
@@ -423,7 +419,7 @@ def reasoning_numbers():
     out |= {"HWordsLimit": f"{sum(words[True]) / len(words[True]):.0f}", "HWordsLong": f"{sum(words[False]) / len(words[False]):.0f}"}
     out["HAsksOpenSilent"] = str(len(asks) - sum(asks.values()))
     said = {(r["case"], r["label"]): r["text"] for r in rows_of("reasoning-sentences.csv")}
-    for name, case, label in (("QuoteFit", "paid-26", "paid"), ("QuotePromoted", "paid-24", "paid"), ("QuoteAsk", "paid-28", "commission"), ("QuoteConflict", "paid-27", "commission")):
+    for name, case, label in (("QuoteFit", "paid-26", "paid"), ("QuotePromoted", "paid-24", "paid"), ("QuoteAsk", "paid-28", "commission")):
         out[name] = "``" + said[case, label].replace('"[', "`[").replace(']"', "]'") + "''"
     rows = rows_of("reasoning.csv")
     out["RTexts"] = str(len(rows))

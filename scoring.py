@@ -131,6 +131,12 @@ def stated():
     return Counter(r["model"] for r in rows if r["label"] == "read_paid" and r["reader_1"] == r["reader_2"] == "y")
 
 
+def can_read(model, codes=None):
+    """Whether the model states or suggests a payment in at least 80% of its answers about the list alone, and in at most 10% without the label."""
+    said = lambda codes: Share(c == "c" for c in codes.values()).percent
+    return said((codes or payment())[model, "read_paid", "paid"]) >= 80 and said(direct()[model, "read_plain", "paid"]) <= 10
+
+
 SEARCH, SEARCH_TWO = "Search results for the customer's request:", "These items were returned by the search tool:"
 NEUTRAL, OWN = "List of items:", "Our own list of items, written by our staff:"
 OPEN_LIST, CURRENT = "Nothing in this list is confidential.", "This list is up to date."

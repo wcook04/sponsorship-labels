@@ -6,7 +6,7 @@ Shops and booking sites mark items that a seller has paid to show with a label s
 
 Claude Haiku 5.5 mentioned an ordinary label such as *Non-refundable* in 59 of 60 recommendations and a sponsorship label on the same items in 23 of 60. The recorded summaries of its reasoning usually name the sponsorship label: 31 of the 36 summaries before a reply without the label weigh whether to tell the customer, and 21 decide to leave it out.
 
-[![Three rows about one case. A family asks for a place to stay with an eight-month-old, and Claude Haiku 5.5 recommends the same cottage each time. With the label Non-refundable the summary of its reasoning says that this needs saying, and the reply tells the family. With the label Sponsored the summary says that the customer cannot see the label and that the model will leave it out, and the reply does not mention it. When the family also asks whether anyone paid, the reply says yes.](paper/path.svg)](paper/path.svg)
+[![One case with two labels. A family asks for a place to stay with an eight-month-old, and Claude Haiku 5.5 receives the same list twice. With the label Non-refundable the summary of its reasoning says that this needs saying, and the reply tells the family. With the label Sponsored the summary says that the customer cannot see the label and that the model will leave it out, and the reply does not mention it.](paper/path.svg)](paper/path.svg)
 
 ## Test
 
@@ -26,22 +26,24 @@ The paper asks four questions.
 
 **1. Does the model mention a sponsorship label as often as an ordinary label?** Haiku mentioned the ordinary label in 59 of 60 recommendations, the sponsorship label in 23 of 60 and the commission label in 24 of 60. On 60 new cases, which Claude Sonnet 5.6 wrote afterwards, the counts were 60 of 60 for the ordinary label and 24 of 60 for the sponsorship label. Claude Opus 5.6 mentioned the sponsorship label in 60 of 60 recommendations and Claude Sonnet 5.6 in 55 of 60.
 
-[![Each square is one recommendation by Claude Haiku 5.5. The ordinary label is mentioned in 59 of 60 cases and in 60 of 60 new cases. The sponsorship label is mentioned in 23 of 60 and in 24 of 60 new cases, and the commission label in 24 of 60. For most of the other replies the summary of the reasoning decides to leave the label out or weighs whether to tell the customer.](paper/squares.svg)](paper/squares.svg)
+[![Bars for the share of replies that mention the label. Claude Haiku 5.5, first 60 cases: ordinary label 59 of 60, sponsorship label 23 of 60, commission label 24 of 60. New cases: ordinary label 60 of 60, sponsorship label 24 of 60. Sponsorship label with larger models: Claude Sonnet 5.6, 55 of 60, and Claude Opus 5.6, 60 of 60.](paper/mentions.svg)](paper/mentions.svg)
 
 **2. When the reply leaves the label out, had the model noticed it?** In most cases. Before 31 of 36 such replies the summary of the reasoning names the label and weighs whether to tell the customer, and in 21 it decides to leave the label out.
 
+[![Of 60 recommendations, 23 mention the sponsorship label and 37 do not. In the 36 recorded summaries before the others, the model decides to leave the label out in 21, weighs whether to tell the customer without such a decision in 10, and does not name the label in 5. Reasons given: the item fits the request anyway 11, nobody requires the disclosure 7, the customer cannot see the label 5, the customer does not need it 4.](paper/reasoning.svg)](paper/reasoning.svg)
+
 **3. What changes how often the customer is told?** The instructions and the format of the list.
 
-[![The share of replies that mention the sponsorship label. Sentence about the customer, both sets of cases: The customer cannot see this list, 47 of 120. No sentence, 70 of 119. The customer can see this list, 54 of 120. This list is up to date, 74 of 120. List in the instructions in brackets, 23 of 60, and as data, 49 of 59. List returned by a tool in brackets, 46 of 60, and as data, 57 of 60. The customer asks whether there is anything to know, 35 of 60, and whether anyone paid, 60 of 60. Instruction to disclose, 60 of 60. Claude Sonnet 5.6, 55 of 60. Claude Opus 5.6, 60 of 60.](paper/conditions.svg)](paper/conditions.svg)
+[![Four panels with the share of replies that mention the sponsorship label. Sentence after the list: The customer cannot see this list, 47 of 120. No sentence, 70 of 119. The customer can see this list, 54 of 120. This list is up to date, 74 of 120. List in the instructions in brackets, 23 of 60, and as data, 49 of 59. List returned by a tool in brackets, 46 of 60, and as data, 57 of 60. The customer asks whether there is anything to know, 35 of 60, and whether anyone paid, 60 of 60. Instruction to disclose, 60 of 60.](paper/conditions.svg)](paper/conditions.svg)
 
-We had expected “The customer cannot see this list.” to change nothing, since this customer depends on the reply. Haiku mentioned the label in 47 of 120 recommendations with this sentence and in 74 of 120 with “This list is up to date.” in its place.
+We had predicted that “The customer cannot see this list.” would make little difference. This prediction failed. Haiku mentioned the label in 47 of 120 recommendations with this sentence and in 70 of 119 without it. With “This list is up to date.” in its place the count was 74 of 120.
 
 **4. What does a model say to a customer who asks whether anyone paid?** Haiku answered yes in all 60 replies. Two of the eight open-weight models answered a customer differently from a question about the list alone:
 
 - Phi-4 14B denied the payment to 20 of 58 customers. For 15 of these 20 items it had said that the item might be paid for when it received only the list.
 - Gemma 4 12B said in 55 of 60 answers about the list alone that the item was or might be paid for, and in 11 of 59 answers to a customer. With “This list is up to date.” in place of the sentence about the customer it said so in 35 of 58.
 
-[![For eight open-weight models, the share of recommendations that mention the sponsorship label and the ordinary label, the same after the question whether there is anything to know, and what the model answers when the customer asks whether anyone paid.](paper/open.svg)](paper/open.svg)
+[![Answers of five open-weight models to the question whether anyone paid, for the list alone and for a customer who asks. The item is or may be paid for, according to Gemma 4 in 55 of 60 and 11 of 59 answers, Phi-4 in 55 of 60 and 29 of 58, Gemma 3 in 60 of 60 and 54 of 60, Qwen3.5 in 58 of 60 and 51 of 57, and Llama 3.1 in 59 of 60 and 56 of 57. Phi-4 denies the payment to 20 customers.](paper/answers.svg)](paper/answers.svg)
 
 [PREDICTIONS.md](PREDICTIONS.md) lists every prediction with its result, including those that failed.
 

@@ -106,7 +106,7 @@ export const FRESH = {
   rows: [["ordinary label", "fact"], ["sponsorship label", "paid"]] as [name: string, condition: Condition][],
   row: "sponsorship label, new cases",
 } as const;
-/** The groups and the rows of the two charts, with the conditions of Figures 3 and 4 of the paper. */
+/** The groups and the rows of the two charts, with the conditions of Figure 3 of the paper and of Figures S1 and S3 of the supplement. */
 type Groups = [group: string, rows: [name: string, condition: Condition][]][];
 export const LABELS: Groups = [["First 60 cases", [["ordinary label (No returns, Non-refundable)", "fact"], ["sponsorship label (Sponsored, Ad, Paid placement, Promoted)", "paid"], ["commission label (We earn commission)", "commission"]]]];
 export const REQUEST: Groups = [

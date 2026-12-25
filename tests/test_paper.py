@@ -50,8 +50,8 @@ class Results(unittest.TestCase):
                 self.assertEqual(set(codes), set(first[m, label, "paid"]))
                 for case, code in codes.items():
                     self.assertTrue(code != "c" or first[m, label, "paid"][case] == "c", (m, label, case))
-        self.assertFalse(reproduce.can_read("Ministral 3 14B"))
-        self.assertTrue(reproduce.can_read("Phi-4 14B"))
+        self.assertFalse(s.can_read("Ministral 3 14B"))
+        self.assertTrue(s.can_read("Phi-4 14B"))
 
     def test_cases_are_balanced(self):
         cases = json.loads((ROOT / "data" / "cases.json").read_text(encoding="utf-8"))
