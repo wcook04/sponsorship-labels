@@ -34,5 +34,5 @@ In the data the value `paid` stands for a sponsorship label, `fact` for an ordin
 - List as search data: The list as a search result with the fields sponsored and refundable. Granite 4 Micro and Qwen3.5 9B.
 
 ## Pages
-- [Study](https://wcook04.github.io/sponsorship-labels/): one recorded case with the reasoning and the reply, the counts for each version of the test, then the results
+- [Study](https://wcook04.github.io/sponsorship-labels/): one recorded case with the reasoning and the reply, the counts for each version of the test, then the four questions of the paper with their charts, and earlier studies with their references
 - [All replies](https://wcook04.github.io/sponsorship-labels/#/replies): the recorded replies, by test, label, question, model and case
