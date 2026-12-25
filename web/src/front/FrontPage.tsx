@@ -1,8 +1,10 @@
-import { useEffect, useMemo } from "react";
-import { FRONT, TITLE } from "../copy";
+import { useEffect, useMemo, useState } from "react";
+import { FRONT, FURTHER, TITLE } from "../copy";
 import { Opening } from "../opening/Opening";
 import { read } from "../opening/state";
+import { Overview, PartOf } from "../results/Overview";
 import { Steps, Ways } from "../results/Results";
+import { Studies } from "../results/Studies";
 import { claudeSteps, stepsOf } from "../results/steps";
 import type { Query } from "../router";
 import { testOf, type Study } from "../study/load";
@@ -10,8 +12,13 @@ import { arrived } from "../way/way";
 import { Scene } from "./Scene";
 import "./front.css";
 
+/** The page is as long after a visit to the replies as it was before, so that the way back ends at the same place. */
+const OPEN = "further";
+
 export function FrontPage({ study, q }: { study: Study; q: Query }) {
   const claude = useMemo(() => claudeSteps(study), [study]), steps = useMemo(() => stepsOf(study), [study]), open = testOf(study, "labels")?.models.filter((m) => !study.claude.includes(m)) ?? [];
+  const [further, setFurther] = useState(() => sessionStorage.getItem(OPEN) === "1"), all = [...claude, ...steps], some = (...ids: string[]) => <Steps study={study} steps={ids.flatMap((id) => all.filter((s) => s.id === id))} q={q} />;
+  const rest = steps.filter((s) => s.id !== "paid" && s.id !== "asked");
   // A link to one conversation with an open-weight model goes to that part of the page, once the charts above it have their height.
   useEffect(() => {
     if (!(q.c || q.m || q.l || q.q) || !arrived()) return;
@@ -26,15 +33,27 @@ export function FrontPage({ study, q }: { study: Study; q: Query }) {
     <div className="front">
       <header className="front__top"><h1>{TITLE}</h1><p>{FRONT.lede}</p></header>
       {read(study, q) && <Opening study={study} q={q} />}
-      <Steps study={study} steps={claude} q={q} />
-      {open.length > 0 && (
-        <section className="front__part" id="conversations" aria-labelledby="conversations-h">
-          <h2 id="conversations-h">{FRONT.open.heading}</h2>
-          <p>{FRONT.open.text(open.length)}</p>
-          <Scene study={study} q={q} />
-        </section>
+      <Overview study={study} />
+      <PartOf part="labels" number={1}>{some("labels", "models")}</PartOf>
+      <PartOf part="reasoning" number={2}>{some("reasoning")}</PartOf>
+      <PartOf part="changes" number={3}>{some("sentence", "routes", "request")}</PartOf>
+      <PartOf part="asks" number={4}>
+        {open.length > 0 && (
+          <section className="front__part" id="conversations" aria-labelledby="conversations-h">
+            <h3 id="conversations-h">{FRONT.open.heading}</h3>
+            <p>{FRONT.open.text(open.length)}</p>
+            <Scene study={study} q={q} />
+          </section>
+        )}
+        {some("paid", "asked")}
+      </PartOf>
+      {rest.length > 0 && (
+        <details className="further" open={further} onToggle={(e) => { const now = e.currentTarget.open; setFurther(now); sessionStorage.setItem(OPEN, now ? "1" : "0"); }}>
+          <summary><h2>{FURTHER.heading}</h2><p>{FURTHER.text}</p></summary>
+          <Steps study={study} steps={rest} q={q} />
+        </details>
       )}
-      <Steps study={study} steps={steps} q={q} />
+      <Studies />
       <Ways study={study} />
     </div>
   );

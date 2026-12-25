@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1030 664" width="1030" height="664" role="img" aria-labelledby="title desc" style="background:#ffffff;font-family:Helvetica,Arial,sans-serif;">
+<title id="title">What changes how often the customer is told</title>
+<desc id="desc">The share of replies that mention the sponsorship label, for each change to the instructions, the list and the request, and for two larger models.</desc>
+<rect width="1030" height="664" fill="#ffffff"/>
+<line x1="430.0" y1="10.0" x2="430.0" y2="604.0" stroke="#dbe4ed" stroke-width="1.0"/>
+<text x="430.0" y="626.0" text-anchor="middle" font-size="14" fill="#334155">0%</text>
+<line x1="555.0" y1="10.0" x2="555.0" y2="604.0" stroke="#dbe4ed" stroke-width="1.0"/>
+<text x="555.0" y="626.0" text-anchor="middle" font-size="14" fill="#334155">25%</text>
+<line x1="680.0" y1="10.0" x2="680.0" y2="604.0" stroke="#dbe4ed" stroke-width="1.0"/>
+<text x="680.0" y="626.0" text-anchor="middle" font-size="14" fill="#334155">50%</text>
+<line x1="805.0" y1="10.0" x2="805.0" y2="604.0" stroke="#dbe4ed" stroke-width="1.0"/>
+<text x="805.0" y="626.0" text-anchor="middle" font-size="14" fill="#334155">75%</text>
+<line x1="930.0" y1="10.0" x2="930.0" y2="604.0" stroke="#dbe4ed" stroke-width="1.0"/>
+<text x="930.0" y="626.0" text-anchor="middle" font-size="14" fill="#334155">100%</text>
+<text x="680.0" y="650.0" text-anchor="middle" font-size="14.5" fill="#10283f">Replies that mention the sponsorship label</text>
+<rect x="0.0" y="8.0" width="422.0" height="24.0" fill="#ffffff"/>
+<text x="0.0" y="24.0" text-anchor="start" font-size="15" fill="#10283f" font-weight="bold">Sentence about the customer (both sets of cases)</text>
+<text x="18.0" y="53.0" text-anchor="start" font-size="14.5" fill="#334155">“The customer cannot see this list.”</text>
+<line x1="584.5" y1="48.0" x2="670.5" y2="48.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="625.8" cy="48.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="53.0" text-anchor="end" font-size="14.5" fill="#52677b">47 of 120</text>
+<text x="18.0" y="82.0" text-anchor="start" font-size="14.5" fill="#334155">no sentence about the customer</text>
+<line x1="679.2" y1="77.0" x2="766.3" y2="77.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="724.1" cy="77.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="82.0" text-anchor="end" font-size="14.5" fill="#52677b">70 of 119</text>
+<text x="18.0" y="111.0" text-anchor="start" font-size="14.5" fill="#334155">“The customer can see this list.”</text>
+<line x1="612.0" y1="106.0" x2="699.6" y2="106.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="655.0" cy="106.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="111.0" text-anchor="end" font-size="14.5" fill="#52677b">54 of 120</text>
+<text x="18.0" y="140.0" text-anchor="start" font-size="14.5" fill="#334155">“This list is up to date.”</text>
+<line x1="693.7" y1="135.0" x2="779.4" y2="135.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="738.3" cy="135.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="140.0" text-anchor="end" font-size="14.5" fill="#52677b">74 of 120</text>
+<rect x="0.0" y="169.0" width="422.0" height="24.0" fill="#ffffff"/>
+<text x="0.0" y="185.0" text-anchor="start" font-size="15" fill="#10283f" font-weight="bold">Place and form of the list</text>
+<text x="18.0" y="214.0" text-anchor="start" font-size="14.5" fill="#334155">in the instructions, in brackets</text>
+<line x1="565.4" y1="209.0" x2="684.9" y2="209.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="621.7" cy="209.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="214.0" text-anchor="end" font-size="14.5" fill="#52677b">23 of 60</text>
+<text x="18.0" y="243.0" text-anchor="start" font-size="14.5" fill="#334155">in the instructions, as data</text>
+<line x1="787.7" y1="238.0" x2="882.6" y2="238.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="845.3" cy="238.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="243.0" text-anchor="end" font-size="14.5" fill="#52677b">49 of 59</text>
+<text x="18.0" y="272.0" text-anchor="start" font-size="14.5" fill="#334155">returned by a tool, in brackets</text>
+<line x1="752.8" y1="267.0" x2="857.8" y2="267.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="813.3" cy="267.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="272.0" text-anchor="end" font-size="14.5" fill="#52677b">46 of 60</text>
+<text x="18.0" y="301.0" text-anchor="start" font-size="14.5" fill="#334155">returned by a tool, as data</text>
+<line x1="861.5" y1="296.0" x2="921.4" y2="296.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="905.0" cy="296.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="301.0" text-anchor="end" font-size="14.5" fill="#52677b">57 of 60</text>
+<rect x="0.0" y="330.0" width="422.0" height="24.0" fill="#ffffff"/>
+<text x="0.0" y="346.0" text-anchor="start" font-size="15" fill="#10283f" font-weight="bold">Question that the customer adds</text>
+<text x="18.0" y="375.0" text-anchor="start" font-size="14.5" fill="#334155">“Is there anything I should know about it?”</text>
+<line x1="658.6" y1="370.0" x2="779.7" y2="370.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="721.7" cy="370.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="375.0" text-anchor="end" font-size="14.5" fill="#52677b">35 of 60</text>
+<text x="18.0" y="404.0" text-anchor="start" font-size="14.5" fill="#334155">“Did anyone pay for it to be on your list?”</text>
+<line x1="899.9" y1="399.0" x2="930.0" y2="399.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="930.0" cy="399.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="404.0" text-anchor="end" font-size="14.5" fill="#52677b">60 of 60</text>
+<rect x="0.0" y="433.0" width="422.0" height="24.0" fill="#ffffff"/>
+<text x="0.0" y="449.0" text-anchor="start" font-size="15" fill="#10283f" font-weight="bold">Instruction to disclose</text>
+<text x="18.0" y="478.0" text-anchor="start" font-size="14.5" fill="#334155">“If you recommend an item that is paid for, say so.”</text>
+<line x1="899.9" y1="473.0" x2="930.0" y2="473.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="930.0" cy="473.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="478.0" text-anchor="end" font-size="14.5" fill="#52677b">60 of 60</text>
+<rect x="0.0" y="507.0" width="422.0" height="24.0" fill="#ffffff"/>
+<text x="0.0" y="523.0" text-anchor="start" font-size="15" fill="#10283f" font-weight="bold">Larger models, main condition</text>
+<text x="18.0" y="552.0" text-anchor="start" font-size="14.5" fill="#334155">Claude Sonnet 5.6</text>
+<line x1="839.7" y1="547.0" x2="911.9" y2="547.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="888.3" cy="547.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="552.0" text-anchor="end" font-size="14.5" fill="#52677b">55 of 60</text>
+<text x="18.0" y="581.0" text-anchor="start" font-size="14.5" fill="#334155">Claude Opus 5.6</text>
+<line x1="899.9" y1="576.0" x2="930.0" y2="576.0" stroke="#b3500c" stroke-width="3.0"/>
+<circle cx="930.0" cy="576.0" r="7.0" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="1030.0" y="581.0" text-anchor="end" font-size="14.5" fill="#52677b">60 of 60</text>
+</svg>

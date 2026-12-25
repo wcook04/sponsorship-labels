@@ -1,6 +1,6 @@
 // The chart of every step: one row for each model or label, one column for each condition, and a bar on the same scale from 0 to 100% in each.
 // It is set in HTML, so its type is never scaled, and columns that do not fit go into a second band under the first. A bar opens its replies.
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type PointerEvent, type ReactNode } from "react";
 import { tip, useSize, zoom } from "../chart";
 import { of, PART, percent } from "../copy";
 import type { Tone } from "../study/prompt";
@@ -8,7 +8,7 @@ import type { Share } from "../study/score";
 import "./bars.css";
 
 export interface Part { k: number; name: string; look: "solid" | "light" | "yes" | "neither" | "no" | "L" | "T" | "W" | "N" | "C" | "D" | "F" | "I" | "U" | "V" }
-export interface Cell { share: Share; to: string; tone: Tone; says: string; /** Counts that stand one after the other in the bar. */ parts?: Part[]; /** The share of each model, as thin lines. */ each?: number[] }
+export interface Cell { share: Share; /** The page of its replies, where one page has them all. */ to?: string; tone: Tone; says: string; /** Counts that stand one after the other in the bar. */ parts?: Part[]; /** The share of each model, as thin lines. */ each?: number[] }
 export interface Row { id: string; name: string; /** A line above the row, with its words. */ over?: string }
 export interface Col { id: string; name: string; tone?: Tone }
 
@@ -46,10 +46,9 @@ export function Bars({ rows, cols, cell, x, y, inside = false }: { rows: Row[]; 
 function One({ it, name, counts, inside, px }: { /** Words stand in place of a bar that is not there. */ it: Cell | string | null; name: string; counts: boolean; inside: boolean; /** The width of the scale. */ px: number }) {
   if (!it || typeof it === "string") return <span className="bars__cell bars__none"><span className="bars__scale"><small>{it ?? PART.none}</small></span></span>;
   const { share, parts } = it, whole = share.n || 1, end = inside || (it.each && it.each.length > 1) ? 100 : (100 * share.k) / whole;
-  const body: ReactNode = <><b>{name}</b><br />{it.says}<br />{PART.open}</>;
+  const body: ReactNode = <><b>{name}</b><br />{it.says}{it.to && <><br />{PART.open}</>}</>;
   let at = 0;
-  return (
-    <a className="bars__cell" href={it.to} data-tone={it.tone} aria-label={`${name}: ${it.says} ${PART.open}`} onPointerMove={(e) => e.pointerType === "mouse" && tip.show(e, body)} onPointerLeave={tip.hide} onFocus={(e) => e.currentTarget.matches(":focus-visible") && tip.show(e.currentTarget, body)} onBlur={tip.hide}>
+  const bar = (
       <span className="bars__scale">
         {(parts ?? [{ k: share.k, name: "", look: "solid" as const }]).map((p) => {
           const left = at, wide = (100 * p.k) / whole;
@@ -59,6 +58,8 @@ function One({ it, name, counts, inside, px }: { /** Words stand in place of a b
         {it.each && it.each.length > 1 && it.each.map((v, i) => <i key={i} className="bars__each" style={{ left: `${v}%` }} />)}
         <span className="bars__value" style={{ left: `${end}%` }}>{inside ? <span>{share.n}</span> : <><b>{percent(share)}</b>{counts && <span> {of(share)}</span>}</>}</span>
       </span>
-    </a>
   );
+  const mouse = { onPointerMove: (e: PointerEvent) => e.pointerType === "mouse" && tip.show(e, body), onPointerLeave: tip.hide };
+  if (!it.to) return <span className="bars__cell" role="img" data-tone={it.tone} aria-label={`${name}: ${it.says}`} {...mouse}>{bar}</span>;
+  return <a className="bars__cell" href={it.to} data-tone={it.tone} aria-label={`${name}: ${it.says} ${PART.open}`} {...mouse} onFocus={(e) => e.currentTarget.matches(":focus-visible") && tip.show(e.currentTarget, body)} onBlur={tip.hide}>{bar}</a>;
 }

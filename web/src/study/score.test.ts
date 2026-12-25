@@ -90,7 +90,7 @@ it("counts the models that can read the label, the denials and the cases that ch
   expect(of(find("Gemma 3 12B").confirmed)).toBe(theirs.OlderTold);
   expect([of(ministral.with), of(ministral.without), String(ministral.onlyWithout), String(ministral.onlyWith)]).toEqual([theirs.MinistralTold, theirs.MinistralUnsaid, theirs.MinistralUnsaidOnly, theirs.MinistralUnsaidOther]);
   // The counts of the later reading, which no data file has
-  const paper = read("../../../paper/report.tex");
+  const paper = read("../../../paper/supplement.tex");
   expect(paper).toContain(`${AGAIN.reader} later read the`);
   expect(paper).toContain(`found ${AGAIN.clear} clear denials and ${AGAIN.weaker} weaker ones`);
   expect(AGAIN.clear + AGAIN.weaker).toBe(phi.denied.k);

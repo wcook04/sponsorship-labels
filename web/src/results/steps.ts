@@ -1,5 +1,5 @@
 // What each step draws, counted from the letters of study.json. A step is there only where its test has a finished model.
-import { ASKED, AXIS, CUSTOMER, DIRECT, FEW, FINDING, FRESH, GROUP_NAME, KIND_NAME, list, MEANS, of, PART, percent, QUOTES, REMEDY, ROUTES, SEARCHED, SENTENCES, SIDE, STEP, type StepCopy } from "../copy";
+import { ASKED, AXIS, DIRECT, FEW, FINDING, FRESH, GROUP_NAME, KIND_NAME, LABELS, list, MEANS, of, PART, percent, QUOTES, REMEDY, REQUEST, ROUTES, SEARCHED, SENTENCES, SIDE, STEP, type StepCopy } from "../copy";
 import { OPENS } from "../opening/state";
 import { toReplies } from "../router";
 import { CONDITION, factsOf, type Condition } from "../study/facts";
@@ -28,7 +28,7 @@ export function claudeSteps(s: Study): Step[] {
     const rows = groups.flatMap(([over, all, t = "lists"]) => all.filter(([, c]) => at(t, c)?.n).map(([name, c], i): Row => ({ id: `${t}/${c}`, name, over: i ? undefined : over })));
     if (rows.length) out.push({ id, copy, rows, cols: [{ id: "all", name: "" }], x: AXIS.mention, y: AXIS.way, cell: (row) => { const [t, c] = row.split("/"), x = at(t, c as Condition)!; return { share: x, to: toReplies({ t, l: CONDITION[c as Condition], m: f.model }), tone: toneOf("lists", CONDITION[c as Condition]), says: mentions(x) }; } });
   };
-  chart("customer", STEP.customer(f), [...CUSTOMER, [FRESH.group(f.fresh), FRESH.rows, "new"]]);
+  chart("labels", STEP.labels(f), [...LABELS, [FRESH.group(f.fresh), FRESH.rows, "new"]]);
 
   if (f.read("paid")) {
     const name = { paid: "sponsorship label", commission: "commission label", fact: "ordinary label" } as const, groups = (["paid", "commission", "fact"] as const).flatMap((c) => (["silent", "told"] as const).flatMap((w) => { const x = f.read(c)?.[w]; return x && x.all >= FEW ? [{ id: `${c}/${w}`, t: "lists", name: name[c] as string, c, w, x }] : []; }));
@@ -53,6 +53,7 @@ export function claudeSteps(s: Study): Step[] {
   const tool = testOf(s, "searched"), those = tool?.models.filter((m) => tool.codes[m]?.["json_paid/first"]) ?? [];
   const pooled = (t: string, l: string) => add(those.map((m) => mentioned(codesOf(s, t, m, l))));
   chart("routes", STEP.routes(f, those.length ? { tool: pooled("searched", "json_paid"), plain: pooled("labels", "paid") } : undefined), ROUTES);
+  chart("request", STEP.request(f), REQUEST);
 
   const by = (m: string, tag: string): Share => mentioned(tag === COMMISSION ? codesOf(s, "lists", m, CONDITION.commission) : [...(codesOf(s, "lists", m, CONDITION.paid) ?? "")].filter((_, i) => s.cases[i].label === tag).join(""));
   const all = [f.model, ...f.others].filter((m) => f.at("paid", m)), tags = [...GROUPS[0].labels, COMMISSION];

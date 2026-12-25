@@ -1,7 +1,7 @@
 // Makes public/data from ../data, with the site's own scoring rule.   node scripts/data.ts
 // It takes whatever models and tests are there. A model is shown in a test when all its replies for that test are recorded.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { llms, SENTENCES } from "../src/copy.ts";
 import { COMPARED, seesOf, wayId, wayOrder } from "../src/study/lists.ts";
@@ -119,6 +119,8 @@ const out = at("../public/data");
 mkdirSync(`${out}/cases`, { recursive: true });
 // Files are written over, so that a development server that is running keeps serving them.
 for (const f of readdirSync(`${out}/cases`)) if (!by.has(f.slice(0, -5))) rmSync(`${out}/cases/${f}`);
+// The site serves the same PDFs as the repository.
+for (const [from, to] of [["report", "paper"], ["supplement", "supplement"]]) copyFileSync(at(`../../paper/${from}.pdf`), at(`../public/${to}.pdf`));
 const study: Study = { cases, fresh, tests, claude: claudes, said: Object.fromEntries(table("reasoning-sentences").map((r) => [`${wayId({ label: r.label })}/${r.case}`, r.text])), reasons, calls, pdf: { paper: existsSync(at("../public/paper.pdf")), supplement: existsSync(at("../public/supplement.pdf")) } };
 writeFileSync(`${out}/study.json`, JSON.stringify(study));
 for (const [id, t] of Object.entries(texts)) writeFileSync(`${out}/cases/${id}.json`, JSON.stringify(t));

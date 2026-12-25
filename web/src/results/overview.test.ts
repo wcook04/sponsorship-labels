@@ -1,0 +1,26 @@
+// The counts in the overview are the counts that the paper prints.
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+import { of, STUDIES } from "../copy";
+import type { Study } from "../study/load";
+import { overviewOf } from "./Overview";
+
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+const study = (): Study => JSON.parse(read("../../public/data/study.json"));
+const theirs = Object.fromEntries([...read("../../../paper/evidence.tex").matchAll(/\\newcommand\{\\(\w+)\}\{([^{}]*)\}/g)].map((m) => [m[1], m[2]]));
+
+it("states the counts of the paper for each of the four questions", () => {
+  const all = overviewOf(study()), counts = Object.fromEntries(all.map((a) => [a.part, a.lines.map((l) => of(l.share))])), answer = (p: string) => all.find((a) => a.part === p)!.answer.replaceAll("\u00a0", " ");
+  expect(counts).toEqual({
+    labels: [theirs.HFact, theirs.HBase],
+    reasoning: [theirs.RPaidSilentWeighs, theirs.RPaidSilentLeaves].map((k) => `${k} of ${theirs.RPaidSilent}`),
+    changes: [theirs.ABase, theirs.AInstead, theirs.HToolData, theirs.HTell],
+    asks: [theirs.HAsksPaid, theirs.PhiTold, theirs.GemmaBase],
+  });
+  expect(answer("labels")).toContain(`${theirs.NFact} and ${theirs.NBase}`);
+  expect(answer("asks")).toContain(`denied it to ${theirs.PhiDeny} customers`);
+});
+it("lists only works that the paper cites", () => {
+  const paper = read("../../../paper/report.tex");
+  for (const x of STUDIES.groups.flatMap((g) => g.all)) expect(paper).toContain(x.to.replace(/^https:\/\/(doi\.org|arxiv\.org\/abs)\//, ""));
+});

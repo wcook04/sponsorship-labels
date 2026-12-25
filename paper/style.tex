@@ -1,5 +1,5 @@
 \usepackage[letterpaper,hmargin=0.86in,vmargin=0.71in]{geometry}
-\usepackage{amsmath,amssymb,array,booktabs,graphicx,microtype,caption,float,placeins,titlesec}
+\usepackage{amsmath,amssymb,array,booktabs,graphicx,microtype,caption,float,placeins,titlesec,needspace}
 \usepackage{xcolor}
 \usepackage{fancyhdr}
 \setlength{\headheight}{14pt}
@@ -20,6 +20,8 @@
   \vspace{1pt}\noindent{\color{ink}\rule{\linewidth}{0.5pt}}\par\vspace{-1pt}}
 \makeatother
 \titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{7pt plus 2pt minus 1pt}{2pt plus 1pt}
 \titlespacing*{\section}{0pt}{8pt plus 2pt minus 1pt}{3pt plus 1pt}
 \titlespacing*{\paragraph}{0pt}{5pt plus 1pt minus 1pt}{0.6em}
 \captionsetup{font=small,labelfont={bf,color=ink},labelsep=period,skip=4pt}
@@ -35,4 +37,6 @@
 \widowpenalty=10000
 \setlength{\parindent}{1em}
 \setlength{\emergencystretch}{1.5em}
-\newcommand{\resource}[2]{\href{https://github.com/wcook04/sponsorship-labels/blob/v1.0.0/#1}{#2}}
+\newcommand{\resource}[2]{\href{https://github.com/wcook04/sponsorship-labels/blob/v1.1.0/#1}{#2}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}

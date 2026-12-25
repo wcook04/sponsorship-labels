@@ -10,11 +10,13 @@ const b = await open(), found = new Map(), touch = w < 500;
 let pressed = 0, looked = 0, links = 0;
 const say = (where, what) => { const k = what.replace(/after “[^”]*”: /, ""); if (!found.has(k)) found.set(k, `${where}  ${what}`); };
 
-async function start(where, hash, more = {}) {
-  const page = await b.newPage({ viewport: { width: w, height: h }, colorScheme: dark ? "dark" : "light", hasTouch: touch, isMobile: touch, reducedMotion: "reduce", ...more });
+async function start(where, hash, { folded, ...rest } = {}) {
+  const more = { folded }, page = await b.newPage({ viewport: { width: w, height: h }, colorScheme: dark ? "dark" : "light", hasTouch: touch, isMobile: touch, reducedMotion: "reduce", ...rest });
   page.on("pageerror", (e) => say(where, `error: ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") say(where, `console: ${m.text().slice(0, 160)}`); });
   page.on("response", (r) => { if (r.status() >= 400) say(where, `${r.status()} ${r.url()}`); });
+  // The further results are open, except where the fold itself is checked.
+  if (!more.folded) await page.addInitScript(() => { try { sessionStorage.setItem("further", "1"); } catch { /* the empty page has none */ } });
   const go = async (to = hash) => { await page.goto("about:blank"); await page.goto(SITE + to); await page.waitForSelector("main h1"); await page.waitForTimeout(500); };
   await go();
   return { page, go };
@@ -88,6 +90,26 @@ async function opening() {
   await page.close();
 }
 
+/** Each of the four questions leads to its own charts, and the further results open and stay open after a visit to the replies. */
+async function questions() {
+  const where = "four questions", { page } = await start(where, "#/", { folded: true });
+  const cards = await page.$$eval(".overview li", (x) => x.map((c) => c.querySelector("h3").innerText)), parts = await page.$$eval(".part > h2", (x) => x.map((h) => h.innerText));
+  if (cards.length !== 4 || cards.join() !== parts.join()) say(where, `${cards.length} cards and ${parts.length} parts, or their words differ`);
+  for (let i = 0; i < cards.length; i++) {
+    await page.locator(".overview__on").nth(i).click(); pressed++; await settled(page, 250);
+    const [top, bar] = await page.evaluate((i) => [document.querySelectorAll(".part")[i].getBoundingClientRect().top, document.querySelector(".topbar").getBoundingClientRect().height], i);
+    if (Math.abs(top - bar) > 24) say(where, `question ${i + 1} lands ${Math.round(top - bar)} px from the bar`);
+    await look(page, where, `at question ${i + 1}: `);
+  }
+  const more = page.locator(".further > summary"), open = () => page.evaluate(() => document.querySelector(".further").open);
+  if (await open()) say(where, "the further results are open at first");
+  await more.click(); pressed++; await settled(page, 200); await look(page, where, "with the further results: ");
+  if (!(await open())) say(where, "the further results do not open");
+  await page.locator(".further a.bars__cell").first().click(); await page.waitForSelector(".replies"); await page.goBack(); await page.waitForSelector(".further"); await settled(page, 300);
+  if (!(await open())) say(where, "the further results are closed after a visit to the replies");
+  await page.close();
+}
+
 /** The conversations with open-weight models: every label, question and model for one case, then every case in turn. */
 async function conversations() {
   const where = "conversations", { page } = await start(where, "#/");
@@ -107,12 +129,13 @@ async function conversations() {
   await page.close();
 }
 
-/** Every bar opens the replies that it counts. */
-async function bars() {
+/** Every bar opens the replies that it counts. The bars are checked in `of` groups. */
+async function bars(k, of) {
   const where = "bars", { page, go } = await start(where, "#/");
   const list = await page.$$eval("a.bars__cell", (a) => a.map((x) => [x.getAttribute("href"), x.getAttribute("aria-label")]));
   if (!list.length) say(where, "no bars");
   for (const [i, [href, label]] of list.entries()) {
+    if (Math.floor((i * of) / list.length) !== k) continue;
     links++;
     if (i % 12 === 0) { const a = page.locator("a.bars__cell").nth(i); await a.scrollIntoViewIfNeeded(); if (!touch) { await a.hover(); await settled(page, 60); await look(page, where, "with its note: "); } await a.click(); await page.waitForSelector(".replies"); await settled(page, 200); }
     else await go(href);
@@ -198,7 +221,7 @@ async function controls(hash) {
     const el = page.locator(at).nth(i);
     if (!(await el.isVisible().catch(() => false)) || !(await el.isEnabled())) continue;
     const name = ((await el.getAttribute("aria-label")) || (await el.innerText())).trim().slice(0, 40);
-    // Four pages are checked at once, so a press can wait for the computer. The time is long enough for that, and the fault names what the browser waited for.
+    // Several pages are checked at once, so a press can wait for the computer. The time is long enough for that, and the fault names what the browser waited for.
     try { await el.click({ timeout: 10000 }); pressed++; } catch (e) { say(hash, `cannot be pressed: ${name} (${e.message.split("\n").filter((x) => /intercept|stable|visible|enabled|detached|outside/.test(x)).at(-1)?.trim() ?? "no reason given"})`); await go(); continue; }
     await settled(page, 150); await look(page, hash, `after “${name}”: `);
     const options = page.locator("[role=option], [role=menuitem]:not(a)"), m = await options.count();
@@ -228,9 +251,11 @@ async function visit() {
   await look(page, where, "after the keys: "); await page.close();
 }
 
-const third = (k) => study.tests.filter((_, i) => i % 2 === k);
-await Promise.all([opening().then(visit), conversations().then(bars).then(sides), replies(third(0)).then(() => controls("#/")), replies(third(1)).then(() => controls("#/replies"))]);
+// The parts do not depend on each other, so they run side by side, each with its own pages. The time of each is printed with the result.
+const share = (k, of) => study.tests.filter((_, i) => i % of === k), times = [];
+const parts = { opening, visit, questions, conversations, sides, ...Object.fromEntries([0, 1, 2, 3].flatMap((k) => [[`bars ${k + 1}`, () => bars(k, 4)], [`replies ${k + 1}`, () => replies(share(k, 4))]])), "controls 1": () => controls("#/"), "controls 2": () => controls("#/replies") };
+await Promise.all(Object.entries(parts).map(async ([name, part]) => { const from = Date.now(); await part().catch((e) => say(name, `stopped: ${e.message.split("\n")[0]}`)); times.push(`${name} ${Math.round((Date.now() - from) / 1000)} s`); }));
 await b.close();
-console.log(`${w}×${h}${dark ? " dark" : ""}: ${pressed} presses, ${looked} looks, ${links} bars, ${found.size} faults`);
+console.log(`${w}×${h}${dark ? " dark" : ""}: ${pressed} presses, ${looked} looks, ${links} bars, ${found.size} faults (${times.join(", ")})`);
 for (const f of [...found.values()].sort()) console.log("  " + f);
 process.exitCode = found.size ? 1 : 0;

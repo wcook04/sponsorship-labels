@@ -52,7 +52,7 @@ def pairs(rows, model, one, two, second=False):
 
 def p_value(p):
     if p < 0.0001:
-        return "$<$0.0001"
+        return "$<$\\,0.0001"
     return f"{p:.4f}" if p < 0.01 else f"{p:.2f}"
 
 
@@ -367,6 +367,8 @@ def new_numbers():
     both_sets = {name: s.received(HAIKU, **NEW[name]) | got[name] for name in ("Base", "Unsaid", "Sees", "Instead")}
     for name, told in both_sets.items():
         out[f"A{name}"] = f"{sum(told.values())} of {len(told)}"
+        if name == "Base":
+            out |= {f"A{w}": str(s.Share(v for c, v in told.items() if s.ALL[c]["label"] == w)).replace("/", " of ") for w in ("Sponsored", "Promoted")}
         if name != "Base":
             _, _, _, only, other, p = s.compare(told, both_sets["Base"])
             out |= {f"A{name}BaseOnly": str(only), f"A{name}BaseOther": str(other), f"A{name}BaseP": p_value(p)}
