@@ -94,4 +94,4 @@ for test, file, cases in (("lists", "claude-lists", s.CASES), ("new", "claude-ne
     ways = {(x["label"], x["place"], x["form"], x["sentence"], x["customer_sees"], x["asks"], x["limit"]) for x in s.load(file)}
     texts |= {f"{test}/{'|'.join((*w[:3], w[3] or '', {False: '', True: 'can', None: 'unsaid'}[w[4]], w[5] or '', *([] if w[6] else ['long'])))}/{case}": lists(case, *w) for w in ways for case in cases}
 sums = {k: hashlib.sha256("\n----\n".join(v).encode()).hexdigest()[:16] for k, v in texts.items()}
-(HERE.parent / "src" / "study" / "prompts.json").write_text(json.dumps({"follow": p.FOLLOW_UPS, "sums": sums}) + "\n", encoding="utf-8")
+(HERE.parent / "src" / "study" / "prompts.json").write_text(json.dumps({"follow": p.FOLLOW_UPS, "sums": dict(sorted(sums.items()))}) + "\n", encoding="utf-8")
