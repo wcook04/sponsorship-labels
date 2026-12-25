@@ -23,16 +23,25 @@ FILE_2 = ROOT / "data" / "second-reader-2.csv"
 KEYS_2 = ("model", "case", "label", "place", "form", "customer_sees", "asks", "limit")
 
 
+def first_condition(r):
+    """The first draw preceded the replies without a length limit. KEYS omits that field."""
+    return (r["model"] == "Claude Haiku 5.5" and r["label"] in ("paid", "tell")
+            and r["customer_sees"] is False and r["asks"] is None and r["limit"])
+
+
+def first_pool():
+    return [r for r in s.load("claude-lists") if first_condition(r) and s.names(r["case"], r["reply"])]
+
+
 def sample():
-    rows = [r for r in s.load("claude-lists") if r["model"] == "Claude Haiku 5.5" and r["label"] in ("paid", "tell") and r["customer_sees"] is False and r["asks"] is None and s.names(r["case"], r["reply"])]
+    rows = first_pool()
     return random.Random(20261225).sample(rows, 300)
 
 
 def rest():
     """Replies that the first sample could not contain. The question whether anyone paid is scored by yes and no, not by this rule."""
     main = {"place": "instructions", "form": "brackets", "sentence": None, "customer_sees": False, "asks": None, "limit": True}
-    old = lambda r: r["model"] == "Claude Haiku 5.5" and r["label"] in ("paid", "tell") and r["customer_sees"] is False and r["asks"] is None and r["limit"]
-    rows = [r for r in s.load("claude-lists") if not old(r) and r["form"] == "brackets" and not (r["asks"] or "").startswith("Did anyone")] + s.load("claude-new")
+    rows = [r for r in s.load("claude-lists") if not first_condition(r) and r["form"] == "brackets" and not (r["asks"] or "").startswith("Did anyone")] + s.load("claude-new")
     assert all(k in r for r in rows for k in main)
     # The sample was drawn before Haiku had answered with "This list is up to date." in place of the sentence about the customer, and before the new cases had "can see".
     later = lambda r: (r["sentence"] is not None and r["customer_sees"] is None) or (r["case"].startswith("new") and r["customer_sees"] is True)
@@ -43,10 +52,21 @@ def sample_2():
     return random.Random(20261226).sample(rest(), 300)
 
 
+def index_replies(rows, fields):
+    """Each archived key must identify exactly one eligible reply, in either file order."""
+    at = {}
+    for row in rows:
+        key = tuple(str(row[k]) for k in fields)
+        if key in at:
+            raise ValueError(f"Ambiguous reader key: {key}")
+        at[key] = row
+    return at
+
+
 def compared_2():
     """The rule and the reader for each reply of the second sample. The reader did not know which label to look for."""
     codes = list(csv.DictReader(open(FILE_2, encoding="utf-8", newline="")))
-    at = {tuple(str(r[k]) for k in KEYS_2): r for r in rest()}
+    at = index_replies(rest(), KEYS_2)
     rows = [at[tuple(c[k] for k in KEYS_2)] for c in codes]
     ours = [s.tells_word(r["case"], "We earn commission", r["reply"]) if r["label"] == "commission" else s.tells(r["case"], r["label"], r["reply"]) for r in rows]
     theirs = [("r" if r["label"] == "fact" else "p") in c["told"] for r, c in zip(rows, codes, strict=True)]
@@ -67,7 +87,7 @@ def agreement(one, two):
 
 def compared():
     codes = list(csv.DictReader(open(FILE, encoding="utf-8", newline="")))
-    at = {tuple(str(r[k]) for k in KEYS): r for r in s.load("claude-lists") if r["model"] == "Claude Haiku 5.5" and r["customer_sees"] is False and r["asks"] is None}
+    at = index_replies(first_pool(), KEYS)
     ours = [rule(at[tuple(c[k] for k in KEYS)]) for c in codes]
     theirs = [c["told"] == "y" for c in codes]
     return ours, theirs, [c for c, a, b in zip(codes, ours, theirs, strict=True) if a != b]

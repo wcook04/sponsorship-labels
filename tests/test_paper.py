@@ -1,4 +1,5 @@
 """python3 -m unittest discover -s tests   compares the paper, the figures and the record of predictions with the recorded replies."""
+import csv
 import json
 import re
 import sys
@@ -40,6 +41,27 @@ class Results(unittest.TestCase):
         for compared in (second_reader.compared, second_reader.compared_2):
             ours, theirs, different = compared()
             self.assertEqual((len(ours), different), (300, []))  # the paper says 600 replies and no difference
+
+    def test_reader_sheets_reproduce_the_archived_order(self):
+        for draw, fields, archive in (
+            (second_reader.sample, second_reader.KEYS, second_reader.FILE),
+            (second_reader.sample_2, second_reader.KEYS_2, second_reader.FILE_2),
+        ):
+            with self.subTest(archive=archive.name), archive.open(encoding="utf-8", newline="") as f:
+                expected = [tuple(row[k] for k in fields) for row in csv.DictReader(f)]
+                drawn = draw()
+                self.assertEqual([tuple(str(row[k]) for k in fields) for row in drawn], expected)
+                self.assertEqual(len(set(expected)), 300)
+                if draw is second_reader.sample:
+                    self.assertTrue(all(row["limit"] for row in drawn))
+
+    def test_reader_key_cannot_silently_select_another_reply(self):
+        row = second_reader.sample()[0]
+        other = dict(row, reply="Different reply", limit=False)
+        self.assertFalse(second_reader.first_condition(other))
+        for pair in ((row, other), (other, row)):
+            with self.assertRaisesRegex(ValueError, "Ambiguous reader key"):
+                second_reader.index_replies(pair, second_reader.KEYS)
 
     def test_stricter_reading_covers_the_answers_it_replaces(self):
         """The second reading has a code for each answer about a payment with a first code c or d, and never confirms one without a first code c."""
