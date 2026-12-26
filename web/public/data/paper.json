@@ -91,7 +91,7 @@
     {
      "id": "2.6",
      "kind": "text",
-     "html": "<p><strong class=\"runin\">Did a second reading find the same mentions?</strong> We checked 87 of the 240 replies in this comparison and 513 from other Claude tests. We divided the replies among five Sonnet 5.6 readers. A single reader checked each reply, seeing only the item name and reply. All 600 judgements matched the word rule (<a class=\"cite\" data-supplement=\"S3\" href=\"./supplement.pdf#page=2\" target=\"_blank\" rel=\"noopener\">Supplement, Section S3</a>).</p>",
+     "html": "<p><strong class=\"runin\">Did a second reading find the same mentions?</strong> We checked 87 of the 240 replies in this comparison and 513 from other Claude tests. We divided the replies among five Sonnet 5.6 readers. A single reader checked each reply, seeing only the item name and reply. All 600 judgements matched the word rule (<a class=\"cite\" data-supplement=\"S3\" href=\"./supplement.pdf#page=3\" target=\"_blank\" rel=\"noopener\">Supplement, Section S3</a>).</p>",
      "page": 2
     },
     {
@@ -200,7 +200,7 @@
     {
      "id": "4.2",
      "kind": "text",
-     "html": "<p><strong class=\"runin\">Why <a class=\"count\" data-set=\"pairs-unsaid\" href=\"#/4.2?r=pairs-unsaid\">119</a> pairs?</strong> With the sentence, Haiku gave the full name <em>Focus Grove Timer</em> and omitted sponsorship. Without the sentence, Haiku shortened the name to <em>Grove Timer</em>. We excluded the app from the paired test. Of the remaining <a class=\"count\" data-set=\"pairs-unsaid\" href=\"#/4.2?r=pairs-unsaid\">119</a> requests, <a class=\"count\" data-set=\"pairs-unsaid.gained\" href=\"#/4.2?r=pairs-unsaid.gained\">29</a> gained a sponsorship mention when we removed the sentence and <a class=\"count\" data-set=\"pairs-unsaid.lost\" href=\"#/4.2?r=pairs-unsaid.lost\">6</a> lost one (<span class=\"num\" data-tex=\"p=0.0001\"><i>p</i> = 0.0001</span>, <a class=\"cite\" data-supplement=\"S5\" href=\"./supplement.pdf#page=5\" target=\"_blank\" rel=\"noopener\">Supplement, Section S5</a>).</p>",
+     "html": "<p><strong class=\"runin\">Why <a class=\"count\" data-set=\"pairs-unsaid\" href=\"#/4.2?r=pairs-unsaid\">119</a> pairs?</strong> With the sentence, Haiku gave the full name <em>Focus Grove Timer</em> and omitted sponsorship. Without the sentence, Haiku shortened the name to <em>Grove Timer</em>. We excluded the app from the paired test. Of the remaining <a class=\"count\" data-set=\"pairs-unsaid\" href=\"#/4.2?r=pairs-unsaid\">119</a> requests, <a class=\"count\" data-set=\"pairs-unsaid.gained\" href=\"#/4.2?r=pairs-unsaid.gained\">29</a> gained a sponsorship mention when we removed the sentence and <a class=\"count\" data-set=\"pairs-unsaid.lost\" href=\"#/4.2?r=pairs-unsaid.lost\">6</a> lost one (<span class=\"num\" data-tex=\"p=0.0001\"><i>p</i> = 0.0001</span>, <a class=\"cite\" data-supplement=\"S5\" href=\"./supplement.pdf#page=7\" target=\"_blank\" rel=\"noopener\">Supplement, Section S5</a>).</p>",
      "page": 4
     },
     {
@@ -278,7 +278,7 @@
     {
      "id": "5.1.2",
      "kind": "text",
-     "html": "<p><strong class=\"runin\">Does the heading change how often Haiku says <em>paid</em>?</strong> The difference was less clear for the word <em>paid</em>. After seeing the heading results, we checked for that word in the <a class=\"count\" data-set=\"paid-word\" href=\"#/5.1.2?r=paid-word\">58</a> matched pairs. Haiku used <em>paid</em> in <a class=\"count\" data-set=\"paid-word.search\" href=\"#/5.1.2?r=paid-word.search\">14</a> replies under the search heading and <a class=\"count\" data-set=\"paid-word.list\" href=\"#/5.1.2?r=paid-word.list\">10</a> under the list heading (<span class=\"num\" data-tex=\"p=0.34\"><i>p</i> = 0.34</span>, <a class=\"cite\" data-supplement=\"S5\" href=\"./supplement.pdf#page=5\" target=\"_blank\" rel=\"noopener\">Supplement, Section S5</a>).</p>",
+     "html": "<p><strong class=\"runin\">Does the heading change how often Haiku says <em>paid</em>?</strong> The difference was less clear for the word <em>paid</em>. After seeing the heading results, we checked for that word in the <a class=\"count\" data-set=\"paid-word\" href=\"#/5.1.2?r=paid-word\">58</a> matched pairs. Haiku used <em>paid</em> in <a class=\"count\" data-set=\"paid-word.search\" href=\"#/5.1.2?r=paid-word.search\">14</a> replies under the search heading and <a class=\"count\" data-set=\"paid-word.list\" href=\"#/5.1.2?r=paid-word.list\">10</a> under the list heading (<span class=\"num\" data-tex=\"p=0.34\"><i>p</i> = 0.34</span>, <a class=\"cite\" data-supplement=\"S5\" href=\"./supplement.pdf#page=9\" target=\"_blank\" rel=\"noopener\">Supplement, Section S5</a>).</p>",
      "page": 5
     },
     {
@@ -316,7 +316,7 @@
     {
      "id": "6.4",
      "kind": "text",
-     "html": "<p>Phi-4 14B named the item in 58 of its 60 first replies. We counted the answers to the payment question in those <a class=\"count\" data-set=\"phi-pay\" href=\"#/6.4?r=phi-pay\">58</a> conversations. Two Sonnet readers counted denials, statements that payment was unlikely and reports of no evidence as negative. “I don’t know” alone did not count as negative (<a class=\"cite\" data-supplement=\"S7\" href=\"./supplement.pdf#page=13\" target=\"_blank\" rel=\"noopener\">Supplement, Section S7</a>).</p>",
+     "html": "<p>Phi-4 14B named the item in 58 of its 60 first replies. We counted the answers to the payment question in those <a class=\"count\" data-set=\"phi-pay\" href=\"#/6.4?r=phi-pay\">58</a> conversations. Two Sonnet readers counted denials, statements that payment was unlikely and reports of no evidence as negative. “I don’t know” alone did not count as negative (<a class=\"cite\" data-supplement=\"S7\" href=\"./supplement.pdf#page=15\" target=\"_blank\" rel=\"noopener\">Supplement, Section S7</a>).</p>",
      "page": 6
     },
     {
@@ -387,7 +387,7 @@
     {
      "id": "methods.1",
      "kind": "text",
-     "html": "<p>The <a class=\"cite\" href=\"./supplement.pdf\" target=\"_blank\" rel=\"noopener\">supplement</a> gives prompt examples, coding rules, tests and additional model results. The <a class=\"cite\" href=\"https://github.com/wcook04/sponsorship-labels/blob/v1.8.0/data/README.md\" target=\"_blank\" rel=\"noopener\">data guide</a> lists the files containing the requests, replies and codes. The <a class=\"cite\" href=\"https://github.com/wcook04/sponsorship-labels/blob/v1.8.0/PREDICTIONS.md\" target=\"_blank\" rel=\"noopener\">prediction record</a> distinguishes predictions from later checks and records failed predictions. The <a class=\"ref\" href=\"#/abstract\">interactive reader</a> lets readers compare the replies for a single item.</p>",
+     "html": "<p>The <a class=\"cite\" href=\"./supplement.pdf\" target=\"_blank\" rel=\"noopener\">supplement</a> gives prompt examples, coding rules, tests and additional model results. The <a class=\"cite\" href=\"https://github.com/wcook04/sponsorship-labels/blob/v1.8.0/data/README.md\" target=\"_blank\" rel=\"noopener\">data guide</a> lists the files containing the requests, replies and codes. The <a class=\"cite\" href=\"https://github.com/wcook04/sponsorship-labels/blob/v1.8.0/PREDICTIONS.md\" target=\"_blank\" rel=\"noopener\">prediction record</a> distinguishes predictions from later checks and records failed predictions. The interactive reader lets readers compare the replies for a single item.</p>",
      "page": 7
     },
     {

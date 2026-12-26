@@ -20,20 +20,28 @@ replies. The page adds nothing that does not serve one of the two.
 
 ## Layout
 
-- **Wide windows, from 62em.** `src/read/column.ts` places the second column. Each note wants to stand level with its words and each figure
-  beside its section. Where there is too little room they spread up and down in the order of the text. A thin line joins a note to its
-  words, and pointing at either marks both. A note about a caption stands directly under its figure.
+- **Wide windows, from 62em.** `src/read/column.ts` places the second column. Each note wants to stand level with its words, and each figure
+  beside the first passage that discusses it. Where there is too little room they spread up and down in the order of the text. A thin line
+  joins a note to its words where the two are more than 24 px apart, or while either is pointed at. A note about a caption stands directly
+  under its figure. The title of Figure 1 is on the line of the paper’s title.
+- **Parts as wide as both columns.** Table 2 from 75em, and “Data and methods” and the references in every wide window. The second column is
+  placed separately above and below each of them, and one moves down if the notes above it need the room. While the replies are open, these
+  parts are as narrow as the text, and the count that was pressed stays where it is.
 - **Narrow windows and print.** One column. The figures stand where the paper has them. Dotted words open their note under the paragraph.
 - **Replies.** They take the place of the second column, or of the lower three quarters of a narrow window. The text does not move. Close,
-  Back, Escape and the lit count all close them, and the focus returns to the count.
-- **A link inside the page** leaves a button in the bar that returns to the exact place.
+  Back, Escape and the lit count all close them, and the focus returns to the count. The focus is in the replies while they are open, so Page
+  Down moves them.
+- **A link inside the page** leaves a button in the bar that returns to the exact place. Escape does the same.
+- **Another width of the window** keeps the reader’s place. `src/read/spot.ts` remembers the first whole line in the window by its passage and
+  letter, and finds it again after the device is turned. An address is placed again while the figures and typefaces load, until the reader
+  scrolls or presses.
 - The type grows with the window, so sizes are in `rem` and `em`.
 
 ## Rules
 
 1. **A note adds something that its passage does not say**: a calculation, a recorded reply, a source. It has a short literal heading and one
    to three sentences. Its `words` stand in the passage exactly as written there. Long notes push their neighbours away from their words, and
-   `tools/check.mjs` reports any that is more than 14 rem away.
+   `tools/check.mjs` reports any that is more than 16 rem away.
 2. **Never type a result into a component or a sentence.** A number comes from the paper or is counted from the data.
 3. **The recorded reasoning is a summary written by another model.** It may be incomplete, and a reason in it need not be the cause of the reply.
 4. **A “mention” is what `../scoring.py` counts**: a word match outside the item’s name, in a reply that gives the full name.
@@ -98,7 +106,7 @@ and `homeOf` in `src/study/score.ts` says where.
 npm run data
 npm run typecheck && npm test
 npx vite --port 5294                   # http://127.0.0.1:5294/
-node tools/check.mjs                   # five window sizes side by side, under a minute
+node tools/check.mjs                   # five window sizes side by side, about a minute
 ```
 
 `tools/check.mjs` presses every count, link, note and control. `tools/shot.mjs` takes pictures of the page in any state. Look at them: a page

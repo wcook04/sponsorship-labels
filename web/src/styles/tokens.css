@@ -67,7 +67,7 @@
   --shadow-sheet: 0 1px 0 rgb(25 21 32 / 0.04), 0 8px 28px -12px rgb(25 21 32 / 0.22);
 
   /* What a mark stands for, the same everywhere. The colours are those of the paper's figures. */
-  --paid: #b3500c; --paid-wash: #ffeed3;
+  --paid: #b3500c; --paid-wash: #ffdfb5; --paid-on-wash: #a04508;
   --fact: #174cb0; --fact-wash: #dfe8fa;
 
   --none-wash: #e9e2e4;
@@ -91,7 +91,7 @@
 
   --shadow-sheet: 0 1px 0 rgb(0 0 0 / 0.3), 0 12px 32px -14px rgb(0 0 0 / 0.7);
 
-  --paid: #de7a3a; --paid-wash: #4a2a14;
+  --paid: #de7a3a; --paid-wash: #4a2a14; --paid-on-wash: #eb9a63;
   --fact: #6b96f0; --fact-wash: #22315a;
 
   --none-wash: #3a3446;
@@ -115,7 +115,7 @@
 
     --shadow-sheet: 0 1px 0 rgb(0 0 0 / 0.3), 0 12px 32px -14px rgb(0 0 0 / 0.7);
 
-    --paid: #de7a3a; --paid-wash: #4a2a14;
+    --paid: #de7a3a; --paid-wash: #4a2a14; --paid-on-wash: #eb9a63;
     --fact: #6b96f0; --fact-wash: #22315a;
 
     --none-wash: #3a3446;

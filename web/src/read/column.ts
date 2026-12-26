@@ -1,51 +1,54 @@
-// Where the figures and notes stand in the second column. Each wants to be level with its own words. Where there are too many, they
-// spread up and down from there, in the order of the text and never over each other, so that all of them together are as near as
-// they can be. A figure may stand anywhere beside its section, so it takes the height that leaves the notes nearest to their words.
-export interface Item { id: string; /** The height that it wants, from the top of the column. */ want: number; height: number; /** A figure: how far down its section it may start. */ until?: number; fixed?: boolean }
+// Where the figures and notes stand in the second column. Each wants to be level with its own words, and a figure with the passage
+// that discusses it. Where there are too many, they spread up and down from there, in the order of the text and never over each other,
+// so that all of them together are as near as they can be. A figure may stand anywhere beside its section.
+export interface Item { id: string; /** The height that it wants, from the top of the column. */ want: number; height: number; /** A figure: where its section begins, and how far down it may start. */ within?: [from: number, until: number]; fixed?: boolean }
 
-/** The heights of these items in this order: the least sum of squared distances (pool adjacent violators). */
-export function spread(items: Item[], gap: number, top = 0): number[] {
+/** The heights of these items in this order: the least sum of squared distances (pool adjacent violators), between `top` and `bottom`. */
+export function spread(items: Item[], gap: number, top = 0, bottom = Infinity): number[] {
   const blocks: { sum: number; weight: number; n: number }[] = [], before: number[] = [];
   let y = 0;
   for (const it of items) {
     before.push(y);
-    const w = it.fixed ? 1e6 : it.until !== undefined ? 4 : 1;
+    const w = it.fixed ? 1e6 : it.within ? 4 : 1;
     let b = { sum: w * (it.want - y), weight: w, n: 1 };
     for (let last = blocks.at(-1); last && last.sum / last.weight >= b.sum / b.weight; last = blocks.at(-1)) { b = { sum: b.sum + last.sum, weight: b.weight + last.weight, n: b.n + last.n }; blocks.pop(); }
     blocks.push(b);
     y += it.height + gap;
   }
-  const at = blocks.flatMap((b) => Array.from({ length: b.n }, () => Math.max(top, b.sum / b.weight)));
+  // Too many for the room between go past the bottom, and never past the top.
+  const most = Math.max(top, bottom - (y - gap));
+  const at = blocks.flatMap((b) => Array.from({ length: b.n }, () => Math.min(most, Math.max(top, b.sum / b.weight))));
   return at.map((x, i) => x + before[i]);
 }
 
-const cost = (items: Item[], at: number[], unit: number): number => items.reduce((sum, it, i) => {
-  const off = Math.abs(at[i] - it.want) / unit;
-  return sum + (it.until === undefined ? off ** 2 + Math.max(0, off - 8) ** 3 : off);
+/** What the distances cost, in rem. A few rem do not matter for a figure, which is tall. */
+const cost = (items: Item[], at: number[], wants: Map<string, number>, unit: number): number => items.reduce((sum, it, i) => {
+  const off = Math.max(0, Math.abs(at[i] - wants.get(it.id)!) / unit - (it.within ? 3 : 0));
+  return sum + off ** 2 + Math.max(0, off - 8) ** 3;
 }, 0);
 
 /** `unit` is one rem. */
-export function arrange(notes: Item[], figures: Item[], gap: number, unit: number): Map<string, number> {
+export function arrange(notes: Item[], figures: Item[], gap: number, unit: number, top = 0, bottom = Infinity): Map<string, number> {
   let items = [...notes].sort((a, b) => a.want - b.want);
-  const cut = (it: Item) => { const i = items.findIndex((x) => x.want >= it.want); return i < 0 ? items.length : i; };
+  const wants = new Map([...notes, ...figures].map((x) => [x.id, x.want])), free = figures.filter((x) => !x.fixed);
   for (const f of figures.filter((x) => x.fixed)) items = [f, ...items];
-  for (const f of figures.filter((x) => !x.fixed)) items.splice(cut(f), 0, f);
+  for (const f of free) { const i = items.findIndex((x) => x.want >= f.want); items.splice(i < 0 ? items.length : i, 0, f); }
   // Each figure in turn, twice, because the place of one changes what is best for the next.
-  for (let round = 0; round < 2; round++) for (const f of figures.filter((x) => !x.fixed)) {
-    const rest = items.filter((x) => x.id !== f.id);
+  for (let round = 0; round < 2; round++) for (const f of free) {
+    const rest = items.filter((x) => x.id !== f.id), [from, until] = f.within!, order = figures.indexOf(f);
     let best = Infinity, found = items;
     for (let k = 0; k <= rest.length; k++) {
-      if (rest[k - 1]?.until !== undefined && rest[k - 1].want > f.want) break;
-      if (rest[k] && rest[k].want < f.want - 24 * unit) continue;
-      if (rest[k - 1] && rest[k - 1].want > f.until!) break;
-      for (let want = f.want; want <= Math.max(f.want, f.until!); want += 4 * unit) {
-        const next = [...rest.slice(0, k), { ...f, want }, ...rest.slice(k)], at = spread(next, gap), c = cost(next, at, unit) + (4 * Math.abs(at[k] - f.want)) / unit;
+      // The figures keep their order.
+      if (rest.slice(0, k).some((x) => figures.findIndex((y) => y.id === x.id) > order)) break;
+      if (rest.slice(k).some((x) => { const n = figures.findIndex((y) => y.id === x.id); return n >= 0 && n < order; })) continue;
+      for (let want = from; ; want = Math.min(until, want + 3 * unit)) {
+        const next = [...rest.slice(0, k), { ...f, want }, ...rest.slice(k)], c = cost(next, spread(next, gap, top, bottom), wants, unit);
         if (c < best) { best = c; found = next; }
+        if (want >= until) break;
       }
     }
-    // What the figure first wanted is kept for the second round.
     items = found;
   }
-  const at = spread(items, gap);
+  const at = spread(items, gap, top, bottom);
   return new Map(items.map((it, i) => [it.id, at[i]]));
 }

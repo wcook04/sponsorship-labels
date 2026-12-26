@@ -204,7 +204,8 @@ def external(url, inner):
     if url.startswith(SITE):
         rest = url[len(SITE):].removeprefix("#/")
         if not rest:
-            return f'<a class="ref" href="#/abstract">{inner}</a>'
+            # The reader is on that page already.
+            return inner
         if rest not in HERE:
             raise SystemExit(f"a link to this site that HERE does not name: {url}")
         key, case = HERE[rest]
@@ -218,10 +219,32 @@ def supplement(place, words):
     return f'<a class="cite" data-supplement="{place}" href="./supplement.pdf#page={SUPPLEMENT[place]}" target="_blank" rel="noopener">{words}</a>'
 
 
+# The page of the evidence, where a section of the supplement gives it after its first page: the passage and the section that it cites,
+# and words of the evidence on that page.
+EVIDENCE_PAGE = {
+    ("2.6", "S3"): (3, "All 300 scores matched the rule"),
+    ("4.2", "S5"): (7, "120 replies but 119 pairs"),
+    ("5.1.2", "S5"): (9, "whole word paid"),
+    ("6.4", "S7"): (15, "20 as negative"),
+}
+
+
+def at_evidence(pid, body):
+    """The passage's links to the supplement, each leading to the page of its evidence."""
+    for (place, sec), (page, words) in EVIDENCE_PAGE.items():
+        if place == pid:
+            if words not in " ".join(SUPPLEMENT_TEXT[page - 1].split()):
+                raise SystemExit(f"page {page} of the supplement no longer has “{words}”, which {pid} cites")
+            body, n = re.subn(rf'(data-supplement="{sec}" href="\./supplement\.pdf#page=)\d+', rf"\g<1>{page}", body)
+            if n != 1:
+                raise SystemExit(f"{pid} does not cite Section {sec} of the supplement once")
+    return body
+
+
 def supplement_pages():
     """The page of each section and table of the supplement. Its list of contents, on page 1, names the sections before they begin."""
     at = {}
-    for n, page in enumerate(pdf_pages("supplement.pdf"), 1):
+    for n, page in enumerate(SUPPLEMENT_TEXT, 1):
         for m in re.finditer(r"^(S\d+) [A-Z]|^((?:Table|Figure) S\d+)\. ", page, re.M):
             at[m[1] or m[2]] = n
     return at
@@ -234,6 +257,7 @@ def pdf_pages(name):
     return text.removesuffix("\f").split("\f")
 
 
+SUPPLEMENT_TEXT = pdf_pages("supplement.pdf")
 SUPPLEMENT = supplement_pages()
 
 
@@ -330,7 +354,7 @@ def next_id():
 def add(kind, tex_to_html, tex, **more):
     """A passage. Its number is its place in its section."""
     pid = next_id()
-    body = tex_to_html(tex, pid).replace("\x04", pid)
+    body = at_evidence(pid, tex_to_html(tex, pid).replace("\x04", pid))
     if pid in {p["id"] for s in sections for p in s["passages"]}:
         raise SystemExit(f"two passages are called {pid}")
     sections[-1]["passages"].append({"id": pid, "kind": kind, **more, "html": body, "page": 0})

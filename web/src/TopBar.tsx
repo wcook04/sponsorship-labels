@@ -2,12 +2,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ADDRESS, AUTHOR, READ, SHELL, SITE_NAME } from "./copy";
 import { goTo, usePlace } from "./place";
+import { spotNow } from "./read/spot";
 import { SiteMark } from "./SiteMark";
 import { setScheme, useScheme } from "./theme";
 import type { Paper, Section } from "./types";
 
+/** The PDF, the supplement and the data. */
+const FILES: [words: string, to: string][] = [[READ.pdf, `${import.meta.env.BASE_URL}paper.pdf`], [READ.supplement, `${import.meta.env.BASE_URL}supplement.pdf`], [READ.data, ADDRESS.data]];
+
 /** What the bar and the way back call a section where there is little room. */
-export const short = (s: Section): string => (s.number ? READ.section(s.number) : s.id === "abstract" ? READ.abstract : s.title);
+export const short = (s: Section): string => (s.number ? READ.section(s.number) : s.id === "abstract" ? READ.abstract : s.id === "methods" ? READ.methods : s.title);
+
+/** Goes to a passage from the bar. */
+const leave = (at: string, now: Section) => goTo(at, short(now), spotNow(document.querySelector<HTMLElement>(".rd")!));
 
 const addressOf = (s: Section): string => (s.level === 3 ? `s${s.id}` : s.id);
 
@@ -40,7 +47,7 @@ function Sections({ paper, now }: { paper: Paper; now: Section }) {
     if (!open) return;
     const outside = (e: globalThis.PointerEvent) => { if (!menu.current?.contains(e.target as Node) && !button.current?.contains(e.target as Node)) setOpen(false); };
     const key = (e: KeyboardEvent) => {
-      const items = [...menu.current!.querySelectorAll<HTMLElement>("a")], i = items.indexOf(document.activeElement as HTMLElement);
+      const items = [...menu.current!.querySelectorAll<HTMLElement>("a")].filter((a) => a.offsetParent), i = items.indexOf(document.activeElement as HTMLElement);
       if (e.key === "Escape") { setOpen(false); button.current?.focus({ preventScroll: true }); }
       else if (e.key === "ArrowDown") items[(i + 1) % items.length].focus();
       else if (e.key === "ArrowUp") items[(i - 1 + items.length) % items.length].focus();
@@ -51,17 +58,18 @@ function Sections({ paper, now }: { paper: Paper; now: Section }) {
     document.addEventListener("pointerdown", outside); window.addEventListener("keydown", key, true);
     return () => { document.removeEventListener("pointerdown", outside); window.removeEventListener("keydown", key, true); };
   }, [open]);
-  const go = (s: Section) => (e: React.MouseEvent) => { e.preventDefault(); setOpen(false); goTo(addressOf(s), short(now)); };
+  const go = (s: Section) => (e: React.MouseEvent) => { e.preventDefault(); setOpen(false); leave(addressOf(s), now); };
   return (
     <div className="where">
       <button ref={button} type="button" className="where__now" aria-haspopup="menu" aria-expanded={open} aria-label={`${READ.sections}: ${short(now)}`} onClick={() => setOpen(!open)}>
         <span className="where__long">{now.number && <i>{now.number}</i>}<span>{now.title}</span></span>
-        <span className="where__short">{now.number ? READ.section(now.number) : now.title}</span>
-        <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <span className="where__short">{short(now)}</span>
+        <svg viewBox="0 0 12 12" className="where__arrow" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       {open && (
         <div ref={menu} className="where__list" role="menu" aria-label={READ.sections}>
           {paper.sections.map((s) => <a key={s.id} role="menuitem" href={`#/${addressOf(s)}`} data-level={s.level} aria-current={s.id === now.id ? "location" : undefined} onClick={go(s)}><i>{s.number}</i><span>{s.id === "abstract" ? READ.title : s.title}</span></a>)}
+          <div className="where__files">{FILES.map(([words, to]) => <a key={to} role="menuitem" href={to}><i /><span>{words}</span></a>)}</div>
         </div>
       )}
     </div>
@@ -81,28 +89,34 @@ export function TopBar({ paper }: { paper?: Paper }) {
     return () => { cancelAnimationFrame(first); window.removeEventListener("scroll", look); };
   }, [place, left]);
   const from = passed ? undefined : left;
+  // Escape goes back too, unless the replies or the list of sections are open and take it.
+  useEffect(() => {
+    if (from === undefined) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !place.r && !document.querySelector(".where__list")) { e.preventDefault(); window.history.back(); } };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [from, place.r]);
   const base = import.meta.env.BASE_URL;
   return (
     <header className="topbar" data-back={from !== undefined ? "" : undefined}>
+      {/* First in the order of the keyboard. It stands after the section. */}
+      {from !== undefined && <button type="button" className="topbar__back" aria-keyshortcuts="Escape" onClick={() => window.history.back()}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3.5M7.5 3.8 3.3 8l4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>{READ.back(from)}</button>}
       <span className="fam-lockup">
         <a className="fam-lockup__home topbar__owner" href={ADDRESS.home} rel="author" aria-label={SHELL.home} title={SHELL.homeSays}>
           <img src={`${base}plectis.svg`} alt="" width={24} height={24} />
           <span className="fam-lockup__owner" translate="no">{AUTHOR}</span>
         </a>
         <span className="fam-lockup__rule topbar__rule" aria-hidden="true" />
-        <a className="fam-lockup__site topbar__mark" href="#/" translate="no" aria-label={SITE_NAME} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || !now) return; e.preventDefault(); goTo("abstract", short(now)); }}>
+        <a className="fam-lockup__site topbar__mark" href="#/" translate="no" aria-label={SITE_NAME} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || !now) return; e.preventDefault(); leave("abstract", now); }}>
           <SiteMark />
           <span className="fam-lockup__name topbar__name">{SITE_NAME}</span>
         </a>
       </span>
       {paper && now && <Sections paper={paper} now={now} />}
-      {from !== undefined && <button type="button" className="topbar__back" onClick={() => window.history.back()}><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13 8H3.5M7.5 3.8 3.3 8l4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>{READ.back(from)}</button>}
       <nav className="topbar__views" aria-label={READ.files}>
-        <a className="topbar__view" href={`${base}paper.pdf`}>{READ.pdf}</a>
-        <a className="topbar__view topbar__supplement" href={`${base}supplement.pdf`}>{READ.supplement}</a>
-        <a className="topbar__view" href={ADDRESS.repo}>{READ.data}</a>
+        {FILES.map(([words, to]) => <a key={to} className="topbar__view" href={to}>{words}</a>)}
         <button type="button" className="control control--plain topbar__scheme" onClick={() => setScheme(scheme === "dark" ? "light" : "dark")} aria-label={scheme === "dark" ? SHELL.toLight : SHELL.toDark} title={scheme === "dark" ? SHELL.light : SHELL.dark}>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
             {scheme === "dark" ? (
               <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
                 <circle cx="8" cy="8" r="3" />

@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, type RefObject } from "react";
 import { read } from "../place";
 import type { Place } from "../types";
+import { goToSpot, spotNow, type Spot } from "./spot";
 
 export const ONE_COLUMN = "print, (max-width: 61.99em)";
 
@@ -18,40 +19,48 @@ export function countAt(root: HTMLElement | null, { at, r, id }: Place): HTMLEle
 const target = (root: HTMLElement | null, at: string) => root?.querySelector<HTMLElement>(at.startsWith("s") ? `#${CSS.escape(`h-${at.slice(1)}`)}` : `#${CSS.escape(`p-${at}`)}, #${CSS.escape(`h-${at}`)}`);
 const bar = () => document.querySelector(".topbar")?.getBoundingClientRect().height ?? 0;
 
-/** Scrolls to a passage or a heading, and shows a line beside it for a moment. What is whole in the window stays where it is. */
-export function show(root: HTMLElement | null, at: string): void {
+/** Scrolls to a passage or a heading, and shows a line beside it for a moment. What is whole in the window stays where it is, unless
+    the page has only just opened. */
+export function show(root: HTMLElement | null, at: string, first = false): void {
   const el = target(root, at);
   if (at === "abstract") return window.scrollTo({ top: 0, behavior: "instant" });
   if (!el) return;
   const box = el.getBoundingClientRect(), whole = box.top >= bar() + 8 && box.bottom <= window.innerHeight - 8;
-  if (!whole) window.scrollTo({ top: Math.max(0, window.scrollY + box.top - bar() - 24), behavior: "instant" });
+  if (first || !whole) window.scrollTo({ top: Math.max(0, window.scrollY + box.top - bar() - 24), behavior: "instant" });
   el.focus({ preventScroll: true });
   for (const old of root!.querySelectorAll("[data-here]")) old.removeAttribute("data-here");
   void el.offsetWidth; el.setAttribute("data-here", "");
   window.setTimeout(() => el.removeAttribute("data-here"), 1900);
 }
 
-interface Left { opened?: boolean; from?: string; y?: number }
+interface Left { opened?: boolean; from?: string; y?: number; spot?: Spot }
 const state = () => (window.history.state ?? {}) as Left;
+/** The place that was left: the same scroll position, or the same line where the window has another width now. */
+const back = ({ y, spot }: Left) => (spot && spot.width !== window.innerWidth ? goToSpot(spot) : window.scrollTo({ top: y, behavior: "instant" }));
 
 export function useMoves(root: RefObject<HTMLElement | null>, one: boolean): void {
   // The first place: a passage, a count with its replies open, or where the reader was before a reload.
   useLayoutEffect(() => {
     window.history.scrollRestoration = "manual";
-    const here = read(window.location.hash), { y } = state();
+    const here = read(window.location.hash), left = state();
     const go = () => {
       const count = here.r ? countAt(root.current, here) : undefined;
-      if (y !== undefined) window.scrollTo({ top: y, behavior: "instant" });
+      if (left.y !== undefined) back(left);
       else if (count) window.scrollTo({ top: Math.max(0, window.scrollY + count.getBoundingClientRect().top - window.innerHeight * (one ? 0.16 : 0.3)), behavior: "instant" });
-      else if (here.at) show(root.current, here.at);
+      else if (here.at) show(root.current, here.at, true);
     };
     go();
-    // The typefaces and the figures change the heights once. A reader who has scrolled by then stays there.
-    const was = window.scrollY;
-    void document.fonts.ready.then(() => { if (window.scrollY === was) go(); });
-    const leave = () => window.history.replaceState({ ...window.history.state, y: window.scrollY }, "");
+    // The typefaces and the figures change the heights as they arrive, so the place is found again each time the page grows or shrinks,
+    // until the reader scrolls, presses or types, or the window or the address changes.
+    let was = window.scrollY;
+    const settle = new ResizeObserver(() => { if (Math.abs(window.scrollY - was) > 1) return stop(); go(); was = window.scrollY; });
+    const ends = ["wheel", "touchstart", "pointerdown", "keydown", "resize", "place", "popstate"];
+    const stop = () => { settle.disconnect(); for (const e of ends) window.removeEventListener(e, stop, true); };
+    for (const e of ends) window.addEventListener(e, stop, { capture: true, passive: true });
+    settle.observe(root.current!);
+    const leave = () => window.history.replaceState({ ...window.history.state, y: window.scrollY, spot: root.current && spotNow(root.current) }, "");
     window.addEventListener("pagehide", leave);
-    return () => window.removeEventListener("pagehide", leave);
+    return () => { stop(); window.removeEventListener("pagehide", leave); };
   }, []);
   useEffect(() => {
     let was = read(window.location.hash);
@@ -60,7 +69,7 @@ export function useMoves(root: RefObject<HTMLElement | null>, one: boolean): voi
       was = now;
       if (e.type === "place") { if (!now.r && !before.r && now.at) show(root.current, now.at); return; }
       if (before.r || (now.r && left.opened)) return;
-      if (left.y !== undefined) window.scrollTo({ top: left.y, behavior: "instant" });
+      if (left.y !== undefined) back(left);
       else if (now.r) { const c = countAt(root.current, now); if (c) window.scrollTo({ top: window.scrollY + c.getBoundingClientRect().top - window.innerHeight * (one ? 0.16 : 0.3), behavior: "instant" }); }
       else if (now.at) show(root.current, now.at);
       else window.scrollTo({ top: 0, behavior: "instant" });

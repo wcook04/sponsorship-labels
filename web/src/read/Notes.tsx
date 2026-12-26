@@ -6,7 +6,7 @@ import { curly } from "../study/curly";
 import { marked } from "./mark";
 
 /** Drawn again only when its words change, so that what is lit in it stays lit. */
-export const Html = memo(function Html({ as: As = "div", html, ...rest }: { as?: "div" | "p" | "figcaption"; html: string; className?: string; id?: string; tabIndex?: number }) {
+export const Html = memo(function Html({ as: As = "div", html, ...rest }: { as?: "div" | "p" | "figcaption"; html: string; className?: string; id?: string; tabIndex?: number; "data-before"?: string }) {
   return <As {...rest} dangerouslySetInnerHTML={{ __html: html }} />;
 });
 
@@ -16,7 +16,7 @@ export function NoteBody({ note: n }: { note: Note }) {
     <div className="nt__in">
       <h3 className="nt__head" dangerouslySetInnerHTML={{ __html: n.head }} />
       <div className="nt__body">
-        <Html as="p" html={n.html} />
+        {n.html && <Html as="p" html={n.html} />}
         {n.sums && <ul className="nt__sums">{n.sums.map((x) => <li key={x}>{x}</li>)}</ul>}
         {Drawing && <div className="nt__drawing"><Drawing /></div>}
         {n.quote && <blockquote className="nt__quote"><p>“{curly(n.quote.text)}”</p><footer>{n.quote.by}</footer></blockquote>}

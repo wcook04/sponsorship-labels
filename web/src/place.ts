@@ -26,9 +26,12 @@ const tell = () => window.dispatchEvent(new Event(CHANGED));
 const listen = (f: () => void) => { for (const e of [CHANGED, "popstate", "hashchange"]) window.addEventListener(e, f); return () => { for (const e of [CHANGED, "popstate", "hashchange"]) window.removeEventListener(e, f); }; };
 export const usePlace = (): Place => useSyncExternalStore(listen, current);
 
+/** The passage that holds what is being pressed, such as a square of a figure or of a note. */
+const pressedIn = () => { const el = window.event?.target instanceof Element ? window.event.target.closest<HTMLElement>("[id^='p-'], [data-at]") : null; return el?.dataset.at ?? el?.id.slice(2); };
+
 /** Opens a set of replies, at one case where one is given. The page does not move. `at` is the passage of the count that was pressed. */
 export function openReplies(r: string, id?: string, at?: string): void {
-  const was = current(), next = address({ at: at ?? was.at, r, id });
+  const was = current(), next = address({ at: at ?? pressedIn() ?? was.at, r, id });
   if (was.r) window.history.replaceState(window.history.state, "", next);
   else window.history.pushState({ opened: true }, "", next);
   tell();
@@ -40,9 +43,10 @@ export function closeReplies(): void {
   window.history.replaceState(null, "", address({ at: was.at }));
   tell();
 }
-/** Goes to a passage by a link inside the page. The entry that is left keeps its scroll position, and the new one the name of the place left. */
-export function goTo(at: string, from: string): void {
-  window.history.replaceState({ ...window.history.state, y: window.scrollY }, "");
+/** Goes to a passage by a link inside the page. The entry that is left keeps its scroll position and the line that was at the top
+    (`spot`, read/spot.ts), and the new one the name of the place left. */
+export function goTo(at: string, from: string, spot?: unknown): void {
+  window.history.replaceState({ ...window.history.state, y: window.scrollY, spot }, "");
   window.history.pushState({ from }, "", address({ at }));
   tell();
 }

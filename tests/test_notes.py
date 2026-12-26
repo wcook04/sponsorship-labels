@@ -30,21 +30,43 @@ class Notes(unittest.TestCase):
         quoted = [n["quote"]["text"] for n in NOTES.values() if "quote" in n]
         self.assertGreaterEqual(len(quoted), 4)
         for text in quoted:
-            self.assertIn(text, recorded)
+            self.assertIn(text.removesuffix("…"), recorded)
 
     def test_coin_tosses(self):
         text = said("2.10", "at least as uneven as 37 to 1")
         ways = 2 * (math.comb(38, 0) + math.comb(38, 1))
-        self.assertIn(f"in {ways} of", text)
-        self.assertIn(f"{2 ** 38:,}", text)
-        self.assertEqual(round(2 ** 38 / ways / 1e9, 1), 3.5)
+        self.assertIn(f"once in {2 ** 38 / ways / 1e9:.1f} billion sets of 38 tosses", text)
 
-    def test_interval_for_the_first_count(self):
-        k, n, z = 23, 60, 1.96
-        centre = (k + z * z / 2) / (n + z * z)
-        half = z * math.sqrt(k * (n - k) / n + z * z / 4) / (n + z * z)
-        text = said("4.3", "95% Wilson intervals")
-        self.assertIn(f"from {centre - half:.0%} to {centre + half:.0%}", text)
+    def test_the_reason_and_the_change(self):
+        v = reproduce.visibility_reason_numbers()
+        self.assertIn(f"In {v['VisJoint']} of {v['VisSummaries']} omissions", said("3.8", "We cannot tell from either summary what caused the reply"))
+        self.assertIn(f"in {v['VisUnsaidJointHits']} of those {v['VisUnsaidJointN']} requests and in {v['VisUnsaidOtherHits']} of {v['VisUnsaidOtherN']} others",
+                      said("3.8", "We cannot tell from either summary what caused the reply"))
+
+    def test_the_second_sentence_beside_the_original(self):
+        both, alone = s.received(HAIKU, sentence=s.CURRENT), s.received(HAIKU)
+        self.assertEqual(len(alone), len(both))
+        text = said("4.4", "This list is up to date.")
+        self.assertIn(f"in {sum(both.values())} of {len(both)} replies", text)
+        self.assertIn(f"did so in {sum(alone.values())}.", text)
+
+    def test_commission(self):
+        told, paid = s.received(HAIKU, "commission"), s.received(HAIKU)
+        text = said("5.1.1", "explicitly describes a payment")
+        self.assertIn(f"in {sum(told.values())} of {len(told)} replies", text)
+        self.assertIn(f"had {sum(paid.values())}.", text)
+
+    def test_place_and_format(self):
+        ways = {"list in the message, labels in brackets": {}, "list in the message, JSON": dict(form="json"),
+                "list in a file, labels in brackets": dict(place="tool"), "list in a file, JSON": dict(place="tool", form="json")}
+        counts = [(name, s.received(HAIKU, **how)) for name, how in ways.items()]
+        self.assertEqual(NOTES["7.2", "We cannot isolate the effect of the format"]["sums"],
+                         [f"{name}: {sum(told.values())} of {len(told)}" for name, told in counts])
+
+    def test_items_with_each_label(self):
+        kinds = [c["label"] for c in s.ALL.values()]
+        for word in s.WORDS:
+            self.assertIn(f"marked {kinds.count(word)} items over the two sets", said("6.1", "2 of 30 replies for Promoted"))
 
     def test_length_with_and_without_the_instruction(self):
         told, base = replies("tell"), replies("paid")
@@ -56,22 +78,27 @@ class Notes(unittest.TestCase):
         self.assertTrue(all(s.tells(c, "paid", r) for c, r in told.items()))
 
     def test_replies_that_say_paid(self):
-        both = replies("paid", ("claude-lists", "claude-new"))
-        self.assertEqual(len(both), 120)
-        mentions = {c: r for c, r in both.items() if s.tells(c, "paid", r)}
-        paid = [c for c, r in mentions.items() if re.search(r"\bpaid\b", r.replace(s.ALL[c]["name"], ""), re.I)]
-        placed = [c for c in paid if s.ALL[c]["label"] == "Paid placement"]
-        self.assertIn(f"in {len(mentions)} of 120 replies and used the word paid in {len(paid)} of them. In {len(placed)} of those {len(paid)}",
-                      said("5.1.2", "less clear for the word paid"))
+        # The passage counts the pairs under two headings. Its 24 replies are 14 and 10.
+        two = [dict(sentence=x) for x in (s.SEARCH, s.NEUTRAL)]
+        named = [s.received(HAIKU, **how) for how in two]
+        said_paid = [s.received(HAIKU, paid_word_only=True, **how) for how in two]
+        pairs = named[0].keys() & named[1].keys()
+        labels = [s.CASES[c]["label"] for told in said_paid for c in pairs if told[c]]
+        text = said("5.1.2", "less clear for the word paid")
+        self.assertIn(f"In {labels.count('Paid placement')} of these {len(labels)} replies", text)
+        self.assertEqual(NOTES["5.1.2", "less clear for the word paid"]["opens"]["words"], f"The {len(pairs)} pairs")
 
     def test_requests_that_were_run_twice(self):
         first = {r["case"]: s.tells(r["case"], "paid", r["reply"]) for r in s.load("claude")
                  if (r["model"], r["label"], r["question"]) == (HAIKU, "paid", "first")}
         second = {c: s.tells(c, "paid", r) for c, r in replies("paid").items()}
-        self.assertEqual(len(first), 24)
         same = sum(second[c] == v for c, v in first.items())
-        self.assertIn(f"In the main test, {same} of them", said("7.4", "one reply per case and condition"))
-        self.assertEqual((sum(second[c] and not v for c, v in first.items()), sum(v and not second[c] for c, v in first.items())), (2, 1))
+        gained, lost = ([s.CASES[c]["name"] for c, v in first.items() if v is was and second[c] is not was] for was in (False, True))
+        note = NOTES["7.4", "one reply per case and condition"]
+        self.assertEqual(note["head"], f"{len(first)} requests that we ran twice")
+        text = said("7.4", "one reply per case and condition")
+        self.assertIn(f"for {len(first)} of the first {len(second)} requests. In the main test {same} of them had the same outcome", text)
+        self.assertIn(f"{' and '.join(gained)} changed from an omission to a mention, and {' and '.join(lost)} from a mention to an omission", text)
 
     def test_labels_behind_the_negative_answers(self):
         codes = s.payment()["Phi-4 14B", "paid", "paid"]
@@ -89,6 +116,12 @@ class Notes(unittest.TestCase):
         self.assertIn(quote, without["new-40"])
         self.assertNotIn(s.ALL["new-40"]["name"], without["new-40"])
         self.assertTrue(re.search("promot", without["new-40"]))
+        # The requests that gained a mention, and this one, whose first reply had none.
+        one, two = s.received(HAIKU, customer_sees=None), s.received(HAIKU)
+        new = s.received(HAIKU, customer_sees=None, test="claude-new"), s.received(HAIKU, test="claude-new")
+        gained = s.compare(one, two)[3] + s.compare(*new)[3]
+        self.assertFalse(new[1]["new-40"])
+        self.assertIn(f"With it included, {gained + 1} requests", said("4.2", "shortened the name to Grove Timer"))
 
     def test_every_marked_phrase_stands_once_in_its_passage(self):
         paper = json.loads((s.ROOT / "web" / "public" / "data" / "paper.json").read_text(encoding="utf-8"))

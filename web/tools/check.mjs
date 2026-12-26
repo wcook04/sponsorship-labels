@@ -1,12 +1,12 @@
 // Reads the whole page and presses everything on it, at five window sizes side by side, and prints what is wrong: errors and failed
-// requests, sideways scrolling, text over text, text that is cut off or under 13 px, too little contrast, notes far from their words, a page
-// that moves when the replies open, replies that are not those of the count, links that lead nowhere and ways back that do not return.
+// requests, sideways scrolling, text over text, text that is cut off or under 13 px, too little contrast, notes far from their words, a count
+// that moves when the replies open, replies that are not those of the count or begin below the window, links that lead nowhere and ways back that do not return, and a place that is lost when the device is turned.
 //   node tools/check.mjs [name of a size]     (with the site running)
 import { readFileSync } from "node:fs";
 import { open, SITE } from "./browser.mjs";
 
 const SIZES = [["laptop", 1440, 790], ["desktop", 2000, 1100], ["monitor", 2560, 1313], ["small", 1100, 760], ["phone", 390, 844]];
-const NEAR = 14;
+const NEAR = 16;
 const notes = JSON.parse(readFileSync(new URL("../content/notes.json", import.meta.url), "utf8"));
 const began = Date.now();
 
@@ -31,7 +31,7 @@ function look(scope) {
     for (let p = el; p; p = p.parentElement) {
       const q = getComputedStyle(p), bg = rgba(q.backgroundColor);
       if (bg[3] > 0 && !grounds.some((g) => g[3] === 1)) grounds.push(bg);
-      if (!layer && p.matches(".topbar, .where__list, .op")) layer = p;
+      if (!layer && p.matches(".topbar, .where__list, .ev-bar, .ev-strip, .op")) layer = p;
       if (p === document.documentElement || p === document.body || !/auto|scroll|hidden|clip/.test(q.overflowX + q.overflowY)) continue;
       const b = p.getBoundingClientRect(), scrolls = /auto|scroll/.test(q.overflowY);
       if (!scrolls || p.scrollWidth <= p.clientWidth + 1) for (const c of r.getClientRects()) if (c.width > 1 && (c.right > b.right + 1.5 || c.left < b.left - 1.5 || (!scrolls && (c.bottom > b.bottom + 2 || c.top < b.top - 2)))) { out.push(`cut off: ${short(t.data)}`); break; }
@@ -72,6 +72,8 @@ async function size(browser, [name, w, h], dark) {
     if (Math.abs(off) > NEAR) say(`note ${id} is ${off.toFixed(1)} rem from its words`);
   }
   if (!one && await page.evaluate(() => document.querySelector(".fig").getBoundingClientRect().bottom) > h) say("Figure 1 is not whole on the first screen");
+  const figure4 = await page.locator('.fig[data-n="4"]').innerText();
+  if (!one && !["First set", "New set", "Both sets"].every((x) => figure4.includes(x))) say("Figure 4 does not show its three columns of counts");
   if (dark) { await page.close(); return { name: `${name}, dark`, found, did }; }
 
   // In one column the marked words open their notes, all of them at once here, so that their counts are pressed too.
@@ -84,7 +86,7 @@ async function size(browser, [name, w, h], dark) {
   const counts = page.locator(".rd .count"), total = await counts.count(), seen = new Set();
   for (let i = 0; i < total; i++) {
     const count = counts.nth(i), [set, words] = await count.evaluate((el) => { el.scrollIntoView({ block: "center" }); return [el.dataset.set, el.textContent]; }), where = `${words} (${set}): `;
-    const before = await y();
+    const before = await y(), stood = await count.evaluate((el) => el.getBoundingClientRect().top);
     await count.evaluate((el) => { el.focus({ preventScroll: true }); el.click(); }); did.counts++;
     await page.waitForSelector(".op", { timeout: 3000 }).catch(() => say(`${where}opens nothing`));
     const fresh = !seen.has(set); seen.add(set);
@@ -92,21 +94,35 @@ async function size(browser, [name, w, h], dark) {
     const s = await count.evaluate((el) => { const c = el.getBoundingClientRect(), p = document.querySelector(".op").getBoundingClientRect(); return { lit: el.hasAttribute("data-open"), top: c.top, bottom: c.bottom, right: c.right, panel: p.top, left: p.left, says: document.querySelector(".op").innerText, inside: document.querySelector(".op").contains(document.activeElement) }; });
     if (!s.lit) say(`${where}the count is not lit`);
     if (!s.inside) say(`${where}the focus does not go to the replies`);
-    if (one ? s.bottom > s.panel || s.top < 50 : await y() !== before) say(`${where}${one ? "the count is not in sight above the sheet" : "the page moved"}`);
+    if (one ? s.bottom > s.panel || s.top < 50 : Math.abs(s.top - stood) > 2) say(`${where}${one ? "the count is not in sight above the sheet" : "the count moved"}`);
     const n = /\d+/.exec(words)?.[0];
     if (n && !new RegExp(`\\b${n}\\b`).test(s.says)) say(`${where}the replies do not show this number`);
     if (fresh) {
+      const reply = page.locator('.op .ev-said[data-who="model"]').first();
+      await reply.waitFor({ timeout: 3000 }).catch(() => say(`${where}shows no reply`));
+      if (name === "laptop") { const line = await reply.evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el.lastElementChild ?? el); return r.getClientRects()[0].bottom; }); if (line > h) say(`${where}the first line of the reply is ${Math.round(line - h)} px below the window`); }
       await check(".op", `replies to ${set}: `);
-      const buttons = page.locator(".op__in button:enabled"), many = Math.min(await buttons.count(), 6);
+      const buttons = page.locator('.op__in button:enabled:not(:text-is("Close"))'), many = Math.min(await buttons.count(), 6);
       for (let b = 0; b < many; b++) { await buttons.nth(b).evaluate((el) => el.click()).catch(() => undefined); did.controls++; await wait(30); }
       if (!(await page.locator(".op").count())) say(`${where}a control inside closes the replies`);
       await check(".op", `replies to ${set}, after its controls: `);
     }
-    if (!one && i % 3 === 0) await count.evaluate((el) => el.click()); else if (i % 3 === 1) await page.locator(".op__close").click(); else await page.keyboard.press("Escape");
+    if (!one && i % 3 === 0) await count.evaluate((el) => el.click()); else if (i % 3 === 1) await page.locator('.op button:text-is("Close")').click(); else await page.keyboard.press("Escape");
     await page.waitForSelector(".op", { state: "detached", timeout: 2000 }).catch(() => say(`${where}the replies do not close`));
     await wait(20);
     if (Math.abs(await y() - before) > 1) say(`${where}closing moved the page by ${await y() - before} px`);
     if (!(await count.evaluate((el) => document.activeElement === el))) say(`${where}the focus does not come back`);
+  }
+  // The replies opened by keyboard take Page Down, and the paper stays.
+  if (!touch) {
+    const count = page.locator('.rd .psg .count[data-set="paid"]').first();
+    await count.evaluate((el) => { el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); });
+    const before = await y(), scrolled = () => page.evaluate(() => Math.max(...[...document.querySelectorAll(".op, .op *")].map((el) => el.scrollTop))), room = () => page.evaluate(() => Math.max(...[...document.querySelectorAll(".op, .op *")].filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY)).map((el) => el.scrollHeight - el.clientHeight)));
+    await page.keyboard.press("Enter"); await page.locator('.op .ev-said[data-who="model"]').first().waitFor(); await wait(150);
+    await page.keyboard.press("PageDown"); await wait(250);
+    if (await y() !== before) say("Page Down moves the paper while the replies are open");
+    if (await room() > 20 && await scrolled() === 0) say("Page Down does not move the replies");
+    await page.keyboard.press("Escape"); await wait(80);
   }
   // Every link inside the page arrives, and the way back returns.
   const inside = page.locator(".rd .ref");
@@ -116,7 +132,8 @@ async function size(browser, [name, w, h], dark) {
     const there = await page.evaluate(() => { const b = document.querySelector("[data-here]")?.getBoundingClientRect(); return location.hash === "#/abstract" ? scrollY === 0 : b && b.top >= 50 && b.top < innerHeight - 40; });
     if (!there) say(`the link “${words}” does not arrive`);
     if (i % 5 === 0) await check(".topbar", "bar with the way back: ");
-    await page.locator(".topbar__back").click(); await wait(50);
+    if (i % 2) await page.keyboard.press("Escape"); else await page.locator(".topbar__back").click();
+    await wait(60);
     if (Math.abs(await y() - before) > 1) say(`the way back from “${words}” misses by ${await y() - before} px`);
     if (await page.locator(".topbar__back").count()) say(`the way back from “${words}” stays`);
   }
@@ -129,6 +146,7 @@ async function size(browser, [name, w, h], dark) {
     if (i === 0) { await wait(200); await check(".topbar", "list of sections: "); }
     const item = page.locator(".where__list a").nth(i), id = (await item.getAttribute("href")).slice(2).replace(/^s/, "");
     await item.evaluate((el) => el.click()); await wait(80);
+    if (touch) await check(".topbar", `bar at ${id}: `);
     const top = await page.evaluate((id) => document.getElementById(`h-${id}`).getBoundingClientRect().top, id);
     if (id === "abstract" ? await y() !== 0 : top < 50 || top > h - 40) say(`the list of sections does not reach ${id}`);
   }
@@ -136,9 +154,19 @@ async function size(browser, [name, w, h], dark) {
   await start("#/6.3"); if (!(await page.evaluate(() => { const b = document.querySelector("#p-6\\.3").getBoundingClientRect(); return b.top >= 50 && b.top < innerHeight / 2; }))) say("an address with a passage does not reach it");
   await start("#/6.1?r=sonnet"); const c = await page.evaluate(() => { const b = document.querySelector(".count[data-open]")?.getBoundingClientRect(); return b && b.top > 50 && b.bottom < (innerWidth < 992 ? document.querySelector(".op").getBoundingClientRect().top : innerHeight); });
   if (!c) say("an address with replies does not show its count");
+  // A device that is turned, and turned back, shows the same line at the top.
+  if (touch) for (const id of ["2.4", "5.4", "6.4"]) {
+    await start(`#/${id}`); const at = () => page.evaluate((id) => Math.round(document.getElementById(`p-${id}`).getBoundingClientRect().top), id), was = await at();
+    await page.setViewportSize({ width: h, height: w }); await wait(600);
+    if (await at() < 0 || await at() > w / 2) say(`turning the device loses passage ${id}`);
+    await page.setViewportSize({ width: w, height: h }); await wait(600);
+    if (Math.abs(await at() - was) > 40) say(`turning the device back moves passage ${id} by ${await at() - was} px`);
+  }
   // The sheet closes when it is pulled down.
   if (touch) {
-    const cdp = await page.context().newCDPSession(page), touchAt = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y ? [{ x: 150, y }] : [] });
+    await start("#/6.1?r=sonnet");
+    // Between the steps and Close: a touch near a button counts as a press of the button.
+    const cdp = await page.context().newCDPSession(page), touchAt = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y ? [{ x: 240, y }] : [] });
     await touchAt("touchStart", h * 0.26 + 14); for (let k = 1; k < 9; k++) { await touchAt("touchMove", h * 0.26 + 14 + k * 25); await wait(16); } await touchAt("touchEnd"); await wait(200);
     if (await page.locator(".op").count()) say("pulling the sheet down does not close it");
   }

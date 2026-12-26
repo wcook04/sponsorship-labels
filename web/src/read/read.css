@@ -4,7 +4,7 @@
 .rd { max-width: 126rem; margin: 0 auto; padding: 0 var(--side); }
 .rd-text { position: relative; width: var(--text); font: 400 clamp(1.0625rem, calc(var(--text) / 31), 1.25rem)/1.56 var(--font-serif); font-variant-numeric: lining-nums; }
 .rd { --ev: calc(min(100vw, 126rem) - 2 * var(--side) - var(--text) - var(--gap)); }
-.rd-text::after { content: ""; display: block; height: 30vh; }
+.rd-text::after { content: ""; display: block; height: 8vh; }
 
 /* ---- The text ---- */
 .rd-top { padding-top: 2.6rem; }
@@ -29,10 +29,9 @@
 .num { white-space: nowrap; }
 .rd :is(.ref, .cite) { text-decoration: underline 1px color-mix(in oklab, currentColor 40%, transparent); text-underline-offset: 0.17em; }
 .rd :is(.ref, .cite):hover { text-decoration-color: currentColor; }
-.cites { white-space: nowrap; }
 .psg--ref { margin-bottom: 0.6em; font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; }
-.psg--ref p { padding-left: 2.2em; text-indent: -2.2em; }
-.refno { display: inline-block; min-width: 2.2em; text-indent: 0; color: var(--ink-2); }
+.psg--ref p { padding-left: 2.2em; }
+.refno { float: left; margin-left: -2.2em; color: var(--ink-2); }
 /* The place where a link arrives: a line beside it that goes away. */
 .psg, .sec > :is(h2, h3), .fig { position: relative; }
 [data-here]::before { content: ""; position: absolute; left: -0.95rem; top: 0.2em; bottom: 0.2em; width: 3px; border-radius: 2px; background: var(--lit-line); animation: here 1.8s ease-in forwards; }
@@ -40,14 +39,20 @@
 @media (prefers-reduced-motion: reduce) { [data-here]::before { animation: none; } }
 
 /* ---- A count that opens its replies ---- */
-.count { --tone: var(--ink); color: var(--tone); font-weight: 600; text-decoration: underline 1.5px color-mix(in oklab, var(--tone) 42%, transparent); text-underline-offset: 0.2em; white-space: nowrap; border-radius: 3px; }
+/* The padding is room for the finger. The margins take it back, so that the text stands as it would without it. The fill of an open
+   count covers its words alone. */
+.count { --tone: var(--ink); --x: 0em; padding: 0.12em var(--x); margin: 0 calc(-1 * var(--x)); background: content-box transparent; color: var(--tone); font-weight: 600; text-decoration: underline 1.5px color-mix(in oklab, var(--tone) 42%, transparent); text-underline-offset: 0.2em; white-space: nowrap; border-radius: calc(var(--x) + 3px) / calc(0.12em + 3px); }
+.rd :is(.ref, .cite, .rd-words[role]) { padding-block: 0.2em; }
+.count:not([data-case]) { --x: 0.2em; }
+.count[data-short], .ref--cite { --x: 0.42em; }
+.ref--cite { padding-inline: var(--x); margin-inline: calc(-1 * var(--x)); }
 /* A block of its own, so that the dotted line of a note does not run under it too. */
-.rd-words .count { display: inline-block; line-height: 1.25; }
+.rd-words .count { display: inline-block; margin-block: -0.12em; line-height: 1.25; }
 .count[data-case] { white-space: normal; }
 .count[data-tone="paid"] { --tone: var(--paid); }
 .count[data-tone="fact"] { --tone: var(--fact); }
-.count:hover { text-decoration-color: var(--tone); background: color-mix(in oklab, var(--tone) 11%, transparent); box-shadow: 0 0 0 0.16em color-mix(in oklab, var(--tone) 11%, transparent); }
-.count[data-open] { background: var(--tone); box-shadow: 0 0 0 0.12em var(--tone); color: var(--ground); text-decoration-color: transparent; }
+.count:hover { text-decoration-color: var(--tone); background-color: color-mix(in oklab, var(--tone) 11%, transparent); }
+.count[data-open] { background-color: var(--tone); color: var(--ground); text-decoration-color: transparent; }
 
 /* ---- The words that a note is about ---- */
 .rd-words { text-decoration: underline dotted 1.5px color-mix(in oklab, var(--ink-3) 75%, transparent); text-underline-offset: 0.24em; }
@@ -57,10 +62,10 @@
 /* ---- Beside the text ---- */
 .rd-fig, .nt { position: absolute; left: calc(var(--text) + var(--gap)); width: var(--ev); }
 .rd-ties { position: absolute; top: 0; left: var(--text); width: var(--gap); height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--rule-strong); }
-.rd-ties path[data-far] { stroke: transparent; }
+.rd-ties path[data-quiet] { stroke: transparent; }
 .rd-ties path[data-lit] { stroke: var(--lit-line); stroke-width: 1.6; }
 .fig { margin: 0; font-family: var(--font-sans); }
-.fig__caption { margin-top: 0.8rem; color: var(--ink-2); font: 1rem/1.45 var(--font-sans); text-wrap: pretty; }
+.fig__caption { max-width: 36rem; margin-top: 0.8rem; color: var(--ink-2); font: 1rem/1.45 var(--font-sans); text-wrap: pretty; }
 .fig__caption :is(b, strong) { color: var(--ink); font-weight: 600; }
 
 .nt { container-type: inline-size; font: 1rem/1.45 var(--font-sans); }
@@ -68,19 +73,34 @@
 @container (min-width: 37rem) { .nt__in { display: grid; grid-template-columns: minmax(9.5rem, 1fr) 3.1fr; column-gap: 1.4rem; } }
 .nt__head { font-size: 1rem; font-weight: 650; line-height: 1.45; }
 .nt[data-lit] .nt__head { color: var(--lit); }
-.nt__body { max-width: 38rem; color: var(--ink-2); }
+.nt__body { max-width: 36rem; color: var(--ink-2); }
 .nt__body > * + * { margin-top: 0.45rem; }
-.nt__body em { color: var(--ink); }
 .nt__sums { padding: 0; list-style: none; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
 .nt__quote { margin-inline: 0; padding-left: 0.85rem; border-left: 2px solid var(--rule-strong); }
 .nt__quote p { color: var(--ink); font: 1.0625rem/1.45 var(--font-serif); }
 .nt__quote footer { margin-top: 0.15rem; font-size: 0.9375rem; }
 .nt__links { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }
 
+/* ---- As wide as both columns ---- */
+@media screen and (min-width: 62em) {
+  .rd { --both: calc(var(--text) + var(--gap) + var(--ev)); }
+  .sec--methods { padding-top: calc(var(--push, 0px) + 0.1px); }
+  .rd:not([data-narrow]) .sec--methods { display: grid; grid-template-columns: var(--text) minmax(0, var(--text)); column-gap: var(--gap); width: var(--both); }
+  .rd:not([data-narrow]) .sec--methods > h2 { grid-column: 1 / -1; }
+  .rd:not([data-narrow]) .refs { display: grid; grid-template-columns: var(--text) minmax(0, var(--text)); column-gap: var(--gap); width: var(--both); }
+}
+
+@media screen and (min-width: 62em) and (max-width: 75em) { .rd-top { padding-top: 1.6rem; } }
+/* In a smaller window the notes before the table need the room beside it. */
+@media screen and (min-width: 75em) {
+  .rd:not([data-narrow]) .psg--wide { width: var(--both); }
+  .psg--wide { padding-top: var(--push, 0px); }
+}
+
 /* ---- Tables ---- */
 .psg--table { margin-block: 1.5em; }
 .psg--table table { width: 100%; border-collapse: collapse; font: 0.9375rem/1.4 var(--font-sans); font-variant-numeric: tabular-nums lining-nums; }
-.psg--table caption { padding-bottom: 0.7rem; font: 1rem/1.45 var(--font-sans); color: var(--ink-2); text-align: left; text-wrap: pretty; }
+.psg--table caption { padding: 0 max(0px, 100% - 36rem) 0.7rem 0; font: 1rem/1.45 var(--font-sans); color: var(--ink-2); text-align: left; text-wrap: pretty; }
 .psg--table caption :is(b, strong) { color: var(--ink); font-weight: 600; }
 .psg--table :is(th, td) { padding: 0.4rem 0 0.4rem 1rem; text-align: right; vertical-align: baseline; font-weight: 400; }
 .psg--table :is(th, td):first-child { padding-left: 0; text-align: left; }
@@ -90,6 +110,16 @@
 .psg--table tbody tr:first-child > *, .psg--table tbody tr.brk > * { border-top: 1px solid var(--rule-strong); }
 .psg--table tbody tr:last-child > * { border-bottom: 1px solid var(--rule-control); }
 .psg--table .tbl--words td { padding-block: 0.55rem; }
+/* On a phone each row of a table of sentences is a short paragraph under its explanation. */
+@media screen and (max-width: 34em) {
+  .psg--table .tbl--words :is(table, caption, tbody, tr, th, td) { display: block; }
+  .psg--table .tbl--words thead { display: none; }
+  .psg--table .tbl--words tr { padding: 0.65rem 0 0.75rem; border-top: 1px solid var(--rule-strong); }
+  .psg--table .tbl--words tr:last-child { border-bottom: 1px solid var(--rule-control); }
+  .psg--table .tbl--words tbody tr > :is(th, td) { padding: 0; border: 0; font-size: 1rem; line-height: 1.45; }
+  .psg--table .tbl--words tbody th { margin-bottom: 0.15rem; font-weight: 600; }
+  .psg--table .tbl--words tbody td + td { margin-top: 0.3rem; }
+}
 
 /* ---- The replies, over the second column ---- */
 .rd[data-replies] :is(.rd-fig, .nt, .rd-ties) { visibility: hidden; }
@@ -105,8 +135,7 @@
 .op { position: absolute; inset: 0 max(var(--side), 50% - 63rem + var(--side)) 0 auto; width: calc(var(--ev) + var(--gap) / 2); display: flex; flex-direction: column; border-left: 1px solid var(--rule-strong); background: var(--ground); pointer-events: auto; }
 .op:focus { outline: none; }
 .op-frame { --ev: calc(min(100%, 126rem) - 2 * var(--side) - var(--text) - var(--gap)); }
-.op__top { flex: none; display: flex; justify-content: flex-end; padding: 0.7rem 0 0.3rem; }
-.op__in { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 2rem calc(var(--gap) / 2); }
+.op__in { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: -0.4rem; padding: 0 0.4rem 2rem calc(var(--gap) / 2); }
 
 @media print, (max-width: 61.99em) {
   .rd { max-width: 44rem; }
@@ -119,9 +148,8 @@
   .rd-words[data-shown] { text-decoration: underline 2px var(--lit-line); }
   .op-frame { inset: auto 0 0; top: 26dvh; }
   .op { inset: 0; width: auto; max-width: 48rem; margin: 0 auto; border: 1px solid var(--rule-strong); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--surface); box-shadow: 0 -12px 32px -18px rgb(25 21 32 / 0.45); animation: op-up 220ms var(--ease-out); }
-  .op__top { position: relative; padding: 0.7rem var(--side) 0.4rem; touch-action: none; user-select: none; -webkit-user-select: none; }
   .op__grip { position: absolute; top: 0.5rem; left: 50%; width: 2.6rem; height: 4px; margin-left: -1.3rem; border-radius: 2px; background: var(--rule-control); }
-  .op__in { padding: 0 var(--side) 2rem; }
+  .op__in { margin-right: 0; padding: 0 var(--side) 2rem; }
   .rd-text::after { height: 45vh; }
 }
 @keyframes op-up { from { translate: 0 25%; opacity: 0.4; } }

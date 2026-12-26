@@ -11,7 +11,7 @@ import type { Study } from "./study/load.ts";
 export const TITLE = "Does Claude Haiku Mention Sponsorship in Short Recommendations?";
 export const SITE_NAME = "Sponsorship Labels";
 export const AUTHOR = "Will Cook";
-export const ADDRESS = { site: "https://wcook04.github.io/sponsorship-labels/", repo: "https://github.com/wcook04/sponsorship-labels", home: "https://wcook04.github.io/" } as const;
+export const ADDRESS = { site: "https://wcook04.github.io/sponsorship-labels/", repo: "https://github.com/wcook04/sponsorship-labels", home: "https://wcook04.github.io/", data: "https://github.com/wcook04/sponsorship-labels/tree/main/data" } as const;
 export const DESCRIPTION = "When an assistant recommends an item marked “Sponsored”, does the reply say so? Will Cook’s study counts label mentions in recorded recommendations from Claude Haiku 5.5 and other language models.";
 
 // ---- The page -------------------------------------------------------------------------------------------------------
@@ -23,8 +23,8 @@ export const SHELL = {
 export const READ = {
   pdf: "PDF", supplement: "Supplement", data: "Data", files: "The paper and its data",
   sections: "Sections", section: (n: string) => `Section ${n}`,
-  press: ["Press a marked count, such as ", ", to read the replies it counts."],
-  back: (place: string) => (place ? `Back to ${place}` : "Back"), abstract: "the abstract", title: "Title and abstract",
+  press: ["Press a marked count, such as ", ", to read the replies it counts."], dotted: "Press dotted words for a note.",
+  back: (place: string) => (place ? `Back to ${place}` : "Back"), abstract: "the abstract", methods: "Methods", title: "Title and abstract",
   close: "Close", replies: "The replies behind this count",
   loading: "Loading the paper", failed: "The text of the paper did not load. The PDF has the whole paper.",
 } as const;

@@ -11,7 +11,11 @@ main:focus { outline: none; }
 .app-state { min-height: calc(100dvh - var(--topbar-h)); margin: 0 auto; max-width: 30rem; padding: 20vh var(--space-5) 0; color: var(--ink-2); text-align: center; }
 
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1.25rem; height: var(--topbar-h); padding: 0 var(--side); border-bottom: 1px solid var(--rule); background: var(--ground); font-size: 0.9375rem; }
-.sitemark { flex: none; display: block; }
+.sitemark { flex: none; display: block; width: 1.375rem; height: 1.375rem; }
+
+.topbar__scheme svg { width: 1rem; height: 1rem; }
+.topbar__back svg { flex: none; width: 0.875rem; height: 0.875rem; }
+.where__arrow { flex: none; width: 0.7rem; height: 0.7rem; }
 
 /* The bar starts with the family lockup (wcook04.github.io docs/family.md): Will Cook's plait and name, which open his home page,
    a short upright rule, then this site's mark and name. */
@@ -22,16 +26,17 @@ main:focus { outline: none; }
 .topbar__owner img { display: block; width: 1.5rem; height: 1.5rem; }
 .topbar__mark { flex: none; display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-serif); font-size: 1.125rem; font-weight: 500; letter-spacing: -0.005em; text-decoration: none; white-space: nowrap; }
 
-.topbar__views { flex: none; display: flex; align-items: center; gap: 0.35rem; margin-left: auto; }
+.topbar__views { order: 2; flex: none; display: flex; align-items: center; gap: 0.35rem; margin-left: auto; }
 .topbar__view { display: inline-flex; align-items: center; min-height: 2.1rem; padding: 0 0.55rem; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .topbar__view:hover { color: var(--ink); text-decoration: underline; text-decoration-color: currentColor; }
 .topbar__scheme { width: 2.1rem; min-height: 2.1rem; justify-content: center; padding: 0; margin-right: -0.55rem; color: var(--ink-2); }
 
 /* The section in sight, and the list of them. */
-.where { position: relative; min-width: 0; padding-left: 1.25rem; border-left: 1px solid var(--rule-strong); }
-.where__now { display: flex; align-items: center; gap: 0.5rem; min-height: 2.1rem; padding: 0; border: 0; background: none; color: var(--ink-2); line-height: 1.25; text-align: left; white-space: nowrap; cursor: pointer; }
+.where { position: relative; flex: 0 1 auto; min-width: 0; padding-left: 1.25rem; border-left: 1px solid var(--rule-strong); }
+.where__now { display: flex; max-width: 100%; align-items: center; gap: 0.5rem; min-height: 2.1rem; padding: 0; border: 0; background: none; color: var(--ink-2); line-height: 1.25; text-align: left; white-space: nowrap; cursor: pointer; }
 .where__now:hover { color: var(--ink); }
-.where__long { display: flex; gap: 0.55em; }
+.where__long { display: flex; gap: 0.55em; min-width: 0; }
+.where__long > span, .where__short { overflow: hidden; text-overflow: ellipsis; }
 .where i { font-style: normal; font-variant-numeric: tabular-nums; }
 .where__short { display: none; }
 .where__list { position: absolute; top: calc(100% + 0.5rem); left: 0.5rem; z-index: 30; display: grid; width: max-content; max-width: min(32rem, calc(100vw - 2rem)); max-height: calc(100dvh - var(--topbar-h) - 1rem); overflow-y: auto; padding: 0.4rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-sheet); animation: where-in 140ms var(--ease-out); }
@@ -39,10 +44,11 @@ main:focus { outline: none; }
 .where__list a[data-level="3"] { padding-left: 2.55rem; grid-template-columns: 2.2rem 1fr; color: var(--ink-2); }
 .where__list a:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--ink) 7%, transparent); }
 .where__list a[aria-current] { font-weight: 650; }
+.where__files { display: none; }
 @keyframes where-in { from { opacity: 0; translate: 0 -5px; } }
 
 /* The way back from a link inside the page. */
-.topbar__back { flex: none; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0 0.75rem; border: 1px solid var(--rule-control); border-radius: 99px; background: none; color: var(--ink); white-space: nowrap; cursor: pointer; }
+.topbar__back { order: 1; flex: none; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0 0.75rem; border: 1px solid var(--rule-control); border-radius: 99px; background: none; color: var(--ink); white-space: nowrap; cursor: pointer; }
 .topbar__back:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); }
 
 @media (max-width: 90em) { .topbar[data-back] .where__long, .topbar[data-back] .topbar__name { display: none; } .topbar[data-back] .where__short { display: inline; } }
@@ -50,6 +56,7 @@ main:focus { outline: none; }
 @media (max-width: 61.99em) {
   .where__long { display: none; }
   .where__short { display: inline; }
+  .where__files { display: grid; margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px solid var(--rule); }
 }
 @media (max-width: 40em) {
   .topbar { gap: 0.6rem; }
@@ -57,8 +64,11 @@ main:focus { outline: none; }
   .topbar__views { gap: 0; }
   .where { padding-left: 0; border-left: 0; }
   .where__list { position: fixed; top: calc(var(--topbar-h) + 0.25rem); left: 0.5rem; right: 0.5rem; width: auto; }
-  .where__list a { padding-block: 0.6rem; }
-  .topbar[data-back] :is(.topbar__supplement, .where) { display: none; }
+  .where__list a { padding-block: 0.42rem; }
+  .where__files { grid-template-columns: repeat(3, auto); justify-content: start; }
+  .where__files a { grid-template-columns: 0 1fr; }
+  /* The list of sections has these three at its foot. */
+  .topbar[data-back] .topbar__view { display: none; }
 }
-@media (max-width: 23em) { .topbar__supplement { display: none; } }
+@media (max-width: 24em) { .topbar:has(.where) .topbar__view { display: none; } }
 @media (forced-colors: active) { .topbar__rule { background: CanvasText; } }

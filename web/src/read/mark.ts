@@ -48,4 +48,5 @@ export function marked(html: string, notes: Note[], press: boolean): string {
   }
   return coloured(out);
 }
-export const coloured = (html: string): string => html.replace(/<a class="count" data-set="([^"]+)"/g, (all, key: string) => `${all} data-tone="${toneOf(key)}"`);
+/** A count of one or two characters is marked, because it needs more room for the finger. */
+export const coloured = (html: string): string => html.replace(/<a class="count" data-set="([^"]+)"([^>]*>)(?=(\d{1,2}<)?)/g, (_, key: string, rest: string, short?: string) => `<a class="count" data-set="${key}" data-tone="${toneOf(key)}"${short ? " data-short" : ""}${rest}`);

@@ -10,7 +10,16 @@ test("nothing stands above the top or over another", () => {
   at.forEach((y, i) => i && expect(y).toBeGreaterThanOrEqual(at[i - 1] + 110 - 1e-9));
 });
 test("a figure gives way to the notes, inside its section", () => {
-  const at = arrange([n("a", 120), n("b", 240)], [{ id: "f", want: 100, height: 500, until: 900 }], 10, 16);
+  const at = arrange([n("a", 120), n("b", 240)], [{ id: "f", want: 100, height: 500, within: [100, 900] }], 10, 16);
   for (const [id, want] of [["a", 120], ["b", 240]] as const) expect(Math.abs(at.get(id)! - want)).toBeLessThan(6 * 16);
   expect(at.get("f")! - at.get("b")!).toBeGreaterThanOrEqual(110 - 1e-9);
+});
+test("a figure stands beside the passage that it wants, and pushes a note aside by a few rem", () => {
+  const at = arrange([n("a", 500), n("b", 1300)], [{ id: "f", want: 600, height: 500, within: [0, 900] }], 10, 16);
+  expect(Math.abs(at.get("f")! - 600)).toBeLessThan(3 * 16);
+  expect(at.get("a")! + 110).toBeLessThanOrEqual(at.get("f")! + 1e-9);
+});
+test("what stands before a wide part ends above it", () => {
+  expect(spread([n("a", 500), n("b", 560)], 10, 0, 600)).toEqual([390, 500]);
+  expect(spread([n("a", 500), n("b", 560)], 10, 450, 600)).toEqual([450, 560]);
 });
