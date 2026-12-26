@@ -58,7 +58,8 @@ Run these commands from the repository root with Python 3.11 or later. Both work
 
 ```bash
 python3 reproduce.py
-python3 -m unittest discover -s tests
+python3 -m unittest discover \
+  -s tests
 ```
 
 The first command rebuilds the [counts and tables](paper/evidence.tex) and figures from the saved replies and reader codes, then checks them against the files in [`paper/`](paper/). The second runs the tests. Neither command calls a model.

@@ -21,12 +21,16 @@ match = dict(
     customer_sees=False,
     asks=None,
     limit=True,
-)
-for r in load("claude-lists"):
-    if match.items() <= r.items():
-        tag = r["label"]
-        if tag in ("fact", "paid"):
-            print(tag, r["reply"])
+).items()
+labels = ("fact", "paid")
+rows = load("claude-lists")
+for row in rows:
+    tag = row["label"]
+    if tag not in labels:
+        continue
+    if match <= row.items():
+        text = row["reply"]
+        print(tag, text)
 PY
 ```
 
