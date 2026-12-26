@@ -125,7 +125,7 @@ def read_tex(name):
     return re.sub(r"(?<!\\)%.*\n?", "", (PAPER / name).read_text())
 
 
-TEX, EVIDENCE, STYLE = read_tex("report.tex"), read_tex("evidence.tex").replace("of~", "of "), read_tex("style.tex")
+TEX, EVIDENCE, STYLE = read_tex("report.tex"), read_tex("evidence.tex").replace("~of~", " of "), read_tex("style.tex")
 MACRO = {m[1]: group(EVIDENCE, m.end())[0] for m in re.finditer(r"\\newcommand\{\\(\w+)\}(?=\{)", EVIDENCE)}
 if not (_repo := re.search(r"\\newcommand\{\\resource\}\[2\]\{\\href\{(https://[^#]*)#1\}", STYLE)):
     raise SystemExit("style.tex no longer says where \\resource leads")

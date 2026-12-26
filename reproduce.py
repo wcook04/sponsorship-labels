@@ -610,7 +610,7 @@ def evidence():
     values = numbers(rows, models) | paid_numbers
     contents = bodies(tables(rows, models) | {"HeadingMeasures": measures, "CommissionPairs": commission_pairs()})
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in (values | contents).items()]
-    return re.sub(r"(\d) of (\d)", r"\1 of~\2", "\n".join(lines)) + "\n"  # a count stays on one line
+    return re.sub(r"(\d) of (\d)", r"\1~of~\2", "\n".join(lines)) + "\n"  # a count stays on one line
 
 
 def build():
