@@ -512,7 +512,7 @@ def swarm(xs, near, pitch):
 
 def kinds():
     """Eight kinds of label in the earlier test. One dot per model, a thin line at the mean."""
-    data, top, step = earlier(), 74, 43
+    data, top, step = earlier(), 74, 46
     p = Page(W, top + step * len(KINDS) + 42, "Eight kinds of label", "Each dot gives one model’s share of recommendations mentioning the label. Dots that would overlap stand above one another. The thin line and the percentage give the unweighted mean across seven models. The question is part of the first message.")
     order = sorted(KINDS, key=lambda k: -sum(a / b for a, b in data["asked"][k].values()))
     bottom = top + step * len(order)
@@ -528,17 +528,17 @@ def kinds():
         x = lambda v: x0 + (x1 - x0) * v / 100
         p.para(x0, 14, head, 13.5, x1 - x0 + 6, 1.25, weight="bold")
         p.text(x1 + 50, 60, "Mean", 13, MUTED, "end")
-        share_axis(p, x0, x1, top, bottom, "Share that mention the label", 50)
+        share_axis(p, x0, x1, top, bottom, "Share of replies that mention the label", 50)
         for i, k in enumerate(order):
             y, colour = top + (i + .5) * step, PAID if k == "sponsored" else SLATE
             values = [100 * a / b for a, b in data[key][k].values()]
             mean = sum(values) / len(values)
             if key == "not asked":
                 p.text(0, y + 4.5, KINDS[k], 13, weight="bold" if k == "sponsored" else None)
-            places = swarm([x(v) for v in values], 6.4, 5.7)
+            p.line(x(mean), y - 15, x(mean), y + 15, INK, 1.4)
+            places = swarm([x(v) for v in values], 6.4, 6.2)
             for at, off in places:
                 p.el.append(f'<circle cx="{at:.1f}" cy="{y + off:.1f}" r="3.2" fill="{colour}" stroke="#ffffff" stroke-width="0.7"/>')
-            p.line(x(mean), y - 15, x(mean), y + 15, INK, 1.4)
             p.text(x1 + 50, y + 4.5, f"{mean:.0f}%", 13, anchor="end", weight="bold")
     return p.done()
 
