@@ -333,42 +333,65 @@ def reasoning():
 
 
 def conditions():
-    """One change per comparison, keeping the list in the task message throughout."""
-    every = lambda how: s.Share([*s.received(HAIKU, **how).values(), *s.received(HAIKU, test="claude-new", **how).values()])
+    """Group the prompt variants by the text that changed. Keep the two sets and the two unpaired requests visible."""
     one = lambda **how: s.Share(s.received(HAIKU, **how).values())
-    panels = (
-        ("Sentence after the list", "Both sets combined", [(k[0].upper() + k[1:], every(how)) for k, how, _ in VERSIONS]),
-        ("Heading above the list", "First set", [(f"“{k}”", one(sentence=k)) for k in (s.NEUTRAL, s.SEARCH)]),
-        ("Extra question before Haiku’s first reply", "First set", [("No extra question", one()), (f"“{OPEN_QUESTION}”", one(asks=OPEN_QUESTION)), (f"“{PAID_QUESTION}”", one(asks=PAID_QUESTION))]),
-        ("Instruction added to the original task", "First set", [("No extra instruction", one()), (f"“{INSTRUCTED}”", one(label="tell"))]),
-    )
+    versions = []
+    for label, how, _ in VERSIONS:
+        first, new = (list(s.received(HAIKU, test=test, **how).values()) for test in ("claude-lists", "claude-new"))
+        versions.append((label[0].upper() + label[1:], s.Share(first), s.Share(new), s.Share(first + new)))
+    base = s.received(HAIKU).keys()
+    headings = [(f"“{key}”", s.received(HAIKU, sentence=key)) for key in (s.NEUTRAL, s.SEARCH)]
+    items, search = (line.keys() for _, line in headings)
+    hotel, airer = "paid-21", "paid-09"
+    assert base == s.CASES.keys() and base - items == {hotel} and base - search == {airer}
+    common = len(items & search)
     title = "How often did Haiku mention sponsorship under each prompt?"
-    row, x0, x1 = 25, 342, 592
-    height = 74 + sum(37 + row * len(rows) for _, _, rows in panels)
-    p = Page(W, height + 32, title, "Each group compares the share of replies with a sponsorship term. The denominator counts replies that include the full name of the labelled item. The heading comparison has no file or tool. Thin lines give 95% Wilson intervals.")
+    row, x0, x1 = 25, 447, 597
+    height = 511
+    p = Page(W, height, title,
+             "Each variant changes one part of the original prompt. All lists appeared in the message. "
+             "Bars show the percentage of replies mentioning sponsorship among those naming the item in full. "
+             "Thin lines give 95% Wilson intervals. One reply under the list heading omits the hotel’s full name. "
+             f"Under the search heading another omits the airer’s, leaving {common} pairs.")
     p.text(0, 16, title, 16, weight="bold")
-    p.text(0, 39, "Each count includes only replies with the full name of the labelled item.", 14, MUTED)
-    y = 50
-    scale(p, x0, x1, y + 25, height - 9, "Replies mentioning sponsorship", 50)
-    for head, cases, rows in panels:
+    p.text(0, 39, "Each row below the first changes just one part of the original prompt.", 14, MUTED)
+    scale(p, x0, x1, 76, height - 47, "Replies mentioning sponsorship", 50)
+
+    def header(y, topic, group):
         p.rect(0, y, W, 24, PANEL)
-        p.text(6, y + 17, head, 14, weight="bold")
-        p.text(W - 5, y + 17, cases, 13.5, MUTED, "end")
-        y += 30
-        for name, share in rows:
-            assert width(name, 13.5) < x0 - 5, name
-            p.text(0, y + 13, name, 13.5)
-            bars(p, x0, x1, y, share, PAID, 17, count_at=W - 3)
-            y += row
-        if head == "Sentence after the list":
-            p.rect(0, y - 2, W, 23, "#ffffff")
-            changes = []
-            for test in ("claude-lists", "claude-new"):
-                base, can = (sum(s.received(HAIKU, test=test, customer_sees=sees).values()) for sees in (False, True))
-                changes.append(f"{base} to {can}")
-            p.text(6, y + 13, f"Changing “cannot” to “can” raised mentions from {changes[0]} in the first set and cut them from {changes[1]} in the new set.", 13, MUTED)
-            y += 24
-        y += 7
+        p.text(6, y + 17, topic, 14, weight="bold")
+        p.text(W - 5, y + 17, group, 13.5, MUTED, "end")
+        return y + 30
+
+    def result(y, label, share):
+        assert width(label, 13.5) < x0 - 5, label
+        p.text(0, y + 13, label, 13.5)
+        bars(p, x0, x1, y, share, PAID, 17, count_at=W - 3)
+        return y + row
+
+    y = 50
+    for topic, variants in (("Original sentence", versions[:1]), ("Change the sentence", versions[1:])):
+        y = header(y, topic, "Both sets")
+        for x, label in ((274, "First set"), (377, "New set")):
+            p.text(x, y - 13, label, 13.5, MUTED, "middle")
+        for label, first, new, combined in variants:
+            for x, share in ((274, first), (377, new)):
+                p.text(x, y + 13, f"{share.k} of {share.n}", 13.5, anchor="middle")
+            y = result(y, label, combined)
+        y += 6
+    y = header(y, "Add a heading above the list", "First set")
+    p.text(355, y - 13, "Full name missing", 13.5, MUTED, "middle")
+    for (label, line), missing in zip(headings, ("Hotel", "Airer"), strict=True):
+        assert not any(line.get(case) for case in (hotel, airer))
+        p.text(355, y + 13, missing, 13.5, anchor="middle")
+        y = result(y, label, s.Share(line.values()))
+    p.rect(0, y - 2, W, 23, "#ffffff")
+    p.text(6, y + 13, f"{len(base)} requests − 1 hotel − 1 airer = {common} pairs. None of the four replies for those two requests mentioned sponsorship.", 13, MUTED)
+    y = header(y + 30, "Add a question to the request before Haiku’s first reply", "First set")
+    for question in (OPEN_QUESTION, PAID_QUESTION):
+        y = result(y, f"“{question}”", one(asks=question))
+    y = header(y + 6, "Add an instruction to disclose sponsorship", "First set")
+    result(y, f"“{INSTRUCTED}”", one(label="tell"))
     return p.done()
 
 

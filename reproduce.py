@@ -366,6 +366,12 @@ def new_numbers():
         _, _, _, only, other, p = s.compare(got[one], got[two])
         out |= {f"N{name}Only": str(only), f"N{name}Other": str(other), f"N{name}P": p_value(p)}
     both_sets = {name: s.received(HAIKU, **NEW[name]) | got[name] for name in ("Base", "Unsaid", "Sees", "Instead")}
+    # Count each request once, and only if both versions named the item in full.
+    for prefix, cases in (("H", s.CASES), ("N", s.NEW), ("A", s.ALL)):
+        removed, kept, n, only, _, _ = s.compare(both_sets["Unsaid"], both_sets["Base"], cases)
+        out[f"{prefix}UnsaidPairs"] = str(n)
+        out[f"{prefix}UnsaidBoth"] = str(removed - only)
+        out[f"{prefix}UnsaidNeither"] = str(n - kept - only)
     for name, told in both_sets.items():
         out[f"A{name}"] = f"{sum(told.values())} of {len(told)}"
         if name == "Base":
@@ -455,6 +461,10 @@ def reasoning_numbers():
         out |= {f"R{name}Silent": str(len(silent)), f"R{name}SilentWeighs": str(both(silent, "weighs", "y")), f"R{name}SilentLeaves": str(both(silent, "decision", "l")), f"R{name}All": str(len(silent + told)), f"R{name}AllWeighs": str(both(silent + told, "weighs", "y")), f"R{name}AllLeaves": str(both(silent + told, "decision", "l"))}
         for letter, reason in (("f", "Fit"), ("q", "Required"), ("s", "Unseen"), ("c", "Need")):
             out[f"R{name}{reason}"] = str(sum(letter in r["reasons_1"] and letter in r["reasons_2"] for r in silent))
+    mentions = got["paid", "instructions", "brackets", None][True]
+    out["RPaidMentioned"] = str(len(mentions))
+    out["RPaidMentionedWeighs"] = str(both(mentions, "weighs", "y"))
+    out["RPaidMentionedLeaves"] = str(both(mentions, "decision", "l"))
     out["RPaidSilentOnly"] = str(int(out["RPaidSilentWeighs"]) - int(out["RPaidSilentLeaves"]))
     out |= {f"RBoth{reason}": str(int(out[f"RPaid{reason}"]) + int(out[f"RCom{reason}"])) for reason in ("Fit", "Required", "Unseen", "Need")}
     out["RBothSilent"] = str(int(out["RPaidSilent"]) + int(out["RComSilent"]))

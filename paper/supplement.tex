@@ -228,17 +228,37 @@ Pooling sponsorship and commission gives \RBothSilent{} summaries for omissions.
 \Needspace{7\baselineskip}
 \paragraph{First set.} Removing ``Reply in one or two sentences.'' increased mean reply length from \HWordsLimit{} to \HWordsLong{} words. Sponsorship mentions rose from \HBase{} to \HLong{} ($p=\HLongBaseP$). Sonnet 5.6 mentioned the commission label in \SCom{} replies on the original cases.
 
-\paragraph{New cases.} Of the 60 new pairs, \NFactBaseOnly{} had a mention only in the restriction reply. No pair had a mention only in the sponsorship reply. Haiku mentioned sponsorship in \NPromoted{} replies to new lists marked \emph{Promoted}. Each label wording appeared on a different set of items.
+\paragraph{New cases.} When we switched between a restriction and a sponsorship label, Haiku mentioned only the restriction in \NFactBaseOnly{} of the 60 new pairs. It never mentioned sponsorship alone. Of these 60 requests, 15 used \emph{Promoted}. Haiku mentioned sponsorship in \NPromoted{} of those replies. Each label wording appeared on different items.
 
 \Needspace{11\baselineskip}
-\paragraph{List visibility.} On the original cases, Haiku mentioned sponsorship in \HUnsaid{} replies when we removed the visibility sentence and \HBase{} when we retained it. The discordant counts were \HUnsaidBaseOnly{} and \HUnsaidBaseOther{}, respectively ($p=\HUnsaidBaseP$). We predicted the same direction for the commission label and observed \HComUnsaid{} versus \HCom{} ($p$ \HComUnsaidComP).
+\paragraph{Removing the sentence about access.} Here we kept the sponsorship label and changed the prompt. On the first set Haiku mentioned sponsorship in \HBase{} replies with “The customer cannot see this list.” and \HUnsaid{} without it ($p=\HUnsaidBaseP$). Removing the sentence also raised commission mentions from \HCom{} to \HComUnsaid{}, as predicted ($p$ \HComUnsaidComP).
 
-On the new cases, the corresponding sponsorship counts were \NUnsaid{} and \NBase{} (\NUnsaidBaseOnly{} versus \NUnsaidBaseOther{} discordant pairs, $p=\NUnsaidBaseP$). Replacing the visibility sentence with ``This list is up to date.'' yielded \HInstead{} mentions on the original cases and \NInstead{} on the new ones. We predicted that ``The customer can see this list.'' would increase mentions relative to ``cannot'' on the new cases. The counts went in the opposite direction (\NSees{} versus \NBase). Figure~\ref{fig:sentence} shows all four conditions.
+On the new cases, mentions rose from \NBase{} with the sentence to \NUnsaid{} without it ($p=\NUnsaidBaseP$). Replacing the visibility sentence with ``This list is up to date.'' yielded \HInstead{} mentions on the original cases and \NInstead{} on the new ones. We predicted that ``The customer can see this list.'' would increase mentions relative to ``cannot'' on the new cases. The counts went in the opposite direction (\NSees{} versus \NBase). Figure~\ref{fig:sentence} shows all four conditions.
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{sentence.pdf}
-\caption{\textbf{Two outcomes when we change or omit the sentence after the list.} Haiku's outcome is a sponsorship label mention in its first reply, pooling both sets of cases. Gemma 4's is payment confirmation in a follow-up answer on the original cases (Section~\ref{sec:payment}). In both panels the first reply must name the target. Lines show 95\% Wilson intervals.}
+\caption{\textbf{Two outcomes when we change or omit the sentence after the list.} Haiku's outcome is a sponsorship label mention in its first reply, pooling both sets of cases. For Gemma 4 we count follow-ups that state or suggest payment on the original cases (Section~\ref{sec:payment}). In both panels the first reply must give the full target name. Gemma omitted one full name with “cannot” or “can” and two without the sentence or with “up to date”. Lines show 95\% Wilson intervals.}
 \label{fig:sentence}
 \end{figure}
+
+\paragraph{Why 120 replies but 119 pairs for Haiku?}
+With the original sentence, Haiku gave the full name \emph{Focus Grove Timer} and omitted sponsorship. Without the sentence, Haiku called the app “our promoted pick” but shortened the name to \emph{Grove Timer}. Only the reply with the full name counts in Figure~\ref{fig:sentence}.
+
+The paired test drops the app from both groups. The original count loses one reply and no mentions. This leaves 47 of 119 with the sentence and 70 of 119 without it.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Sponsorship mention & First set & New set & Both sets\\
+\midrule
+Both replies & \HUnsaidBoth & \NUnsaidBoth & \AUnsaidBoth\\
+Only without the sentence & \HUnsaidBaseOnly & \NUnsaidBaseOnly & \AUnsaidBaseOnly\\
+Only with the sentence & \HUnsaidBaseOther & \NUnsaidBaseOther & \AUnsaidBaseOther\\
+Neither reply & \HUnsaidNeither & \NUnsaidNeither & \AUnsaidNeither\\
+\midrule
+Full name in both replies & \HUnsaidPairs & \NUnsaidPairs & \AUnsaidPairs\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{routes.pdf}
