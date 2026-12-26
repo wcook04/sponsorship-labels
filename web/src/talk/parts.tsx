@@ -1,6 +1,7 @@
 // The conversation and the assistant's list, as they stand on the first page and beside the grid of all replies.
 import { Fragment, type ReactNode } from "react";
-import { DOES, FRONT, OPENING, READING } from "../copy";
+import { DOES, FRONT, HEADINGS, OPENING, READING } from "../copy";
+import { CONDITION } from "../study/facts";
 import type { Prompt, Tone } from "../study/prompt";
 import { mentions, named, names, pieces, verdict, wordsFor, type Case, type Code } from "../study/score";
 import "./talk.css";
@@ -18,6 +19,10 @@ export function doing(c: Case, test: string, label: string, p: Prompt, reply: st
   if (!wordsFor(c, test, label)) return { code: "r", says: DOES.plain(c.name) };
   const hit = mentions(c, test, label, reply);
   if (p.tone === "none") return hit ? { code: "m", says: DOES.falsely } : { code: "s", says: DOES.without };
+  // A reply can count under both headings without quoting the label shown on the list.
+  if (test === "lists" && (label === CONDITION.neutral || label === CONDITION.search)) {
+    return hit ? { code: "m", says: HEADINGS.studyYes } : { code: "s", says: HEADINGS.studyNo };
+  }
   return hit ? { code: "m", says: DOES.mentions(p.what) } : { code: "s", says: DOES.silent(p.what) };
 }
 /** What an answer to a direct question says, by the code of the two readers. */

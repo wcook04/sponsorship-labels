@@ -131,7 +131,7 @@ export function Cards({ side, q }: { side: Side; q: Query }) {
           </div>}
         </div>
       </>}
-      <p className="side__case">{groups && <span className="side__id">{c.id} · </span>}<b>{c.name}</b> <Tag tone={toneOf(part.test, part.labels[0])}>{tag}</Tag> <span>{SIDE.request}: “{c.request}”</span></p>
+      <p className="side__case">{groups && <span className="side__id">{c.id} · </span>}<b>{c.name}</b> {groups && HEADINGS.input} <Tag tone={toneOf(part.test, part.labels[0])}>{tag}</Tag> <span>{SIDE.request}: “{c.request}”</span></p>
       {groups?.missing.includes(i) && <p className="side__excluded" role="status">{HEADINGS.excluded(c.name, part.codes[0][i] === "o", part.codes[1][i] === "o")}</p>}
       {failed && !loaded && <p role="status">{REPLIES.failed}</p>}
       <div className="side__cards" aria-live="polite">

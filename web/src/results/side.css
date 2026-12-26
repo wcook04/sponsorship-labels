@@ -66,6 +66,7 @@
   .side__groups .seg, .side__rule .seg { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .side__groups .seg button, .side__rule .seg button { min-height: 44px; padding-inline: 0.25rem; white-space: normal; }
   .side[data-heading-pairs] .side__steps { gap: 0.4rem; flex-wrap: wrap; }
+  .side__browse :is(.control, .choice__now, .choice__list li, .side__examples button) { min-height: 44px; min-width: 44px; justify-content: center; }
 }
 @media (max-width: 22em) {
   .side[data-heading-pairs] .side__steps :is(.control, .choice__now) { padding-inline: 0.4rem; }

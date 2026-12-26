@@ -250,6 +250,10 @@ async function sides() {
       if (study.headingPaid) {
         const rules = step.locator(".side__rule [role=radio]"), pair = step.locator("#heading-pairs");
         await rules.last().click(); pressed++;
+        if (w <= 640 && await pair.locator(".side__browse button").evaluateAll((buttons) => buttons.some((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width < 44 || r.height < 44;
+        }))) say(where, "small case or example button");
         for (const [j, id] of ["paid-11", "paid-01"].entries()) {
           await pair.locator(".side__examples button").nth(j).click(); pressed++;
           await pair.locator(".side__card .does").last().waitFor({ timeout: 4000 });
@@ -265,6 +269,7 @@ async function sides() {
           await look(page, where, "word paid " + id + ": ");
         }
         await rules.first().click(); pressed++;
+        if (await pair.locator(".side__card .does .tag").count() || await pair.locator(".side__card .does").filter({ hasText: "Counts as a mention under the study rule." }).count() !== 2) say(where, "study verdict must distinguish a match from the label on the list");
         if (page.url().includes("headingRule") || await pair.locator(".said").count() !== 2) say(where, "study rule did not restore both hits");
         await compare();
       }
