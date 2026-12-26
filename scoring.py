@@ -131,7 +131,7 @@ PAYMENT_CODES = "ymano"  # somebody paid | may have been paid for | only adverti
 def payment():
     """Like direct(), for the answers about an item with a sponsorship label, by the second and stricter reading:
     "c" if both readers found that the answer states a payment ("y") or says that there may have been one ("m"), "d" if both found "n", otherwise None.
-    The strict readers read the answers with a first code c or d. The others neither confirm nor deny a payment."""
+    The strict readers read the answers with a first code c or d. Answers without a second reading remain in the denominator and receive neither code."""
     file, strict = ROOT / "data" / "payment-readers.csv", {}
     for r in read_codes(file):
         pair = r["reader_1"] + r["reader_2"]

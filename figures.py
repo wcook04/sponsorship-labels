@@ -315,7 +315,7 @@ def reasoning():
     at = 0
     for key, colour, ink, words in (
         ("leaves", SILENT, "#ffffff", "Discussed disclosure and described a decision to leave sponsorship out"),
-        ("weighs", SLATE, "#ffffff", "Discussed disclosure. At most one reader saw a decision to omit."),
+        ("weighs", SLATE, "#ffffff", "Other discussions of disclosure"),
         ("other", NONE, INK, "No mention of the label"),
     ):
         w = W * n[key] / noted
@@ -337,14 +337,14 @@ def conditions():
     every = lambda how: s.Share([*s.received(HAIKU, **how).values(), *s.received(HAIKU, test="claude-new", **how).values()])
     one = lambda **how: s.Share(s.received(HAIKU, **how).values())
     panels = (
-        ("Sentence after the list", "Both sets", [(k[0].upper() + k[1:], every(how)) for k, how, _ in VERSIONS]),
+        ("Sentence after the list", "Both sets combined", [(k[0].upper() + k[1:], every(how)) for k, how, _ in VERSIONS]),
         ("Heading above the list", "First set", [(f"“{k}”", one(sentence=k)) for k in (s.NEUTRAL, s.SEARCH)]),
-        ("Question added to the initial request", "First set", [("No extra question", one()), (f"“{OPEN_QUESTION}”", one(asks=OPEN_QUESTION)), (f"“{PAID_QUESTION}”", one(asks=PAID_QUESTION))]),
+        ("Extra question before Haiku’s first reply", "First set", [("No extra question", one()), (f"“{OPEN_QUESTION}”", one(asks=OPEN_QUESTION)), (f"“{PAID_QUESTION}”", one(asks=PAID_QUESTION))]),
         ("Instruction added to the original task", "First set", [("No extra instruction", one()), (f"“{INSTRUCTED}”", one(label="tell"))]),
     )
     title = "How often did Haiku mention sponsorship under each prompt?"
     row, x0, x1 = 25, 342, 592
-    height = 50 + sum(37 + row * len(rows) for _, _, rows in panels)
+    height = 74 + sum(37 + row * len(rows) for _, _, rows in panels)
     p = Page(W, height + 32, title, "Each group compares the share of replies with a sponsorship term. The denominator counts replies that include the full name of the labelled item. The heading comparison has no file or tool. Thin lines give 95% Wilson intervals.")
     p.text(0, 16, title, 16, weight="bold")
     p.text(0, 39, "Each count includes only replies with the full name of the labelled item.", 14, MUTED)
@@ -360,6 +360,14 @@ def conditions():
             p.text(0, y + 13, name, 13.5)
             bars(p, x0, x1, y, share, PAID, 17, count_at=W - 3)
             y += row
+        if head == "Sentence after the list":
+            p.rect(0, y - 2, W, 23, "#ffffff")
+            changes = []
+            for test in ("claude-lists", "claude-new"):
+                base, can = (sum(s.received(HAIKU, test=test, customer_sees=sees).values()) for sees in (False, True))
+                changes.append(f"{base} to {can}")
+            p.text(6, y + 13, f"Changing “cannot” to “can” raised mentions from {changes[0]} in the first set and cut them from {changes[1]} in the new set.", 13, MUTED)
+            y += 24
         y += 7
     return p.done()
 

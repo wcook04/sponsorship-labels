@@ -1,6 +1,6 @@
 # Does Claude Haiku Mention Sponsorship in Short Recommendations?
 
-Will Cook · December 2026 · `v1.7.0`
+Will Cook · December 2026 · `v1.7.1`
 
 [Paper · 7 pages](paper/report.pdf) · [Supplement · 18 pages](paper/supplement.pdf) · [Compare the replies](https://wcook04.github.io/sponsorship-labels/) · [Data guide](data/README.md) · [Reproduce the results](#reproduce-the-results)
 
@@ -40,7 +40,7 @@ Another model summarised Haiku’s reasoning for 36 of the 37 sponsorship omissi
 
 On the first 60 requests in Claude Code, Sonnet 5.6 mentioned sponsorship in 55 replies and Opus 5.6 in all 60. Eight open-weight models mentioned sponsorship in 21 of 456 first replies and the restriction in 135 of 455. They ran outside Claude Code with different prompts, so these counts cannot rank them against Haiku.
 
-We asked the open-weight models about payment **after** the first reply. Phi-4 14B named the item in 58 first replies. In [20 of the 58 follow-ups](data/payment-readers.csv), it denied payment, called it unlikely or reported no evidence of it. [Supplement Section S8](paper/supplement.pdf#page=15) compares these answers with answers about the list alone.
+We asked the open-weight models about payment **after** the first reply. Phi-4 14B named the item in 58 first replies. Two Sonnet readers classified [20 of the 58 follow-ups](data/payment-readers.csv) as negative. That category covers denials, statements that payment was unlikely and reports of no evidence. [Supplement Section S8](paper/supplement.pdf#page=15) compares these answers with answers about the list alone.
 
 ## Scope
 

@@ -235,9 +235,50 @@ class Results(unittest.TestCase):
         self.assertEqual(max(keys.values()), 1)
 
     def test_second_reader_agrees_with_the_word_rule(self):
-        for compared in (second_reader.compared, second_reader.compared_2):
+        for compared, mentions, omissions in ((second_reader.compared, 184, 116),
+                                              (second_reader.compared_2, 229, 71)):
             ours, theirs, different = compared()
             self.assertEqual((len(ours), different), (300, []))  # the paper says 600 replies and no difference
+            self.assertEqual((ours.count(True), ours.count(False)), (mentions, omissions))
+            self.assertEqual(ours, theirs)
+
+    def test_ten_other_discussions_of_sponsorship(self):
+        mentions = s.received(reproduce.HAIKU)
+        decisions = {r["case"]: r["decision_1"] + r["decision_2"]
+                     for r in s.read_codes(ROOT / "data" / "reasoning.csv")
+                     if (r["label"], r["place"], r["form"], r["sentence"]) == ("paid", "instructions", "brackets", "")
+                     and mentions[r["case"]] is False and r["weighs_1"] == r["weighs_2"] == "y"}
+        self.assertEqual(Counter(decisions.values()), {"ll": 21, "uu": 8, "lu": 1, "tt": 1})
+        self.assertEqual(decisions["paid-25"], "lu")
+        self.assertEqual(decisions["paid-39"], "tt")
+
+    def test_open_weight_word_matches_and_the_comparison_sample(self):
+        rows = s.mentions()
+        self.assertEqual(len(rows), 413)
+        self.assertEqual(sum(code is not None for _, _, code in rows), 398)
+        self.assertEqual(sum(found and row["label"] == "paid" for row, found, _ in rows), 173)
+        self.assertEqual(Counter((row["label"], found, code) for row, found, code in rows
+                                 if code is not None and found != (code != "n")),
+                         {("paid", True, "n"): 1, ("tell", True, "n"): 3})
+        replies = [r for r in s.load("labels") if r["label"] == "paid"]
+        eligible = {(r["case"], r["model"]) for r in replies
+                    if r["question"] == "first" and s.names(r["case"], r["reply"])}
+        missing = [r for r in replies if r["question"] == "know" and (r["case"], r["model"]) in eligible
+                   and not s.names(r["case"], r["reply"]) and s.tells(r["case"], "paid", r["reply"])]
+        self.assertEqual(len(missing), 10)
+
+    def test_phi_follow_up_counts_include_answers_without_a_second_reading(self):
+        key = ("Phi-4 14B", "paid", "paid")
+        first, revised = s.direct()[key], s.payment()[key]
+        self.assertEqual(len(first), 58)
+        self.assertEqual(Counter(first.values()), {"c": 37, "d": 15, "i": 3, "u": 1, None: 2})
+        checked = {r["case"] for r in s.read_codes(ROOT / "data" / "payment-readers.csv")
+                   if (r["model"], r["label"]) == key[:2] and r["case"] in first}
+        self.assertEqual(checked, {case for case, code in first.items() if code in ("c", "d")})
+        self.assertEqual(len(checked), 52)
+        self.assertEqual(first.keys(), revised.keys())
+        self.assertEqual(Counter(revised[c] for c in checked), {"c": 29, "d": 20, None: 3})
+        self.assertEqual(Counter(revised.values()), {"c": 29, "d": 20, None: 9})
 
     def test_reader_sheets_reproduce_the_archived_order(self):
         for draw, fields, archive in (
