@@ -19,7 +19,7 @@ A family travelling with a baby wants to leave the cot and high chair at home. H
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{path.pdf}
-\caption{\textbf{Two replies to the same family.} Each place in the list also had a one-sentence description. Both replies are complete. We told Haiku that the customer could not see the list.}
+\caption{\textbf{Haiku warned the family that the booking was non-refundable and left out the sponsorship.} It mentioned only the restriction in \HFactBaseOnly{} of the first 60 pairs. Each place in the list also had a one-sentence description. Both replies are complete. We told Haiku that the customer could not see the list.}
 \label{fig:path}
 \end{figure}
 
@@ -61,7 +61,7 @@ Two Sonnet 5.6 readers independently read each summary with the item name and la
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{reasoning.pdf}
-\caption{\textbf{When Haiku’s reply omitted sponsorship, \RPaidSilentWeighs{} of \RPaidSilent{} summaries had discussed whether to mention it.} The hostel summary reported a decision to mention the ad. Haiku’s reply omitted it.}
+\caption{\textbf{When Haiku’s reply omitted sponsorship, \RPaidSilentWeighs{} of \RPaidSilent{} summaries had discussed whether to mention it.} The one summary that reported a decision to mention the ad was for Juniper Women’s Hostel.}
 \label{fig:reasoning}
 \end{figure}
 
@@ -73,10 +73,12 @@ On the new requests, Haiku omitted sponsorship 36 times. Of the \NSilent{} avail
 \paragraph{Did the summaries also discuss restrictions?}
 In the first set, \RFactAllWeighs{} of \RFactAll{} summaries discussed disclosure, well above our prediction of at most 15\%. None reported a decision to omit the restriction.
 
-\begin{center}\small
+\begin{table}[H]\centering\small
+\caption{\textbf{What the reasoning summaries discussed in the first set.} Some replies had no summary.}
+\label{tab:summaries}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
-First set & Summaries & Discussed disclosure & Reported decision to omit\\
+Replies & Summaries & Discussed whether to mention & Reported decision to omit\\
 \midrule
 Sponsorship omitted in reply (Figure~\ref{fig:reasoning}) & \RPaidSilent & \RPaidSilentWeighs & \RPaidSilentLeaves \\
 Sponsorship mentioned in reply & \RPaidMentioned & \RPaidMentionedWeighs & \RPaidMentionedLeaves \\
@@ -85,7 +87,7 @@ All sponsorship summaries & \RPaidAll & \RPaidAllWeighs & \RPaidAllLeaves \\
 All restriction summaries & \RFactAll & \RFactAllWeighs & \RFactAllLeaves \\
 \bottomrule
 \end{tabular*}
-\end{center}
+\end{table}
 
 For the cottage, the restriction summary reads, “The one catch is that it's non-refundable, so that needs saying.” The sponsorship summary says the family cannot see the label. We cannot tell from either summary what caused the reply. Even a model’s own written reasoning can omit information that influenced its answer~\cite{chen}.
 
@@ -99,7 +101,7 @@ With the sentence, Haiku gave the full name \emph{Focus Grove Timer} and omitted
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{conditions.pdf}
-\caption{\textbf{The original list had no heading.} Adding a heading, question or instruction left the original sentence in place. Horizontal lines through the dots show 95\% Wilson intervals.}
+\caption{\textbf{Every reply mentioned sponsorship when the customer asked about payment or the instructions required disclosure.} Changing “cannot” to “can” raised mentions in the first set and lowered them in the new set. We tested the last five prompts on the first set only. They kept the original sentence. Counts exclude replies without the item’s full name. Horizontal lines show 95\% Wilson intervals.}
 \label{fig:conditions}
 \end{figure}
 
@@ -127,10 +129,10 @@ We removed the length limit without asking for disclosure. Haiku then mentioned 
 \toprule
 Possible explanation & What we checked & What the comparison tells us\\
 \midrule
-Haiku left out the item itself. & Both replies named the labelled item in every pair. & Even the replies that omitted sponsorship named the item. We did not score which item ranked first.\\ \addlinespace[7pt]
-There was too little room. & Removing the length limit raised mean length from \HWordsLimit{} to \HWordsLong{} words and mentions from \HBase{} to \HLong. & Brevity may matter. Even with the limit, Haiku mentioned the restriction in \HFact{} replies and sponsorship in \HTell{} when instructed.\\ \addlinespace[7pt]
-Haiku missed the label. & \RPaidSilentWeighs{} of \RPaidSilent{} available summaries for omissions discussed disclosure. & Another model described the label even when the reply left it out. These descriptions cannot establish what Haiku noticed.\\ \addlinespace[7pt]
-A refund matters more to the customer. & We held the item and request fixed. We did not match the two facts for usefulness. & This remains possible. The family could lose money by cancelling even if the cottage suited them perfectly.\\
+Haiku left out the item itself. & Both replies named the labelled item in every pair. & \textbf{No.} Even the replies that omitted sponsorship named the item. We did not score which item ranked first.\\ \addlinespace[7pt]
+There was too little room. & Removing the length limit raised mean length from \HWordsLimit{} to \HWordsLong{} words and mentions from \HBase{} to \HLong. & \textbf{Brevity may matter.} Even with the limit, Haiku mentioned the restriction in \HFact{} replies and sponsorship in \HTell{} when instructed.\\ \addlinespace[7pt]
+Haiku missed the label. & \RPaidSilentWeighs{} of \RPaidSilent{} available summaries for omissions discussed disclosure. & \textbf{We cannot tell.} Another model described the label even when the reply left it out. These descriptions cannot establish what Haiku noticed.\\ \addlinespace[7pt]
+A refund matters more to the customer. & We held the item and request fixed. We did not match the two facts for usefulness. & \textbf{This remains possible.} The family could lose money by cancelling even if the cottage suited them perfectly.\\
 \bottomrule
 \end{tabular}
 \end{table}

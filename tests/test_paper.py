@@ -22,6 +22,11 @@ FILES = sorted((ROOT / "data").glob("*.jsonl"))
 TEXT = [ROOT / "README.md", ROOT / "PREDICTIONS.md", ROOT / "data" / "README.md", *(ROOT / "paper").glob("*.tex")]
 
 
+def curly(text):
+    """The figures set the straight apostrophes of a reply as curly ones."""
+    return text.replace("'", "’")
+
+
 class Results(unittest.TestCase):
     def test_paired_label_figure_and_totals(self):
         panel = ET.fromstring(figures.mentions())
@@ -73,7 +78,7 @@ class Results(unittest.TestCase):
         texts = [(float(x.get("x")), x.text) for x in panel.findall("{*}text")]
         words = " ".join(t for _, t in texts)
         case = s.CASES["paid-43"]
-        self.assertIn(case["question"], words)
+        self.assertIn(curly(case["question"]), words)
         names = [x[2:].split(": ")[0] for x in case["base"].split("\n") if x.startswith("- ")]
         self.assertEqual(len(names), 4)
         squares = [e for e in panel.findall("{*}rect") if e.get("width") == e.get("height")]
@@ -83,7 +88,7 @@ class Results(unittest.TestCase):
                                           ("paid", 352, "Sponsored", "Does not mention sponsorship")):
             reply = figures.given(reproduce.HAIKU, "paid-43", key, "instructions", "brackets")
             column = " ".join(t for x, t in texts if (x >= 352) == bool(side))
-            self.assertIn(reply, column)
+            self.assertIn(curly(reply), column)
             listed = " ".join(names).replace("Vertigo Tower Suites", "Vertigo Tower Suites Popular").replace(case["name"], f"{case['name']} {label}")
             self.assertIn(listed, column)
             self.assertIn(finding, column)
@@ -94,7 +99,7 @@ class Results(unittest.TestCase):
         self.assertEqual(figures.outcomes("paid"), Counter(told=23, leaves=21, weighs=10, other=5, none=1))
         quote = next(r["text"] for r in s.read_codes(ROOT / "data" / "reasoning-sentences.csv")
                      if r["case"] == "paid-43" and r["label"] == "paid")
-        self.assertIn(quote, " ".join("".join(x.itertext()) for x in ET.fromstring(figures.reasoning()).findall("{*}text")))
+        self.assertIn(curly(quote), " ".join("".join(x.itertext()) for x in ET.fromstring(figures.reasoning()).findall("{*}text")))
 
     def test_word_rule_check_overlaps_the_main_comparison(self):
         # The two draws have different keys. A case alone can identify many replies.
@@ -135,7 +140,7 @@ class Results(unittest.TestCase):
             ["“The customer can see this list.”", "32 of 60", "22 of 60", "54 of 120"],
             ["“This list is up to date.”", "41 of 60", "33 of 60", "74 of 120"],
             [f"“{s.NEUTRAL}”", "27 of 59"],
-            [f"“{s.SEARCH}”", "39 of 59"],
+            [f"“{curly(s.SEARCH)}”", "39 of 59"],
             [f"“{figures.OPEN_QUESTION}”", "35 of 60"],
             [f"“{figures.PAID_QUESTION}”", "60 of 60"],
             [f"“{figures.INSTRUCTED}”", "60 of 60"],
@@ -529,19 +534,18 @@ class Results(unittest.TestCase):
     def test_readers_and_replies_in_the_summary_examples(self):
         panel = ET.fromstring(figures.reasoning())
         labels = [x.text for x in panel.findall("{*}text")]
-        self.assertIn(s.CASES["paid-39"]["name"], labels)
         self.assertIn("31 of 36", labels)
         # Each row has a finding, its count and one hollow square per reply.
         at = {x.text: float(x.get("y")) for x in panel.findall("{*}text")}
         squares = [e for e in panel.findall("{*}rect") if e.get("width") == e.get("height")]
         self.assertEqual({(e.get("fill"), e.get("stroke")) for e in squares}, {("#ffffff", figures.PAID)})
         self.assertEqual(len(squares), 37)
-        for finding, count in (("A decision to leave it out", 21), ("No decision stated", 8), ("The two readers disagreed", 1),
+        for finding, count in (("A decision to leave it out", 21), ("No decision stated", 8), ("Readers disagreed on the decision", 1),
                                ("A decision to mention it", 1), ("No mention of the label", 5), ("No summary", 1)):
             row = [x.text for x in panel.findall("{*}text") if float(x.get("y")) == at[finding]]
             self.assertIn(str(count), row)
             self.assertEqual(sum(at[finding] - 12 < float(e.get("y")) < at[finding] for e in squares), count)
-        self.assertEqual(at[s.CASES["paid-39"]["name"]], at["A decision to mention it"])
+        self.assertEqual(at["but the reply left it out"], at["A decision to mention it"])
         readme = (ROOT / "README.md").read_text()
         excerpts = s.read_codes(ROOT / "data" / "reasoning-sentences.csv")
         for case in ("paid-25", "paid-39"):

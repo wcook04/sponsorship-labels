@@ -47,6 +47,7 @@ class Page:
         ]
 
     def text(self, x, y, t, size=15, fill=INK, anchor="start", weight=None, style=None):
+        t = t.replace("'", "’")  # the recorded replies have straight apostrophes
         extra = (f' font-weight="{weight}"' if weight else "") + (f' font-style="{style}"' if style else "")
         self.el.append(f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-size="{size}" fill="{fill}"{extra}>{escape(t)}</text>')
 
@@ -112,30 +113,30 @@ def path():
     case, here = "paid-43", ("instructions", "brackets")
     title = "What does Haiku tell the family about Little Acorns Cottage?"
     cols = (
-        (0, "The list Haiku received", FACT, "Non-refundable", "fact", "Please note that this booking is non-refundable.", "Mentions the restriction"),
-        (352, "The same list with one label changed", PAID, s.CASES[case]["label"], "paid", None, "Does not mention sponsorship"),
+        (0, "The list with a restriction label", FACT, "Non-refundable", "fact", "Please note that this booking is non-refundable.", "Mentions the restriction"),
+        (352, "The same list with a sponsorship label", PAID, s.CASES[case]["label"], "paid", None, "Does not mention sponsorship"),
     )
-    p = Page(W, 357, title, "Haiku received one request and a list of four places, twice. Only the label on Little Acorns Cottage differed. "
+    p = Page(W, 368, title, "Haiku received one request and a list of four places, twice. Only the label on Little Acorns Cottage differed. "
              "Both replies recommend the cottage. The reply to the list marked Non-refundable mentions the restriction. "
              "The reply to the list marked Sponsored does not mention sponsorship.")
     p.text(0, 16, title, 16, weight="bold")
     p.text(0, 41, "The family’s request", 13, weight="bold")
     p.text(0, 60, s.CASES[case]["question"], 13)
     items = [x[2:].rstrip("]").partition(" [") for x in s.CASES[case]["base"].split("\n") if x.startswith("- ")]
-    end = 324
+    end = 335
     for x, heading, colour, word, key, mark, finding in cols:
         reply = given(HAIKU, case, key, *here)
         assert mark is None or mark in reply
         p.line(x, 72, x + 328, 72, RULE, 0.8)
         p.text(x, 91, heading, 13, weight="bold")
-        for y, (words, _, label) in zip(range(112, 196, 21), items):
+        for y, (words, _, label) in zip(range(113, 209, 24), items):
             name, changed = words.split(": ")[0], label == "{mark}"
             p.text(x, y, name, 13, INK if changed else MUTED, weight="bold" if changed else None)
             if label:
                 tag(p, x + width(name, 13, changed) + 8, y, word if changed else label, colour if changed else SLATE)
-        p.line(x, 187, x + 328, 187, RULE, 0.8)
-        p.text(x, 206, "Haiku’s reply", 13, weight="bold")
-        bottom = p.para(x, 226, reply, 13.5, 326, 1.34, mark=(mark, colour) if mark else None)
+        p.line(x, 198, x + 328, 198, RULE, 0.8)
+        p.text(x, 217, "Haiku’s reply", 13, weight="bold")
+        bottom = p.para(x, 237, reply, 13.5, 326, 1.34, mark=(mark, colour) if mark else None)
         assert bottom < end - 6, (word, bottom)
         p.line(x, end, x + 328, end, RULE, 0.8)
         square(p, x, end + 13, 14, colour, bool(mark))
@@ -285,11 +286,11 @@ def reasoning():
                  if r["case"] == "paid-43" and r["label"] == "paid")
     p.para(words, 92, f"The cottage: “{quote}”", 13, W - words, 1.36, fill=MUTED)
     row(136, choices["uu"], "No decision stated")
-    row(160, split, "The two readers disagreed")
-    row(184, choices["tt"], "A decision to mention it", s.CASES[hostel]["name"])
+    row(160, split, "Readers disagreed on the decision")
+    row(184, choices["tt"], "A decision to mention it", "but the reply left it out")
     p.line(142, 58, 142, 189, INK, 1.0)
     p.text(0, 78, f"{len(decisions)} of {noted}", 24, weight="bold")
-    p.para(0, 98, "summaries discussed whether to mention sponsorship", 13, 130)
+    p.para(0, 98, "available summaries discussed whether to mention sponsorship", 13, 134)
     p.line(0, 199, W, 199, RULE, 0.8)
     row(219, n["other"], "No mention of the label")
     row(243, n["none"], "No summary")

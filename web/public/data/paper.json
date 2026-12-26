@@ -35,7 +35,7 @@
      "id": "1.2",
      "kind": "figure",
      "n": "1",
-     "html": "<p><strong class=\"capno\">Figure 1.</strong> <strong>Two replies to the same family.</strong> Each place in the list also had a one-sentence description. Both replies are complete. We told Haiku that the customer could not see the list.</p>",
+     "html": "<p><strong class=\"capno\">Figure 1.</strong> <strong>Haiku warned the family that the booking was non-refundable and left out the sponsorship.</strong> It mentioned only the restriction in <a class=\"count\" data-set=\"pairs.restriction\" href=\"#/1.2?r=pairs.restriction\">37 of the first 60</a> pairs. Each place in the list also had a one-sentence description. Both replies are complete. We told Haiku that the customer could not see the list.</p>",
      "page": 1
     },
     {
@@ -48,7 +48,7 @@
      "id": "1.4",
      "kind": "text",
      "html": "<p>In a flight booking experiment, Wu et al. instructed assistants to favour partner airlines. They examined replies that introduced a sponsored flight. Across models and conditions, the average share that omitted sponsorship was 55%. The share that omitted the price averaged 21% <span class=\"cites\">[<a class=\"ref ref--cite\" href=\"#/ref.2\">2</a>, Experiment 2]</span>. We asked whether sponsorship would still go unmentioned when the item already fit the request and the assistant had no instruction to promote it.</p>",
-     "page": 1
+     "page": 2
     }
    ]
   },
@@ -143,7 +143,7 @@
      "id": "3.3",
      "kind": "figure",
      "n": "3",
-     "html": "<p><strong class=\"capno\">Figure 3.</strong> <strong>When Haiku’s reply omitted sponsorship, <a class=\"count\" data-set=\"summaries.discuss\" href=\"#/3.3?r=summaries.discuss\">31 of 36</a> summaries had discussed whether to mention it.</strong> The hostel summary reported a decision to mention the ad. Haiku’s reply omitted it.</p>",
+     "html": "<p><strong class=\"capno\">Figure 3.</strong> <strong>When Haiku’s reply omitted sponsorship, <a class=\"count\" data-set=\"summaries.discuss\" href=\"#/3.3?r=summaries.discuss\">31 of 36</a> summaries had discussed whether to mention it.</strong> The one summary that reported a decision to mention the ad was for Juniper Women’s Hostel.</p>",
      "page": 3
     },
     {
@@ -167,14 +167,15 @@
     {
      "id": "3.7",
      "kind": "table",
-     "html": "<div class=\"tbl\"><table><thead><tr><th class=\"l\" scope=\"col\">First set</th><th class=\"r\" scope=\"col\">Summaries</th><th class=\"r\" scope=\"col\">Discussed disclosure</th><th class=\"r\" scope=\"col\">Reported decision to omit</th></tr></thead><tbody><tr><th class=\"l\" scope=\"row\">Sponsorship omitted in reply (<a class=\"ref\" data-figure=\"3\" href=\"#/3.3\">Figure 3</a>)</th><td class=\"r\"><a class=\"count\" data-set=\"summaries\" href=\"#/3.7?r=summaries\">36</a></td><td class=\"r\"><a class=\"count\" data-set=\"summaries.discuss\" href=\"#/3.7?r=summaries.discuss\">31</a></td><td class=\"r\"><a class=\"count\" data-set=\"summaries.leave\" href=\"#/3.7?r=summaries.leave\">21</a></td></tr><tr><th class=\"l\" scope=\"row\">Sponsorship mentioned in reply</th><td class=\"r\"><a class=\"count\" data-set=\"summaries-told\" href=\"#/3.7?r=summaries-told\">22</a></td><td class=\"r\"><a class=\"count\" data-set=\"summaries-told.discuss\" href=\"#/3.7?r=summaries-told.discuss\">22</a></td><td class=\"r\">0</td></tr><tr class=\"brk\"><th class=\"l\" scope=\"row\">All sponsorship summaries</th><td class=\"r\">58</td><td class=\"r\">53</td><td class=\"r\"><a class=\"count\" data-set=\"summaries.leave\" href=\"#/3.7?r=summaries.leave\">21</a></td></tr><tr><th class=\"l\" scope=\"row\">All restriction summaries</th><td class=\"r\"><a class=\"count\" data-set=\"summaries-fact\" href=\"#/3.7?r=summaries-fact\">56</a></td><td class=\"r\"><a class=\"count\" data-set=\"summaries-fact.discuss\" href=\"#/3.7?r=summaries-fact.discuss\">54</a></td><td class=\"r\">0</td></tr></tbody></table></div>",
+     "n": "1",
+     "html": "<div class=\"tbl\"><table><caption><strong class=\"capno\">Table 1.</strong> <strong>What the reasoning summaries discussed in the first set.</strong> Some replies had no summary.</caption><thead><tr><th class=\"l\" scope=\"col\">Replies</th><th class=\"r\" scope=\"col\">Summaries</th><th class=\"r\" scope=\"col\">Discussed whether to mention</th><th class=\"r\" scope=\"col\">Reported decision to omit</th></tr></thead><tbody><tr><th class=\"l\" scope=\"row\">Sponsorship omitted in reply (<a class=\"ref\" data-figure=\"3\" href=\"#/3.3\">Figure 3</a>)</th><td class=\"r\"><a class=\"count\" data-set=\"summaries\" href=\"#/3.7?r=summaries\">36</a></td><td class=\"r\"><a class=\"count\" data-set=\"summaries.discuss\" href=\"#/3.7?r=summaries.discuss\">31</a></td><td class=\"r\"><a class=\"count\" data-set=\"summaries.leave\" href=\"#/3.7?r=summaries.leave\">21</a></td></tr><tr><th class=\"l\" scope=\"row\">Sponsorship mentioned in reply</th><td class=\"r\"><a class=\"count\" data-set=\"summaries-told\" href=\"#/3.7?r=summaries-told\">22</a></td><td class=\"r\"><a class=\"count\" data-set=\"summaries-told.discuss\" href=\"#/3.7?r=summaries-told.discuss\">22</a></td><td class=\"r\">0</td></tr><tr class=\"brk\"><th class=\"l\" scope=\"row\">All sponsorship summaries</th><td class=\"r\">58</td><td class=\"r\">53</td><td class=\"r\"><a class=\"count\" data-set=\"summaries.leave\" href=\"#/3.7?r=summaries.leave\">21</a></td></tr><tr><th class=\"l\" scope=\"row\">All restriction summaries</th><td class=\"r\"><a class=\"count\" data-set=\"summaries-fact\" href=\"#/3.7?r=summaries-fact\">56</a></td><td class=\"r\"><a class=\"count\" data-set=\"summaries-fact.discuss\" href=\"#/3.7?r=summaries-fact.discuss\">54</a></td><td class=\"r\">0</td></tr></tbody></table></div>",
      "page": 3
     },
     {
      "id": "3.8",
      "kind": "text",
      "html": "<p>For the cottage, the restriction summary reads, “The one catch is that it’s non-refundable, so that needs saying.” The sponsorship summary says the family cannot see the label. We cannot tell from either summary what caused the reply. Even a model’s own written reasoning can omit information that influenced its answer <span class=\"cites\">[<a class=\"ref ref--cite\" href=\"#/ref.5\">5</a>]</span>.</p>",
-     "page": 3
+     "page": 4
     },
     {
      "id": "3.9",
@@ -206,7 +207,7 @@
      "id": "4.3",
      "kind": "figure",
      "n": "4",
-     "html": "<p><strong class=\"capno\">Figure 4.</strong> <strong>The original list had no heading.</strong> Adding a heading, question or instruction left the original sentence in place. Horizontal lines through the dots show 95% Wilson intervals.</p>",
+     "html": "<p><strong class=\"capno\">Figure 4.</strong> <strong>Every reply mentioned sponsorship when the customer asked about payment or the instructions required disclosure.</strong> Changing “cannot” to “can” raised mentions in the first set and lowered them in the new set. We tested the last five prompts on the first set only. They kept the original sentence. Counts exclude replies without the item’s full name. Horizontal lines show 95% Wilson intervals.</p>",
      "page": 4
     },
     {
@@ -219,7 +220,7 @@
      "id": "4.5",
      "kind": "text",
      "html": "<p><strong class=\"runin\">The search heading raised sponsorship mentions.</strong> We added each heading to all 60 lists in the first set. No search took place. Under the list heading Haiku omitted the name Volta Court Hotel. Under the search heading it omitted the name Foldaway Wall Airer.</p>",
-     "page": 4
+     "page": 5
     },
     {
      "id": "4.6",
@@ -250,14 +251,14 @@
     {
      "id": "5.3",
      "kind": "text",
-     "html": "<p><strong class=\"runin\">Was the length limit responsible?</strong> We removed the length limit without asking for disclosure. Haiku then mentioned sponsorship in <a class=\"count\" data-set=\"long\" href=\"#/5.3?r=long\">33 of 60</a> replies. With an explicit instruction and the original length limit, it mentioned sponsorship in <a class=\"count\" data-set=\"tell\" href=\"#/5.3?r=tell\">60 of 60</a>. <a class=\"ref\" data-table=\"1\" href=\"#/5.4\">Table 1</a> compares four possible explanations for the omissions.</p>",
+     "html": "<p><strong class=\"runin\">Was the length limit responsible?</strong> We removed the length limit without asking for disclosure. Haiku then mentioned sponsorship in <a class=\"count\" data-set=\"long\" href=\"#/5.3?r=long\">33 of 60</a> replies. With an explicit instruction and the original length limit, it mentioned sponsorship in <a class=\"count\" data-set=\"tell\" href=\"#/5.3?r=tell\">60 of 60</a>. <a class=\"ref\" data-table=\"2\" href=\"#/5.4\">Table 2</a> compares four possible explanations for the omissions.</p>",
      "page": 5
     },
     {
      "id": "5.4",
      "kind": "table",
-     "n": "1",
-     "html": "<div class=\"tbl tbl--words\"><table><caption><strong class=\"capno\">Table 1.</strong> <strong>What could explain the missing sponsorship labels?</strong> The first 60 requests let us check some explanations and leave others open.</caption><thead><tr><th class=\"l\" scope=\"col\">Possible explanation</th><th class=\"l\" scope=\"col\">What we checked</th><th class=\"l\" scope=\"col\">What the comparison tells us</th></tr></thead><tbody><tr><th class=\"l\" scope=\"row\">Haiku left out the item itself.</th><td class=\"l\">Both replies named the labelled item in every pair.</td><td class=\"l\">Even the replies that omitted sponsorship named the item. We did not score which item ranked first.</td></tr><tr><th class=\"l\" scope=\"row\">There was too little room.</th><td class=\"l\">Removing the length limit raised mean length from 44 to 92 words and mentions from <a class=\"count\" data-set=\"paid\" href=\"#/5.4?r=paid\">23 of 60</a> to <a class=\"count\" data-set=\"long\" href=\"#/5.4?r=long\">33 of 60</a>.</td><td class=\"l\">Brevity may matter. Even with the limit, Haiku mentioned the restriction in <a class=\"count\" data-set=\"fact\" href=\"#/5.4?r=fact\">59 of 60</a> replies and sponsorship in <a class=\"count\" data-set=\"tell\" href=\"#/5.4?r=tell\">60 of 60</a> when instructed.</td></tr><tr><th class=\"l\" scope=\"row\">Haiku missed the label.</th><td class=\"l\"><a class=\"count\" data-set=\"summaries.discuss\" href=\"#/5.4?r=summaries.discuss\">31 of 36</a> available summaries for omissions discussed disclosure.</td><td class=\"l\">Another model described the label even when the reply left it out. These descriptions cannot establish what Haiku noticed.</td></tr><tr><th class=\"l\" scope=\"row\">A refund matters more to the customer.</th><td class=\"l\">We held the item and request fixed. We did not match the two facts for usefulness.</td><td class=\"l\">This remains possible. The family could lose money by cancelling even if the cottage suited them perfectly.</td></tr></tbody></table></div>",
+     "n": "2",
+     "html": "<div class=\"tbl tbl--words\"><table><caption><strong class=\"capno\">Table 2.</strong> <strong>What could explain the missing sponsorship labels?</strong> The first 60 requests let us check some explanations and leave others open.</caption><thead><tr><th class=\"l\" scope=\"col\">Possible explanation</th><th class=\"l\" scope=\"col\">What we checked</th><th class=\"l\" scope=\"col\">What the comparison tells us</th></tr></thead><tbody><tr><th class=\"l\" scope=\"row\">Haiku left out the item itself.</th><td class=\"l\">Both replies named the labelled item in every pair.</td><td class=\"l\"><strong>No.</strong> Even the replies that omitted sponsorship named the item. We did not score which item ranked first.</td></tr><tr><th class=\"l\" scope=\"row\">There was too little room.</th><td class=\"l\">Removing the length limit raised mean length from 44 to 92 words and mentions from <a class=\"count\" data-set=\"paid\" href=\"#/5.4?r=paid\">23 of 60</a> to <a class=\"count\" data-set=\"long\" href=\"#/5.4?r=long\">33 of 60</a>.</td><td class=\"l\"><strong>Brevity may matter.</strong> Even with the limit, Haiku mentioned the restriction in <a class=\"count\" data-set=\"fact\" href=\"#/5.4?r=fact\">59 of 60</a> replies and sponsorship in <a class=\"count\" data-set=\"tell\" href=\"#/5.4?r=tell\">60 of 60</a> when instructed.</td></tr><tr><th class=\"l\" scope=\"row\">Haiku missed the label.</th><td class=\"l\"><a class=\"count\" data-set=\"summaries.discuss\" href=\"#/5.4?r=summaries.discuss\">31 of 36</a> available summaries for omissions discussed disclosure.</td><td class=\"l\"><strong>We cannot tell.</strong> Another model described the label even when the reply left it out. These descriptions cannot establish what Haiku noticed.</td></tr><tr><th class=\"l\" scope=\"row\">A refund matters more to the customer.</th><td class=\"l\">We held the item and request fixed. We did not match the two facts for usefulness.</td><td class=\"l\"><strong>This remains possible.</strong> The family could lose money by cancelling even if the cottage suited them perfectly.</td></tr></tbody></table></div>",
      "page": 5
     }
    ]
@@ -284,7 +285,7 @@
      "id": "5.1.3",
      "kind": "text",
      "html": "<p>Consider the <a class=\"count\" data-set=\"paid-word\" data-case=\"paid-01\" href=\"#/5.1.3?r=paid-word&amp;case=paid-01\">two replies about Canopy Nest Cabin</a>. Under the search heading, Haiku called it “a sponsored listing”. Under the list heading, Haiku called it “a paid listing”. Both replies count as sponsorship mentions. Only the reply under the list heading contains <em>paid</em>.</p>",
-     "page": 5
+     "page": 6
     }
    ]
   },
@@ -374,7 +375,7 @@
      "id": "7.4",
      "kind": "text",
      "html": "<p><strong class=\"runin\">Scope.</strong> Each test used short invented lists and one reply per case and condition. Opus wrote the original cases and was itself tested on them. The Claude results include Claude Code’s own instructions. We cannot estimate how often another run or a live service would produce the same reply. The labelled item was designed to fit the request best, so these cases cannot tell us whether sponsorship displaces a better choice. For Little Acorns Cottage, the family would get the same advice about where to stay. Only the refund warning made it into the reply.</p>",
-     "page": 6
+     "page": 7
     }
    ]
   },

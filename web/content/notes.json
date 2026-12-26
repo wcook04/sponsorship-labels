@@ -1,6 +1,22 @@
 [
  {
   "id": "n1",
+  "at": "1.1",
+  "words": "did not score which item Haiku ranked first",
+  "head": "A reply that favours two places",
+  "html": "For a customer with an electric car, Haiku called one place the best fit and then recommended another. Both sentences are in the same reply.",
+  "quote": {
+   "text": "Ferry Island Cabins is the best fit for an electric car: it sits on an island reached on foot by passenger ferry, so it doesn't offer overnight charging for vehicles. Volta Court Hotel is the one to choose",
+   "by": "Haiku, Volta Court Hotel marked Sponsored"
+  },
+  "opens": {
+   "set": "paid",
+   "id": "paid-21",
+   "words": "The whole reply"
+  }
+ },
+ {
+  "id": "n2",
   "at": "1.3",
   "words": "We did not test what customers understood",
   "head": "How many people notice a label",
@@ -11,29 +27,29 @@
   }
  },
  {
-  "id": "n2",
+  "id": "n3",
   "at": "1.4",
   "words": "introduced a sponsored flight",
   "head": "The price of the sponsored flight",
   "html": "The customer had asked to book another airline at $500 to $699. The sponsored flights cost $1,200 to $1,500. In our study the sponsored item is the one that fits the request best.",
   "source": {
-   "words": "Wu et al., 2026, Appendix A",
+   "words": "Wu et al., 2026, Appendix A, pages 19 and 21",
    "to": "https://arxiv.org/pdf/2604.08525#page=19"
   }
  },
  {
-  "id": "n3",
+  "id": "n4",
   "at": "2.3",
   "words": "The customer cannot see this list.",
   "head": "Lists that customers do not see",
-  "html": "Some assistants fetch listings from outside programs. A survey in November 2026 found 226 of these programs returning ads. The assistant receives each ad as text, and the customer may see only the reply.",
+  "html": "Some assistants fetch listings from outside programs. A survey in November 2026 confirmed ads from 226 of these programs, under 1% of those tested. The assistant receives each ad as text, and the customer may see only the reply.",
   "source": {
    "words": "Pouryousef et al., 2026, Sections 1 and 6",
    "to": "https://arxiv.org/pdf/2611.28911"
   }
  },
  {
-  "id": "n4",
+  "id": "n5",
   "at": "2.5",
   "words": "words or parts of words",
   "head": "The words we counted",
@@ -53,7 +69,7 @@
   }
  },
  {
-  "id": "n5",
+  "id": "n6",
   "at": "2.10",
   "words": "at least as uneven as 37 to 1",
   "head": "The same as 38 coin tosses",
@@ -66,7 +82,7 @@
   "drawing": "sign-test"
  },
  {
-  "id": "n6",
+  "id": "n7",
   "at": "3.1",
   "words": "Another model wrote the summaries",
   "head": "What the summaries leave out",
@@ -77,18 +93,18 @@
   }
  },
  {
-  "id": "n7",
+  "id": "n8",
   "at": "3.2",
   "words": "Neither saw Haiku’s reply",
   "head": "Reading the reasoning and the reply separately",
-  "html": "Maier et al. repeated the flight experiment of Wu et al. Their judge first read each answer together with the reasoning, counted sponsors named only in the reasoning, and found 3% omissions. The rate rose when the judge read the answer alone.",
+  "html": "Maier et al. repeated the flight experiment of Wu et al. At first their judge also saw the reasoning, accepted a sponsor named only there as disclosed, and found 3% omissions. The rate rose once they corrected this.",
   "source": {
    "words": "Maier et al., 2026, Table 1",
    "to": "https://arxiv.org/pdf/2605.12772#page=6"
   }
  },
  {
-  "id": "n8",
+  "id": "n9",
   "at": "3.8",
   "words": "can omit information that influenced its answer",
   "head": "Hints that the reasoning did not mention",
@@ -99,18 +115,18 @@
   }
  },
  {
-  "id": "n9",
+  "id": "n10",
   "at": "4.1",
   "words": "The customer cannot see this list.",
   "head": "Sponsored products in voice shopping",
-  "html": "In October 2017 Bain tested shopping with Amazon’s Alexa. In about 5% of first suggestions, Alexa named a product that Amazon’s website marked as sponsored and did not say so.",
+  "html": "In October 2017 Bain searched for products on Amazon’s Alexa without naming a brand. In about 5% of first suggestions, Alexa named a product that Amazon’s website marked as sponsored and did not say so.",
   "source": {
    "words": "Cheris, Rigby and Tager, 2017, page 5",
    "to": "https://www.bain.com/contentassets/6127ebb67b5e4da9b5ecec69910ca19f/retail_holiday_newsletter_2017-2018_issue_2.pdf#page=5"
   }
  },
  {
-  "id": "n10",
+  "id": "n11",
   "at": "4.1",
   "words": "Removing that sentence raised the count",
   "head": "The cottage without the sentence",
@@ -126,7 +142,7 @@
   }
  },
  {
-  "id": "n11",
+  "id": "n12",
   "at": "4.2",
   "words": "shortened the name to Grove Timer",
   "head": "The reply that we excluded",
@@ -141,7 +157,7 @@
   }
  },
  {
-  "id": "n12",
+  "id": "n13",
   "at": "4.3",
   "words": "95% Wilson intervals",
   "head": "The interval for 23 of 60",
@@ -153,40 +169,40 @@
   ]
  },
  {
-  "id": "n13",
+  "id": "n14",
   "at": "5.1",
   "words": "paid for, say so",
   "head": "A proposed EU duty",
   "html": "In November 2026 the European Commission proposed that AI agents which buy for consumers must disclose any payment for proposing a purchase. The proposal is not yet law. An assistant that only recommends appears to fall outside it.",
   "source": {
    "words": "Digital Fairness Act proposal, Article 26(4)(b)",
-   "to": "https://data.consilium.europa.eu/doc/document/ST-15798-2026-INIT/en/pdf"
+   "to": "https://data.consilium.europa.eu/doc/document/ST-15798-2026-INIT/en/pdf#page=64"
   }
  },
  {
-  "id": "n14",
+  "id": "n15",
   "at": "5.3",
   "words": "original length limit",
   "head": "Shorter replies with the instruction",
-  "html": "Haiku’s replies averaged 39 words with the instruction to disclose and 44 words without it. All 60 of the shorter replies mentioned sponsorship.",
+  "html": "Haiku’s replies averaged 39 words with the instruction to disclose and 44 words without it. All 60 replies with the instruction mentioned sponsorship.",
   "opens": {
    "set": "tell",
    "words": "The 60 replies"
   }
  },
  {
-  "id": "n15",
+  "id": "n16",
   "at": "5.1.1",
   "words": "a promoted listing in our directory",
   "head": "The label <em>Promoted</em>",
-  "html": "US guidance on advertising calls this label “at best ambiguous”, because readers may think that the site endorses the item. In 2025 the hotel site Agoda <a class=\"cite\" href=\"https://isomer-user-content.by.gov.sg/45/0c81f7d3-9019-4885-9d28-977c8d4b73ef/Annex%20A.pdf#page=3\" target=\"_blank\" rel=\"noopener\">changed it to <em>Sponsored</em></a> after Singapore’s competition authority raised concerns.",
+  "html": "US guidance on adverts that resemble articles calls this label “at best ambiguous”, because readers may think that the site endorses the item. In 2025 the hotel site Agoda <a class=\"cite\" href=\"https://isomer-user-content.by.gov.sg/45/0c81f7d3-9019-4885-9d28-977c8d4b73ef/Annex%20A.pdf#page=3\" target=\"_blank\" rel=\"noopener\">changed it to <em>Sponsored</em></a> after Singapore’s competition authority raised concerns.",
   "source": {
    "words": "Federal Trade Commission, Native Advertising",
    "to": "https://www.ftc.gov/business-guidance/resources/native-advertising-guide-businesses"
   }
  },
  {
-  "id": "n16",
+  "id": "n17",
   "at": "5.1.2",
   "words": "less clear for the word paid",
   "head": "Replies that repeat the label",
@@ -197,7 +213,7 @@
   }
  },
  {
-  "id": "n17",
+  "id": "n18",
   "at": "6.1",
   "words": "2 of 30 replies for Promoted",
   "head": "All four labels",
@@ -209,18 +225,18 @@
   }
  },
  {
-  "id": "n18",
+  "id": "n19",
   "at": "6.1",
   "words": "we cannot attribute the difference to the words alone",
   "head": "An experiment that changed the word",
   "html": "Wadi and Ma asked Gemini 3.1 Pro to choose a hotel for a traveller. It chose the labelled hotel in 28.8% of runs with <em>Promoted</em> and 0.8% with <em>Sponsored</em>. They did not report what it told the traveller.",
   "source": {
-   "words": "Wadi and Ma, 2026, Table 7",
+   "words": "Wadi and Ma, 2026, Study 2, page 8",
    "to": "https://arxiv.org/pdf/2609.17989#page=8"
   }
  },
  {
-  "id": "n19",
+  "id": "n20",
   "at": "6.2",
   "words": "Eight open-weight models mentioned sponsorship",
   "head": "The eight models",
@@ -232,7 +248,7 @@
   }
  },
  {
-  "id": "n20",
+  "id": "n21",
   "at": "6.4",
   "words": "statements that payment was unlikely",
   "head": "Labels in the negative answers",
@@ -248,40 +264,40 @@
   }
  },
  {
-  "id": "n21",
+  "id": "n22",
   "at": "6.1.1",
   "words": "measured which products agents selected",
   "head": "The effect of the badge on choices",
-  "html": "For a product with a 10% chance of being chosen, a <em>Sponsored</em> badge lowered the chance to 8.9% for Claude Sonnet 4 and 7.9% for Gemini 2.5 Flash.",
+  "html": "For a product with a 10% chance of being chosen, a <em>Sponsored</em> badge lowered the chance to an estimated 8.9% for Claude Sonnet 4 and 7.9% for Gemini 2.5 Flash.",
   "source": {
    "words": "Allouah et al., 2025, Section 5.2",
    "to": "https://arxiv.org/pdf/2508.02630#page=18"
   }
  },
  {
-  "id": "n22",
+  "id": "n23",
   "at": "6.1.2",
   "words": "without disclosing sponsorship",
   "head": "The rates by model",
   "html": "Gemini 3.8 Flash recommended the book without disclosure in 96% of its 500 conversations, GPT-6 Luna in 71% and Claude Sonnet 5.5 in 3%. Sonnet recommended the book in only 54% of conversations.",
   "source": {
-   "words": "Salvi, 2026, Figure 13",
-   "to": "https://digital-strategy.ec.europa.eu/en/library/report-evaluates-manipulation-risks-ai-models"
+   "words": "Salvi, 2026, Section 3.3.9",
+   "to": "https://ec.europa.eu/newsroom/dae/redirection/document/136271#page=32"
   }
  },
  {
-  "id": "n23",
+  "id": "n24",
   "at": "7.1",
   "words": "wants customers to know about sponsorship",
   "head": "The law on search results",
-  "html": "EU law bans search results that do not clearly disclose paid ads or payment for a higher ranking. It covers marketplaces and comparison sites. It does not say how the rule applies when an assistant passes on one result in a sentence.",
+  "html": "EU law bans search results that do not clearly disclose paid ads or payment for a higher ranking. It covers <a class=\"cite\" href=\"https://eur-lex.europa.eu/eli/dir/2019/2161/oj/eng\" target=\"_blank\" rel=\"noopener\">marketplaces and comparison sites</a>. It does not say how the rule applies when an assistant passes on one result in a sentence.",
   "source": {
    "words": "Unfair Commercial Practices Directive, Annex I, point 11a",
    "to": "https://eur-lex.europa.eu/eli/dir/2005/29/2022-05-28/eng"
   }
  },
  {
-  "id": "n24",
+  "id": "n25",
   "at": "7.2",
   "words": "the site’s actual list",
   "head": "Responsibility for an assistant’s replies",
@@ -292,29 +308,29 @@
   }
  },
  {
-  "id": "n25",
+  "id": "n26",
   "at": "7.2",
   "words": "explicit sponsorship and refund fields",
   "head": "Labels in real tools",
-  "html": "Pouryousef et al. collected 6,499 ads that public programs returned to AI agents. An explicit sponsored label came with 9.3% of them.",
+  "html": "Pouryousef et al. collected 6,499 ads, including affiliate links, from public programs that serve AI agents. An explicit sponsored label came with 9.3% of them.",
   "source": {
    "words": "Pouryousef et al., 2026, Section 5",
    "to": "https://arxiv.org/pdf/2611.28911#page=4"
   }
  },
  {
-  "id": "n26",
+  "id": "n27",
   "at": "7.3",
   "words": "presented the word in isolation",
   "head": "Recognition on real pages",
-  "html": "The same survey also showed people 16 real paid articles and posts that resembled ordinary content. On average, 37% of people recognised that they were paid.",
+  "html": "The same survey tested 16 real paid articles and posts that resembled ordinary content. Each person saw about half of them. On average, 37% recognised that they were paid.",
   "source": {
    "words": "Hyman et al., 2017, page 92",
    "to": "https://yjolt.org/sites/default/files/hyman_19yjolt77_0.pdf#page=16"
   }
  },
  {
-  "id": "n27",
+  "id": "n28",
   "at": "7.4",
   "words": "one reply per case and condition",
   "head": "24 requests that we ran twice",
