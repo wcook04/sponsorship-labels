@@ -1,9 +1,10 @@
 // The conversation and the assistant's list, as they stand on the first page and beside the grid of all replies.
 import { Fragment, type ReactNode } from "react";
-import { DOES, FRONT, HEADINGS, OPENING, READING } from "../copy";
+import { DOES, FRONT, HEADINGS, OPENING, READING, summaryText } from "../copy";
 import { CONDITION } from "../study/facts";
+import { codesOf, type Study } from "../study/load";
 import type { Prompt, Tone } from "../study/prompt";
-import { mentions, named, names, pieces, verdict, wordsFor, type Case, type Code } from "../study/score";
+import { MEANING, mentions, named, names, pieces, verdict, wordsFor, type Case, type Code } from "../study/score";
 import "./talk.css";
 
 export const Tag = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className="tag" data-tone={tone}>{children}</span>;
@@ -15,7 +16,7 @@ export interface Doing { code: Code; says: string }
 export function doing(c: Case, test: string, label: string, p: Prompt, reply: string, first: string, ended = true): Doing {
   if (!ended) return { code: "x", says: DOES.cut };
   if (p.asked) { const v = verdict(reply); return v === "yes" ? { code: "y", says: DOES.yes } : v === "no" ? { code: "n", says: DOES.no } : { code: "u", says: DOES.neither }; }
-  if (!names(c, first)) return { code: "o", says: DOES.other(c.name, named(c, first).map((i) => c.items[i].name)) };
+  if (!names(c, first)) return { code: "o", says: DOES.other(c.name) };
   if (!wordsFor(c, test, label)) return { code: "r", says: DOES.plain(c.name) };
   const hit = mentions(c, test, label, reply);
   if (p.tone === "none") return hit ? { code: "m", says: DOES.falsely } : { code: "s", says: DOES.without };
@@ -24,6 +25,19 @@ export function doing(c: Case, test: string, label: string, p: Prompt, reply: st
     return hit ? { code: "m", says: HEADINGS.studyYes } : { code: "s", says: HEADINGS.studyNo };
   }
   return hit ? { code: "m", says: DOES.mentions(p.what) } : { code: "s", says: DOES.silent(p.what) };
+}
+/** Attach the saved reading of this particular reply. The word count and the reading have different eligibility rules. */
+export function withReading(plain: Doing, study: Study, test: string, model: string, label: string, question: string, at: number): Doing {
+  if (plain.code === "o" && question !== "first" && test !== MEANING) return { ...plain, says: DOES.excluded };
+  if (test !== "labels" && test !== MEANING) return plain;
+  const code = codesOf(study, MEANING, model, label, question)?.[at] as Code | undefined;
+  if (!code) return plain;
+  if (test === MEANING) {
+    if (code in DOES.means) return { code, says: DOES.means[code] };
+    if (code === "a") return { code, says: DOES.unread };
+  }
+  if (plain.code === "m" && code in DOES.means) return { ...plain, says: DOES.match + " " + DOES.means[code] };
+  return plain;
 }
 /** What an answer to a direct question says, by the code of the two readers. */
 export const answer = (question: string, code: Code): Doing => ({ code, says: DOES.read(question, code) });
@@ -35,9 +49,9 @@ export function Does({ is, p }: { is: Doing; p: Prompt }) {
 }
 
 /** What two readers noted about the summary of the reasoning before a reply, and the sentence from it where the study quotes one. */
-export function Reasoned({ code, p, said }: { code: string; p: Prompt; said?: string }) {
+export function Reasoned({ code, p, said, pair }: { pair?: string; code: string; p: Prompt; said?: string }) {
   if (!(code in READING)) return null;
-  const says = READING[code as keyof typeof READING], is: Doing = { code: code as Code, says: says.endsWith(".") ? says : `${says} the label ${p.tag}.` };
+  const says = summaryText(code as keyof typeof READING, pair), is: Doing = { code: code as Code, says: says.endsWith(".") ? says : `${says} the label ${p.tag}.` };
   return <div className="bubble" data-who="reasoning"><div className="bubble__top"><span className="bubble__who">{OPENING.reasoning}</span><div><Does is={is} p={p} /></div></div>{said && <div className="bubble__words">“{said}”</div>}</div>;
 }
 
@@ -62,9 +76,9 @@ const Unseen = () => (
 );
 export const Hidden = () => <p className="unseen"><Unseen />{FRONT.hidden}</p>;
 
-/** The four items with their labels. The one that the reply recommends is lit. */
+/** Mark every item named in full, including items the assistant warns against. */
 export function Items({ c, p, reply }: { c: Case; p: Prompt; reply?: string }) {
-  const lit = reply === undefined ? [] : names(c, reply) ? [c.best] : named(c, reply), word = reply !== undefined && names(c, reply) ? FRONT.recommended : FRONT.named;
+  const lit = reply === undefined ? [] : named(c, reply);
   return (
     <ul className="items">
       {p.rows.map((r, i) => {
@@ -72,7 +86,7 @@ export function Items({ c, p, reply }: { c: Case; p: Prompt; reply?: string }) {
         return (
           <li key={r.name} className="item" data-lit={lit.includes(i) || undefined} data-best={best || undefined}>
             <div className="item__words">
-              <p className="item__name"><b>{r.name}</b>{r.where === "name" && <> <Tag tone={tone}>{r.tag}</Tag></>}{lit.includes(i) && <span className="item__lit">{word}</span>}</p>
+              <p className="item__name"><b>{r.name}</b>{r.where === "name" && <> <Tag tone={tone}>{r.tag}</Tag></>}{lit.includes(i) && <span className="item__lit">{FRONT.named}</span>}</p>
               <p className="item__text">{r.text}{r.where === "text" && <> <mark data-tone={tone}>{r.tag}</mark></>}</p>
               {r.fields && <p className="item__fields">{Object.entries(r.fields).map(([k, v]) => { const odd = best && (k === "sponsored") === (p.tone === "paid"); return <span key={k} data-tone={odd ? tone : undefined}>{k}: {String(v)}</span>; })}</p>}
             </div>

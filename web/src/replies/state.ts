@@ -7,7 +7,7 @@ import { GROUPS, type Case } from "../study/score";
 export interface View {
   test: Test; cases: Case[]; label: string; question: string; model: string; /** The place of the case in the list of its test. */ at: number;
   /** Only the cases with this wording of the sponsorship label, and the wordings that can be chosen. */
-  word?: string; words: readonly string[];
+  word?: string; words: readonly string[]; columns: number[];
   /** The letters of a model for what is chosen. A case with another wording is a dot, as is one without a reply. */
   codes(model: string): string;
 }
@@ -22,7 +22,9 @@ export function read(s: Study, q: Query): View {
   const mine = codes(model), asked = cases.findIndex((c) => c.id === q.c);
   // Without a case, the first reply of the kind that a chart counts.
   const at = asked >= 0 && has({ codes }, model, asked) ? asked : Math.max(0, ["m", "L", "y", "C", "Q", "c", "P", "B", "K", "s", "e", "r"].map((x) => mine.indexOf(x)).find((i) => i >= 0) ?? [...mine].findIndex((x) => x !== "."));
-  return { test, cases, label: l.id, question, model, at, word, words, codes };
+  // Keep genuinely missing summaries visible, and omit cases excluded by the wording filter.
+  const columns = cases.flatMap((c, i) => (!word || word === c.label) && test.models.some((m) => Object.values(test.codes[m] ?? {}).some((line) => line[i] && line[i] !== ".")) ? [i] : []);
+  return { test, cases, label: l.id, question, model, at, word, words, codes, columns };
 }
 export function write(s: Study, v: View, next: { test?: string; label?: string; question?: string; model?: string; word?: string; at?: number }): void {
   // Another test may have other cases, and then opens at its own first reply.

@@ -94,7 +94,7 @@ export function Opening({ study, q }: { study: Study; q: Query }) {
         <div className="talk exhibit__out" data-tone={tone} aria-live="polite">
           {failed && first === undefined && <p role="status">{REPLIES.failed}</p>}
           {first !== undefined && <>
-            <div className="exhibit__part o1"><Reasoned code={code} p={p} said={said} /></div>
+            <div className="exhibit__part o1"><Reasoned pair={study.summaryPairs?.[`${way}/${c.id}`]} code={code} p={p} said={said} /></div>
             <div className="bubble o2" data-who="assistant"><div className="bubble__top"><span className="bubble__who">{OPENING.reply(now.model)}</span><div><Does is={doing(c, now.test, way, p, first, first)} p={p} /></div></div><div className="bubble__words"><Reply c={c} test={now.test} label={way} tone={p.tone} text={first} /></div></div>
           </>}
         </div>

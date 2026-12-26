@@ -6,7 +6,7 @@ import { useNarrow } from "../phone";
 import { ahead, codesOf, useCase, type Study } from "../study/load";
 import { isRead, type Code } from "../study/score";
 import { promptOf, tagOf, toneOf } from "../study/prompt";
-import { answer, Bubble, Does, doing, Hidden, Items, Reply } from "../talk/parts";
+import { answer, Bubble, Does, doing, Hidden, Items, Reply, withReading } from "../talk/parts";
 import { has, LABELS, modelsFor, QUESTIONS, read, step, write } from "./state";
 import type { Query } from "../router";
 
@@ -39,12 +39,12 @@ export function Scene({ study, q }: { study: Study; q: Query }) {
         <div className="talk" aria-live="polite">
           <Bubble who="customer" name={FRONT.customer}>{c.request}</Bubble>
           {first !== undefined && <Bubble who="assistant" name={FRONT.assistant(now.m)}><Reply c={c} test="labels" label={now.l} tone={p.tone} text={first} /></Bubble>}
-          {first !== undefined && <div><Does is={doing(c, "labels", now.l, p, first, first)} p={p} /></div>}
+          {first !== undefined && <div><Does is={withReading(doing(c, "labels", now.l, p, first, first), study, "labels", now.m, now.l, "first", at)} p={p} /></div>}
           {now.q && second && first !== undefined && (
             <div className="talk comes" key={`${now.c}${now.m}${now.l}${now.q}`}>
               <Bubble who="customer" name={FRONT.customer}>{ASK[now.q]}</Bubble>
               <Bubble who="assistant" name={FRONT.assistant(now.m)}><Reply c={c} test="labels" label={now.l} tone={p.tone} text={second} read={isRead("labels", now.q)} /></Bubble>
-              <Does is={isRead("labels", now.q) ? answer(now.q, code === "o" ? "a" : code) : doing(c, "labels", now.l, p, second, first)} p={p} />
+              <Does is={isRead("labels", now.q) && code !== "o" ? answer(now.q, code) : withReading(doing(c, "labels", now.l, p, second, first), study, "labels", now.m, now.l, now.q, at)} p={p} />
             </div>
           )}
         </div>

@@ -143,7 +143,7 @@ export function Cards({ side, q }: { side: Side; q: Query }) {
               {prompt.asked ? <Bubble who="study" name={REPLIES.study}>{REPLIES.reading(readingOf(c.name))}</Bubble> : part.question !== "first" && <Bubble who="customer" name={FRONT.customer}>{ASK[part.question]}</Bubble>}
               {it !== undefined && <>
                 <Bubble who="assistant" name={prompt.asked ? model : FRONT.assistant(model)}><Reply paidOnly={!!paid} c={c} test={test} label={label} tone={prompt.tone} text={it} read={isRead(test, part.question)} /></Bubble>
-                <Does is={paid && code !== "o" ? { code, says: code === "m" ? HEADINGS.paidYes : HEADINGS.paidNo } : isRead(test, part.question) && code !== "o" ? answer(part.question, code) : doing(c, test, label, prompt, text("first") ?? it, text("first") ?? it)} p={prompt} />
+                <Does is={paid && code !== "o" ? { code, says: code === "m" ? HEADINGS.paidYes : HEADINGS.paidNo } : isRead(test, part.question) && code !== "o" ? answer(part.question, code) : doing(c, test, label, prompt, it, text("first") ?? it)} p={prompt} />
               </>}
               <a href={toReplies({ t: test, l: label, q: !groups && part.question === "first" ? undefined : part.question, m: model, c: c.id })} aria-label={`${paid ? HEADINGS.paidOpen : SIDE.open}, ${name}${groups ? ` ${c.id}` : ""}`}>{paid ? HEADINGS.paidOpen : SIDE.open}</a>
             </article>

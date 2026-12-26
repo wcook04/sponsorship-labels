@@ -9,8 +9,9 @@ import { has, type View } from "./state";
 
 export function Grid({ v, share, does, onPick }: { v: View; share(model: string): Share; does(code: Code): string; onPick(model: string, at: number): void }) {
   const [box, { w }] = useSize(), tone = toneOf(v.test.id, v.label);
-  const models = v.test.models.filter((m) => /[^.]/.test(v.codes(m))), columns = v.cases.flatMap((_, i) => (v.test.models.some((m) => Object.values(v.test.codes[m] ?? {}).some((x) => x[i] !== ".")) ? [i] : []));
-  const z = zoom(), names = z * (14 + 7.6 * Math.max(...models.map((m) => m.length))), each = (w - names - 74 * z) / columns.length, slim = w > 0 && each < 8.5 * z, shown = slim ? [v.model] : models, wrap = slim ? 10 : models.length < 3 ? 20 : 0;
+  const models = v.test.models.filter((m) => /[^.]/.test(v.codes(m))), columns = v.columns;
+  // Filtered columns carry nonconsecutive case numbers, so each needs room for two digits.
+  const z = zoom(), names = z * (14 + 7.6 * Math.max(...models.map((m) => m.length))), each = (w - names - 74 * z) / columns.length, slim = w > 0 && each < (v.word ? 24 : 8.5) * z, shown = slim ? [v.model] : models, wrap = slim ? 10 : models.length < 3 ? Math.min(columns.length, 20) : 0;
   const codes = v.codes;
   const keys = (e: KeyboardEvent<HTMLElement>) => {
     const [dx, dy] = ({ ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key] ?? [0, 0];
@@ -47,7 +48,7 @@ export function Grid({ v, share, does, onPick }: { v: View; share(model: string)
             </div>
           ))}
           <div className="grid__foot">
-            {!wrap && <><span /><div className="grid__ticks" aria-hidden="true">{columns.map((at, i) => ((at + 1) % 10 === 0 || at === 0 || (columns.length < 60 && at % 10 === 0)) && <i key={at} style={{ left: `${(100 * (i + 0.5)) / columns.length}%` }}>{at + 1}</i>)}</div><span /><span /></>}
+            {!wrap && <><span /><div className="grid__ticks" aria-hidden="true">{columns.map((at, i) => (v.word || (at + 1) % 10 === 0 || at === 0 || (columns.length < 60 && at % 10 === 0)) && <i key={at} style={{ left: `${(100 * (i + 0.5)) / columns.length}%` }}>{at + 1}</i>)}</div><span /><span /></>}
             <span className="grid__x">{REPLIES.cases}</span>
           </div>
         </div>

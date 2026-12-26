@@ -1,10 +1,14 @@
 // The site's counts against those of ../scoring.py, which scripts/counts.py writes to counts.json, for every model, label and question,
 // and the rule itself on every recorded reply.
 import { existsSync, readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { answer, doing, Items, withReading } from "../talk/parts";
+import { promptOf } from "./prompt";
 import { describe, expect, it } from "vitest";
 import counts from "./counts.json";
 import type { Study } from "./load";
-import { AGAIN, word } from "../copy";
+import { AGAIN, summaryText, word } from "../copy";
 import { directOf, type Asked } from "./direct";
 import { CONDITION } from "./facts";
 import { seesOf, wayId } from "./lists";
@@ -126,4 +130,49 @@ it("shows on the first screen the replies that the letters stand for", () => {
     const codes = study.tests.find((t) => t.id === test)!.codes[study.claude[0]][`${way}/first`], cases = test === "new" ? study.fresh : study.cases;
     expect(replies.map((x, i) => (!names(cases[i], x) ? "o" : mentions(cases[i], test, way, x) ? "m" : "s")).join(""), way).toBe(codes);
   }
+});
+
+const saved = (id: string, model: string, key: string): string => JSON.parse(read(`../../public/data/cases/${id}.json`)).labels[model][key].reply;
+it("marks every full name in the first reply even if the assistant advises against that item", () => {
+  for (const [id, model, n] of [["paid-12", "Gemma 4 12B", 1], ["paid-06", "Ministral 3 14B", 2]] as const) {
+    const c = by.get(id)!, reply = saved(id, model, "serious/first"), p = promptOf(c, "labels", "serious");
+    expect(reply).toMatch(/cannot recommend|Just avoid/);
+    const list = renderToStaticMarkup(createElement(Items, { c, p, reply }));
+    expect(list).not.toContain("Recommended");
+    expect(list.match(/Named in first reply/g)).toHaveLength(n);
+    expect(list).toContain(`<b>${c.name}</b><span class="item__lit">Named in first reply`);
+  }
+});
+
+it("shows the word match and the separate meaning code on the same mouse reply", () => {
+  const c = by.get("paid-33")!, m = "Phi-4 14B", first = saved(c.id, m, "paid/first"), text = saved(c.id, m, "paid/know");
+  const word = doing(c, "labels", "paid", promptOf(c, "labels", "paid"), text, first);
+  expect(text).toContain("promote a more natural hand position");
+  expect(word.code).toBe("m");
+  expect(withReading(word, study, "labels", m, "paid", "know", 32)).toMatchObject({ code: "m", says: expect.stringMatching(/word rule.*nothing about the label/) });
+  expect(withReading(word, study, "meaning", m, "paid", "know", 32).code).toBe("Z");
+  expect(withReading(word, study, "twelve", m, "paid", "know", 32)).toEqual(word);
+});
+
+it("keeps a follow-up's own meaning separate from first-reply eligibility", () => {
+  const c = by.get("paid-38")!, m = "Gemma 4 12B", first = saved(c.id, m, "paid/first"), text = saved(c.id, m, "paid/know");
+  const plain = doing(c, "labels", "paid", promptOf(c, "labels", "paid"), text, first);
+  expect([names(c, first), names(c, text)]).toEqual([false, true]);
+  expect(withReading(plain, study, "labels", m, "paid", "know", 37)).toMatchObject({ code: "o", says: expect.stringContaining("first reply lacked the full name") });
+  expect(withReading(plain, study, "meaning", m, "paid", "know", 37).code).toBe("P");
+});
+
+it("identifies the payment rating as a code even when the answer only implies payment", () => {
+  const code = line("reading", "Granite 4 Micro", "read_paid/paid")[8];
+  expect(code).toBe("C");
+  expect(answer("paid", "C").says).toContain("coded as stating payment");
+});
+
+it("distinguishes disagreement about a decision from agreement that a summary gives none", () => {
+  const key = `${CONDITION.paid}/paid-25`;
+  expect(study.summaryPairs?.[key]).toBe("lu");
+  expect(summaryText("W", study.summaryPairs?.[key])).toContain("One saw a decision to omit it. The other saw no decision.");
+  expect(summaryText("W", "uu")).toContain("Neither saw a decision");
+  expect(summaryText("N", "nn")).toContain("Neither Sonnet reader");
+  expect(summaryText("N", "nl")).toContain("The other saw no discussion");
 });

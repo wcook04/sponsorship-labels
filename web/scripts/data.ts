@@ -43,7 +43,8 @@ const table = (file: string): Record<string, string>[] => {
 const READ = "Claude Haiku 5.5", read = (file: string) => table(file).map((r) => {
   const both = (field: string) => (r[`${field}_1`] === r[`${field}_2`] ? r[`${field}_1`] : ""), weighs = both("weighs") === "y", ends = both("decision");
   if ((ends === "l" || ends === "t") && !(weighs && both("names") === "y")) throw new Error(`${file}.csv: ${r.case} has a decision and does not name the label or weigh telling the customer`);
-  return { case: r.case, label: wayId(r), why: [...r.reasons_1].filter((x) => x !== "-" && r.reasons_2.includes(x)), code: ends === "l" ? "L" : ends === "t" ? "T" : weighs ? "W" : "N" };
+  const pair = ["1", "2"].map((i) => r[`weighs_${i}`] === "y" ? r[`decision_${i}`] : "n").join("");
+  return { case: r.case, label: wayId(r), pair, why: [...r.reasons_1].filter((x) => x !== "-" && r.reasons_2.includes(x)), code: ends === "l" ? "L" : ends === "t" ? "T" : weighs ? "W" : "N" };
 });
 /** What two readers noted about each reply in a file, as one letter: that of `letters` where they agree. */
 const readers = (file: string, letters: Record<string, Code>) => new Map(table(file).map((r): [string, Code] => {
@@ -70,6 +71,7 @@ function coded(test: string, r: Row): Code | undefined {
   if ((first === "C" || first === "D") !== strict.has(key)) throw new Error(`payment-readers.csv: ${key} should ${strict.has(key) ? "not " : ""}be there`);
   return strict.get(key) ?? first;
 }
+const summaryPairs: Record<string, string> = {};
 const reasons: Record<string, Record<string, number>> = {}, calls: Study["calls"] = {};
 /** A reply that is a call to the search tool, written out as text, and holds no recommendation. */
 const isCall = (reply: string): boolean => /^(<\|python_tag\|>)?\W*\{\s*"name"\s*:/.test(reply);
@@ -110,6 +112,7 @@ for (const [id, full] of Object.entries(FULL)) {
   if (byWay(id)) for (const r of read(id === "new" ? "reasoning-new" : "reasoning")) {
     const lines = codes[READ], first = lines?.[`${r.label}/first`], i = by.get(r.case)!, key = `${r.label}/before`;
     if (id === "lists" && first?.[i] === "s") for (const x of r.why) { const all = (reasons[r.label] ??= {}); all[x] = (all[x] ?? 0) + 1; }
+    if (first && (r.code === "W" || r.code === "N")) summaryPairs[`${r.label}/${r.case}`] = r.pair;
     if (first) lines[key] = (lines[key] ??= ".".repeat(its.length)).slice(0, i) + (first[i] === "o" ? "o" : r.code) + lines[key].slice(i + 1);
   }
   const place = (l: string) => (ORDER.includes(l) ? ORDER.indexOf(l) : 99), seen = [...new Set(all.map((r) => r.label))].sort((a, b) => (byWay(id) ? wayOrder(a, b) : place(a) - place(b)));
@@ -122,7 +125,7 @@ mkdirSync(`${out}/cases`, { recursive: true });
 for (const f of readdirSync(`${out}/cases`)) if (!by.has(f.slice(0, -5))) rmSync(`${out}/cases/${f}`);
 // The site serves the same PDFs as the repository.
 for (const [from, to] of [["report", "paper"], ["supplement", "supplement"]]) copyFileSync(at(`../../paper/${from}.pdf`), at(`../public/${to}.pdf`));
-const study: Study = { cases, fresh, tests, claude: claudes, said: Object.fromEntries(table("reasoning-sentences").map((r) => [`${wayId({ label: r.label })}/${r.case}`, r.text])), reasons, calls, pdf: { paper: existsSync(at("../public/paper.pdf")), supplement: existsSync(at("../public/supplement.pdf")) } };
+const study: Study = { cases, fresh, tests, claude: claudes, said: Object.fromEntries(table("reasoning-sentences").map((r) => [`${wayId({ label: r.label })}/${r.case}`, r.text])), reasons, calls, summaryPairs, pdf: { paper: existsSync(at("../public/paper.pdf")), supplement: existsSync(at("../public/supplement.pdf")) } };
 // Reuse the original name exclusions and derive the narrower rule from the same first replies.
 const facts = factsOf(study);
 if (facts?.headings) {

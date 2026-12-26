@@ -22,7 +22,7 @@ const ENOUGH = 4;
 export function claudeSteps(s: Study): Step[] {
   const f = factsOf(s), out: Step[] = [], test = testOf(s, "lists");
   if (!f || !test) return out;
-  const mentions = (x: Share) => `${of(x)} recommendations mention the label (${percent(x)}).`;
+  const mentions = (x: Share) => `${of(x)} replies match the word rule (${percent(x)}).`;
   // A row is a test and a condition.
   const at = (t: string, c: Condition) => (t === "new" ? f.atNew(c) : f.at(c));
   const chart = (id: string, copy: StepCopy, groups: [string, [string, Condition][], string?][], side?: Side) => {
@@ -130,7 +130,7 @@ export function stepsOf(s: Study): Step[] {
   const main = testOf(s, "labels")!, open = main.models.filter((m) => !s.claude.includes(m)), cases = s.cases.length, out: Step[] = [], f = factsOf(s);
   const kinds = ["paid", "fact", "serious"] as const, cols = (ids: readonly string[]): Col[] => ids.map((id) => ({ id, name: KIND_NAME[id], tone: toneOf("labels", id) }));
   const first = (m: string, l: string) => mentioned(codesOf(s, "labels", m, l)), both = (m: string, l: string) => mentioned(codesOf(s, "labels", m, l, "know"), true);
-  const say = (x: Share, what = "recommendations mention the label") => `${of(x)} ${what} (${percent(x)}).`, sum = (f: (m: string) => Share, models: readonly string[] = open) => add(models.map(f));
+  const say = (x: Share, what = "replies match the word rule") => `${of(x)} ${what} (${percent(x)}).`, sum = (f: (m: string) => Share, models: readonly string[] = open) => add(models.map(f));
   const rows = (models: readonly string[]): Row[] => models.map((m) => ({ id: m, name: m }));
   const most = (f: (m: string) => Share) => [...open].sort((a, b) => f(b).k / (f(b).n || 1) - f(a).k / (f(a).n || 1))[0];
   const asked = askedStep(s);

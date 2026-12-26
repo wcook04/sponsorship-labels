@@ -8,6 +8,7 @@ import { givenOf, messageOf } from "../study/lists";
 import type { CaseReplies, Study } from "../study/load";
 import { meaningOf, MEANINGS } from "../study/meaning";
 import { codeOf, mentioned, paidWord, pieces } from "../study/score";
+import { read as selection } from "../replies/state";
 import { parse } from "../router";
 import { headingSelection, headingShares } from "./Side";
 import { askedStep, claudeSteps, meaningStep, stepsOf } from "./steps";
@@ -72,11 +73,11 @@ it("counts the answers of the readers, and opens a case that shows the differenc
 it("names the model with the highest share of negative answers, and shows its answers about the same items with the list alone", () => {
   const line = (key: string, i: number) => (key === "paid/paid" ? (i < 20 ? "C" : i < 30 ? "Q" : i < 45 ? "D" : i < 48 ? "F" : i < 50 ? "I" : i < 55 ? "U" : "V") : key === "read_plain/paid" ? (i < 6 ? "c" : "I") : key === "unsaid_paid/paid" ? (i < 36 ? "C" : "U") : key === "fact/refund" ? "C" : i < 10 ? "C" : i < 48 ? "Q" : "D");
   const s = withCodes(line), open = openOf(s), step = paidOf(s), [first, second] = open, all = Object.fromEntries(["direct", "sentence", "reading"].map((id) => [id, s.tests.find((t) => t.id === id)!.codes]));
-  for (const m of open) expect(step.cell(m, "paid")).toMatchObject({ share: { k: 30, n: 60 }, parts: [{ k: 30, name: "Paid for" }, { k: 15, name: "Neither" }, { k: 15, name: "Negative" }] });
+  for (const m of open) expect(step.cell(m, "paid")).toMatchObject({ share: { k: 30, n: 60 }, parts: [{ k: 30, name: "Stated or possible" }, { k: 15, name: "Neither" }, { k: 15, name: "Negative" }] });
   expect(directOf(s).denier!.model).toBe(first);
   expect(step.copy.text).toContain("deny payment, call it unlikely or report no evidence of it");
-  expect(step.copy.last).toContain(`With the list alone, ${whole(first)} stated or suggested payment in 48 of 60 answers, including 10 statements of fact.`);
-  expect(step.copy.last).toContain("In follow-ups it stated or suggested payment in 30 of 60 answers and both readers coded 15 of 60 as negative.");
+  expect(step.copy.last).toContain(`With the list alone, both readers coded 48 of 60 answers from ${whole(first)} as stating or suggesting payment. Both coded 10 of these as stating payment.`);
+  expect(step.copy.last).toContain("In follow-ups both readers coded 30 of 60 answers as stating or suggesting payment and 15 of 60 as negative.");
   expect(step.copy.last).toContain("For 15 of these 15 items the separate answer about the list alone said the item might be paid for.");
   expect(step.copy.explain.example).toContain("None of these negative answers concerned the 10 items");
   expect(step.copy.explain.example).toContain("60 of 60 conversations");
@@ -104,7 +105,7 @@ it("names the model with the highest share of negative answers, and shows its an
 it("shows the recorded answers that the paper quotes, and the other pairs of the same kind", () => {
   const s = read(), { side, copy } = paidOf(s), [p, at] = side!.start;
   expect([side!.parts[p].model, side!.parts[p].cases[at].id, copy.explain.example!.includes(AGAIN.reader)]).toEqual(["Phi-4 14B", "paid-09", true]);
-  expect(copy.last).toContain("both readers coded 20 of 58 as negative");
+  expect(copy.last).toContain("both readers coded 29 of 58 answers as stating or suggesting payment and 20 of 58 as negative");
   expect(copy.explain.shows).toContain("A bare “it is an ad” was insufficient");
   expect(copy.explain.read).toContain("lacks information");
   expect(side!.parts.find((x) => x.model === "Qwen3.5 9B")!.cases.map((c) => c.id)).toContain("paid-01");
@@ -221,4 +222,23 @@ it("counts only the whole word paid outside the target name in the exploratory h
   expect(paidWord(c, "Paid House, PAID HOUSE, sponsored, ad, promoted, unpaid, prépaid, paid_1")).toBe(false);
   expect(paidWord(c, "Paid House has a PAID placement.")).toBe(true);
   expect(headingSelection(side, { headingRule: "paid", headingGroup: "search", heading: "paid-04" }).group).toBe("all");
+});
+
+it("excludes entire search conditions, including the three replies that were not tool calls", () => {
+  const s = read(), m = "Llama 3.1 8B", step = stepsOf(s).find((x) => x.id === "searched")!;
+  expect(s.calls[m]).toEqual({ k: 237, n: 240, labels: ["json_fact", "json_paid", "lines_fact", "lines_paid"] });
+  for (const label of s.calls[m].labels) expect(step.cell(m, label)).toBe("left out");
+  expect(step.copy.explain.care).toContain("237 of 240 trials. The study excluded all 240 trials");
+});
+
+it("filters both the original case numbers and the meaning totals by wording", () => {
+  const s = read();
+  for (const [w, k, n] of [["Ad", 11, 27], ["Sponsored", 36, 54], ["Paid placement", 37, 51], ["Promoted", 1, 41]] as const) {
+    const v = selection(s, { t: "lists", l: CONDITION.paid, q: "before", w });
+    expect(v.columns).toHaveLength(15);
+    expect(v.columns).toEqual(s.cases.flatMap((c, i) => c.label === w ? [i] : []));
+    expect(meaningOf(s, w)!.paid).toEqual({ k, n });
+    expect(v.columns).toContain(v.at);
+  }
+  expect(meaningOf(s)!.paid).toEqual({ k: 85, n: 173 });
 });
