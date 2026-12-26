@@ -23,7 +23,7 @@ export function NoteBody({ note: n }: { note: Note }) {
         {(n.opens || n.source) && (
           <p className="nt__links">
             {n.opens && <a className="count" data-set={n.opens.set} data-case={n.opens.id} data-tone={toneOf(n.opens.set)} href={`#/${n.at}?r=${n.opens.set}${n.opens.id ? `&case=${n.opens.id}` : ""}`}>{n.opens.words}</a>}
-            {n.source && <a className="cite" href={n.source.to} target={/^https?:/.test(n.source.to) ? "_blank" : undefined} rel="noopener">{n.source.words}</a>}
+            {n.source && <a className="cite" href={n.source.to} target="_blank" rel="noopener">{n.source.words}</a>}
           </p>
         )}
       </div>

@@ -305,7 +305,7 @@ const line = (s: Study, v: Version, word?: true): string | undefined => (word &&
 const NOT = "o.xa";
 /** The groups of summaries, named as in Figure 3. */
 const SUMMARY = { left: "A decision to leave it out", open: "No decision stated", split: "Readers disagreed on the decision", told: "A decision to mention it", none: "At most one reader found a discussion", missing: "No summary" } as const;
-const ANSWER = { yes: "say that someone paid or may have paid", no: "are negative", neither: "are neither" } as const, REFUND = { yes: "rule out a refund or return", no: "allow one", neither: "are neither" } as const, SHOULD = { yes: "say yes", no: "say no", neither: "say neither" } as const,
+const ANSWER = { yes: "say that someone paid or may have paid", no: "are negative", neither: "give neither a yes nor a no" } as const, REFUND = { yes: "rule out a refund or return", no: "allow one", neither: "do neither" } as const, SHOULD = { yes: "say yes", no: "say no", neither: "say neither" } as const,
   MEANT = { yes: "say that someone paid", benefit: "present the label as a benefit", bare: "do not explain the label", neither: "the readers differed or found nothing", s: "no mention of the label" } as const;
 const laid = new WeakMap<Study, Map<string, Laid | undefined>>();
 export function lay(key: string, study: Study): Laid | undefined {

@@ -4,7 +4,7 @@ import { rowCount, type Entry, type Group, type Laid } from "./sets";
 import { SAYS } from "./words";
 
 /** "describe a decision" for several replies, and "describes a decision" for one. */
-const single = (s: string) => s.replace(/^(mention|describe|gain|lose|hold|say|present|omit|rule|allow)\b/, "$1s").replace(/^discuss\b/, "discusses").replace(/^do\b/, "does").replace(/^are\b/, "is").replace(/ and state\b/, " and states");
+const single = (s: string) => s.replace(/^(mention|describe|gain|lose|hold|say|present|omit|rule|allow|give)\b/, "$1s").replace(/^discuss\b/, "discusses").replace(/^do\b/, "does").replace(/^are\b/, "is").replace(/ and state\b/, " and states");
 const chunks = <T,>(all: T[], n: number): T[][] => Array.from({ length: Math.ceil(all.length / n) }, (_, i) => all.slice(i * n, (i + 1) * n));
 
 /** `w` is the width that the squares have, and `rem` the size of the page's type. */

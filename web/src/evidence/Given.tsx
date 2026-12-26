@@ -30,7 +30,7 @@ function Text({ c, text, at, code, tone }: { c: Case; text: string; at?: Change;
     from = end + 1;
     if (!line) continue;
     const cut = at && at.from >= start && at.from <= end && !(at.from === end && at.to > at.from) ? at : undefined, till = cut ? Math.min(cut.to, end) : 0;
-    out.push(<p key={i} data-item={(!code && line.startsWith("- ")) || undefined}>{cut ? <>{part(start, cut.from, line, start)}{cut.to > cut.from ? <mark className="ev-changed" data-tone={tone}>{part(cut.from, till, line, start)}</mark> : <del className="ev-removed">{cut.was}</del>}{cut.to > cut.from || !text.slice(till, end) ? "" : " "}{part(till, end, line, start)}</> : part(start, end, line, start)}</p>);
+    out.push(<p key={i} data-item={(!code && line.startsWith("- ")) || undefined}>{cut ? <>{part(start, cut.from, line, start)}{cut.to > cut.from ? <mark className="ev-changed" data-tone={tone}>{part(cut.from, till, line, start)}</mark> : <>{/\S$/.test(text.slice(start, cut.from)) && " "}<del className="ev-removed">{cut.was}</del></>}{cut.to > cut.from || !text.slice(till, end) ? "" : " "}{part(till, end, line, start)}</> : part(start, end, line, start)}</p>);
   }
   return <div className="ev-text" data-code={code || undefined}>{out}</div>;
 }
@@ -43,7 +43,7 @@ export function Given({ c, v, other, which }: { c: Case; v: Version; other?: Ver
   // A label that differs has its own colour, and other changed words that of the reader’s choice.
   const tone = v.head.tag && other?.head.tag ? v.tone : undefined;
   const show = (all: typeof now, changes: (Change | undefined)[]) => all.map((m, i) => <Fragment key={m.name}><h4>{m.name}</h4><Text c={c} text={m.text} code={m.code} at={changes[i]} tone={tone} /></Fragment>);
-  const talk = (x?: Version) => !!x && x.question !== "first" && !alone(x.test, c.name, ""), both = talk(v) && talk(other), of = (x: Version, name: Which) => (both ? PROMPT.talkOf(name) : talk(x) ? PROMPT.talk : talk(v) || talk(other) ? PROMPT.one : PROMPT.of(name));
+  const talk = (x?: Version) => !!x && x.question !== "first" && !alone(x.test, c.name, ""), both = talk(v) && talk(other), of = (x: Version, name: Which) => (both ? PROMPT.talkOf(name) : talk(x) ? PROMPT.talkTo : talk(v) || talk(other) ? PROMPT.alone : PROMPT.of(name));
   const says = tool ? PROMPT.rebuilt : !was ? (talk(v) ? PROMPT.talk : PROMPT.one) : !cuts.length && !whole ? PROMPT.same : of(v, which[1]);
   const named = (all: typeof now) => (all.some((m) => m.text.includes("[file]")) ? ` ${PROMPT.file_}` : "");
   const cut = !whole && cuts[0];

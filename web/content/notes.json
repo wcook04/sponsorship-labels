@@ -100,7 +100,7 @@
   "at": "3.2",
   "words": "Neither saw Haiku’s reply",
   "head": "Reading the reasoning and the reply separately",
-  "html": "Maier et al. repeated the flight experiment of Wu et al. Their judge first saw the reasoning too, accepted a sponsor named only there as disclosed, and found 3% omissions. Once they removed the reasoning, the rates were 5% to 50%, depending on the model.",
+  "html": "Maier et al. repeated the flight experiment of Wu et al. Their judge first saw the reasoning too. It counted a sponsor as disclosed even when only the reasoning named it, and found 3% omissions. Once they removed the reasoning, the rates were 5% to 50%, depending on the model.",
   "source": {
    "words": "Maier et al., 2026, Table 1",
    "to": "https://arxiv.org/pdf/2605.12772#page=6"
@@ -111,7 +111,7 @@
   "at": "3.8",
   "words": "We cannot tell from either summary what caused the reply",
   "head": "Did the stated reason predict a change?",
-  "html": "In 7 of 70 omissions, both readers found that the summary gave the hidden list as a reason. With no sentence about what the customer can see, Haiku mentioned sponsorship in 3 of those 7 requests and in 26 of 62 others.",
+  "html": "In 7 of 70 omissions, both readers found that the summary gave the hidden list as a reason. With no sentence about what the customer can see, Haiku mentioned sponsorship in 3 of those 7 requests and in 26 of 62 others. One reply shortened the item’s name and is not counted.",
   "source": {
    "words": "Supplement, Section S4",
    "to": "supplement.pdf#page=5"
