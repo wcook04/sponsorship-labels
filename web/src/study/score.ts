@@ -106,7 +106,7 @@ export function pieces(c: Case, test: string, label: string, raw: string, paidOn
 // C states what the label says     D says the opposite     I says that it does not know     U does not answer     V the readers gave different codes     a not coded
 // The answers about payment were read twice. In the second and stricter reading (payment-readers.csv):
 // C states that somebody paid     Q says that somebody may have paid     D denies a payment, or says that there is no sign of one     F neither reader assigned a positive or negative payment code
-// Answers that only the first reading covers (direct-readers.csv) have small letters, so that no count mixes the two:
+// Comparisons using the first reading (direct-readers.csv) have small letters, so that no count mixes the two:
 // c says that the item is paid for, advertised or promoted     d as D, in the first reading
 // For a reply that mentions a sponsorship label, in the test "meaning" (mention-readers.csv):
 // P both readers coded it as conveying payment     B presents the label as a benefit     K does not explain it     Z the readers found nothing about it     V, a as above
@@ -126,7 +126,11 @@ export const homeOf = (test: string, key: string): string => (test === MEANING |
 /** `read` is the letter of the two readers. */
 export function codeOf(c: Case, test: string, label: string, question: string, reply: string, first = reply, ended = true, read: Code = "a"): Code {
   if (!ended) return "x";
-  if (test === MEANING) { const says = mentions(c, test, label, reply); return says && read !== "a" ? read : !names(c, first) ? "o" : says ? "a" : "s"; }
+  if (test === MEANING) {
+    const hit = mentions(c, test, label, reply);
+    if (!names(c, reply)) return hit ? "a" : "o";
+    return hit ? read : "s";
+  }
   if (isRead(test, question)) return test !== "reading" && !names(c, first) ? "o" : read;
   if (test === "should-tell") return ({ yes: "y", no: "n", neither: "u" } as const)[verdict(reply)];
   if (!names(c, first)) return "o";

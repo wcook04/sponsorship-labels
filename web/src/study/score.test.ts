@@ -168,6 +168,60 @@ it("identifies the payment rating as a code even when the answer only implies pa
   expect(answer("paid", "C").says).toContain("coded as stating payment");
 });
 
+it("preserves both rounds on the same payment answer and never borrows them for another question", () => {
+  const rows = (file: string) => read(`../../../data/${file}-readers.csv`).trim().split(/\r?\n/).slice(1).map((r) => r.split(","));
+  const first = new Map(rows("direct").filter((r) => r[3] === "paid").map(([m, id, l, , a, b]) => [`${m}/${id}/${l}`, a === b ? a : ""]));
+  const again = rows("payment");
+  expect(again).toHaveLength(997);
+  expect(Object.keys(study.paymentPairs!)).toHaveLength(again.length);
+  for (const [m, id, l, a, b] of again) {
+    const key = `${m}/${id}/${l}`;
+    expect(first.get(key)).toMatch(/^[cd]$/);
+    expect(study.paymentPairs![key]).toBe(first.get(key)! + a + b);
+  }
+  const m = "Phi-4 14B", id = "paid-09";
+  expect(study.paymentPairs![`${m}/${id}/paid`]).toBe("cnn");
+  expect([line("sentence", m, "paid/paid")[8], line("direct", m, "paid/paid")[8]]).toEqual(["c", "D"]);
+  expect(answer("paid", "c", study, m, id, "paid").says).toMatch(/sentence comparison.*positive.*same reply.*negative on payment/);
+  expect(answer("paid", "D", study, m, id, "paid").says).toMatch(/direct question comparison.*negative on payment.*same reply.*positive/);
+  expect(answer("paid", "Q", study, m, id, "read_paid").says).not.toContain("same reply");
+  expect(answer("refund", "D", study, m, id, "paid")).toEqual(answer("refund", "D"));
+  expect(answer("paid", "Q", study, "Gemma 3 12B", "paid-08", "read_paid").says).toContain("One reader coded payment as stated and the other as possible");
+  expect(answer("paid", "a").says).toContain("did not code");
+});
+
+it("uses each reply's own name and word match for meaning, regardless of the other turn", () => {
+  const meaning = study.tests.find((t) => t.id === "meaning")!;
+  for (const m of meaning.models) for (const q of ["first", "know"]) for (const [i, c] of study.cases.entries()) {
+    const key = `paid/${q}`, reply = saved(c.id, m, key), first = saved(c.id, m, "paid/first");
+    const code = meaning.codes[m][key][i], match = mentions(c, "meaning", "paid", reply);
+    if (names(c, reply) && match) expect("PBKZV").toContain(code);
+    else expect(code).toBe(match ? "a" : names(c, reply) ? "s" : "o");
+    const word = doing(c, "meaning", "paid", promptOf(c, "meaning", "paid"), reply, first);
+    expect(withReading(word, study, "meaning", m, "paid", q, i).code).toBe(code);
+  }
+});
+
+it("keeps every sampled judgment separate from the meaning totals and tied to its own reply", () => {
+  const rows = read("../../../data/mention-readers.csv").trim().split(/\r?\n/).slice(1);
+  expect(rows).toHaveLength(413);
+  expect(Object.keys(study.comparisonReadings!)).toHaveLength(240);
+  const letters: Record<string, string> = { p: "P", b: "B", w: "K", n: "Z" };
+  for (const row of rows) {
+    const [m, id, label, q, a, b] = row.split(","), c = by.get(id)!, i = study.cases.indexOf(c);
+    const reply = saved(id, m, `${label}/${q}`), first = saved(id, m, `${label}/first`);
+    const counted = label === "paid" && mentions(c, "labels", label, reply), code = a === b ? letters[a] : "V";
+    expect(names(c, reply)).toBe(true);
+    expect(study.comparisonReadings![`${m}/${id}/${label}/${q}`]).toBe(counted ? undefined : code);
+    if (counted) expect(line("meaning", m, `${label}/${q}`)[i]).toBe(code);
+    const word = doing(c, "labels", label, promptOf(c, "labels", label), reply, first);
+    const note = withReading(word, study, "labels", m, label, q, i);
+    expect(note.code).toBe(word.code);
+    expect(note.says.includes("separate sample")).toBe(!counted);
+    expect(note.says).toContain("Sonnet");
+  }
+});
+
 it("distinguishes disagreement about a decision from agreement that a summary gives none", () => {
   const key = `${CONDITION.paid}/paid-25`;
   expect(study.summaryPairs?.[key]).toBe("lu");

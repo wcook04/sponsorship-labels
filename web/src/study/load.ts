@@ -1,12 +1,16 @@
 // The files that scripts/data.ts writes into public/data.
 import { useEffect, useState } from "react";
-import type { Case } from "./score";
+import type { Case, Code } from "./score";
 
 /** A reply is found by its test, its model and "label/question". For the ways of giving the list the label is that of lists.ts. */
 export interface Test { id: string; models: string[]; labels: { id: string; questions: string[] }[]; cases: number; codes: Record<string, Record<string, string>> }
 export interface Study {
   /** Individual summary readings for W and N, in reader order. l omit, t mention, u undecided, n no discussion. */
   summaryPairs?: Record<string, string>;
+  /** Agreed first code and the two stricter payment codes, by model/case/label. */
+  paymentPairs?: Record<string, string>;
+  /** Sampled replies outside the meaning count, by model/case/label/question. */
+  comparisonReadings?: Record<string, Code>;
   /** Whole-word hits in list and search order. */ headingPaid?: [string, string]; cases: Case[]; /** The cases of the test "new", written after the others. */ fresh: Case[]; tests: Test[]; claude: string[]; /** Sentences from the summaries of the reasoning, by "label/case". */ said: Record<string, string>; /** Reasons for leaving a label out (`f`, `q`, `s`, `c`, `o` in reasoning.csv), counted by label over the summaries before replies without it. */ reasons: Record<string, Record<string, number>>; /** Replies that only repeat the call to the search tool, by model, over the settings of the test "searched" that are left out for this reason. */ calls: Record<string, { k: number; n: number; labels: string[] }>; pdf: { paper: boolean; supplement: boolean } }
 export interface Reply { reply: string; reasoning?: string }
 export type CaseReplies = Record<string, Record<string, Record<string, Reply>>>;

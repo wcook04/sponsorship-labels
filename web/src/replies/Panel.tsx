@@ -19,7 +19,7 @@ export function Panel({ study, v, onStep }: { study: Study; v: View; onStep(by: 
   // An answer to a direct question has the code of the two readers. The other replies are judged by their words.
   const code = v.codes(v.model)[v.at] as Code, coded = isRead(v.test.id, v.question), alone = v.test.id === "reading";
   const describe = (text: string, question: string): Doing => {
-    if (question !== "first" && coded && code !== "o") return answer(question, code);
+    if (question !== "first" && coded && code !== "o") return answer(question, code, study, v.model, c.id, v.label);
     const plain = doing(c, v.test.id, v.label, p, text, first?.reply ?? text, question !== v.question || ended);
     return withReading(plain, study, v.test.id, v.model, v.label, question, v.at);
   };

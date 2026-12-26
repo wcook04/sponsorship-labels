@@ -5,7 +5,7 @@ import { ASK, AXIS, CODE, FRONT, HEADINGS, of, percent, REPLIES, SIDE } from "..
 import { useNarrow } from "../phone";
 import { choose, toReplies, type Query } from "../router";
 import { HEADING_GROUPS, type HeadingGroup, type HeadingPairs } from "../study/facts";
-import { ahead, useCase } from "../study/load";
+import { ahead, useCase, useStudy } from "../study/load";
 import { promptOf, readingOf, toneOf } from "../study/prompt";
 import { homeOf, isRead, type Case, type Code, type Share } from "../study/score";
 import { answer, Bubble, Does, doing, Mark, Reply, Tag } from "../talk/parts";
@@ -68,6 +68,7 @@ function PairChart({ groups, paid }: { groups: HeadingPairs["groups"]; paid: boo
 
 /** The replies to the chosen case. They change together, once the new case is there. */
 export function Cards({ side, q }: { side: Side; q: Query }) {
+  const { data: study } = useStudy();
   const paid = paidFor(side, q), groups = paid?.groups ?? side.groups, selection = groups && headingSelection(side, q);
   const [p, at] = selection ? [0, selection.at] : chosen(side, q);
   const wanted = side.parts[p].cases[at], { data, id, failed } = useCase(wanted.id), Pick = useNarrow() ? Choice : Seg;
@@ -143,7 +144,7 @@ export function Cards({ side, q }: { side: Side; q: Query }) {
               {prompt.asked ? <Bubble who="study" name={REPLIES.study}>{REPLIES.reading(readingOf(c.name))}</Bubble> : part.question !== "first" && <Bubble who="customer" name={FRONT.customer}>{ASK[part.question]}</Bubble>}
               {it !== undefined && <>
                 <Bubble who="assistant" name={prompt.asked ? model : FRONT.assistant(model)}><Reply paidOnly={!!paid} c={c} test={test} label={label} tone={prompt.tone} text={it} read={isRead(test, part.question)} /></Bubble>
-                <Does is={paid && code !== "o" ? { code, says: code === "m" ? HEADINGS.paidYes : HEADINGS.paidNo } : isRead(test, part.question) && code !== "o" ? answer(part.question, code) : doing(c, test, label, prompt, it, text("first") ?? it)} p={prompt} />
+                <Does is={paid && code !== "o" ? { code, says: code === "m" ? HEADINGS.paidYes : HEADINGS.paidNo } : isRead(test, part.question) && code !== "o" ? answer(part.question, code, study, model, c.id, label) : doing(c, test, label, prompt, it, text("first") ?? it)} p={prompt} />
               </>}
               <a href={toReplies({ t: test, l: label, q: !groups && part.question === "first" ? undefined : part.question, m: model, c: c.id })} aria-label={`${paid ? HEADINGS.paidOpen : SIDE.open}, ${name}${groups ? ` ${c.id}` : ""}`}>{paid ? HEADINGS.paidOpen : SIDE.open}</a>
             </article>

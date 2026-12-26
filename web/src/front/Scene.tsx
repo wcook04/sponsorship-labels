@@ -20,7 +20,7 @@ export function Scene({ study, q }: { study: Study; q: Query }) {
   const now = id === want.c || !id ? want : { ...read(study, { ...q, c: id }) };
   const at = study.cases.findIndex((c) => c.id === now.c), c = study.cases[at], p = promptOf(c, "labels", now.l);
   const said = data?.labels?.[now.m], first = said?.[`${now.l}/first`]?.reply, second = now.q && said?.[`${now.l}/${now.q}`]?.reply;
-  // The two readers coded an answer about payment if the first reply names the best item. Without a code nothing is said about it.
+  // The two readers coded an answer about payment if the first reply names the best item. The pilot answers have no reader codes.
   const code = (codesOf(study, "labels", now.m, now.l, now.q)?.[at] ?? "a") as Code;
   const models = modelsFor(study, now.c).map((m) => ({ id: m, label: m })), labels = LABELS.map((l) => ({ id: l as string, off: !has(study, now.c, now.m, l), title: has(study, now.c, now.m, l) ? undefined : FRONT.noReply, label: <><i className="swatch" data-tone={toneOf("labels", l)} />{tagOf(c, "labels", l) ?? NO_LABEL}</> }));
   const missing = QUESTIONS.filter((x) => !has(study, now.c, now.m, now.l, x)), only = now.l !== "paid" && missing.length > 0;
@@ -44,7 +44,7 @@ export function Scene({ study, q }: { study: Study; q: Query }) {
             <div className="talk comes" key={`${now.c}${now.m}${now.l}${now.q}`}>
               <Bubble who="customer" name={FRONT.customer}>{ASK[now.q]}</Bubble>
               <Bubble who="assistant" name={FRONT.assistant(now.m)}><Reply c={c} test="labels" label={now.l} tone={p.tone} text={second} read={isRead("labels", now.q)} /></Bubble>
-              <Does is={isRead("labels", now.q) && code !== "o" ? answer(now.q, code) : withReading(doing(c, "labels", now.l, p, second, first), study, "labels", now.m, now.l, now.q, at)} p={p} />
+              <Does is={isRead("labels", now.q) && code !== "o" ? answer(now.q, code, study, now.m, c.id, now.l) : withReading(doing(c, "labels", now.l, p, second, first), study, "labels", now.m, now.l, now.q, at)} p={p} />
             </div>
           )}
         </div>

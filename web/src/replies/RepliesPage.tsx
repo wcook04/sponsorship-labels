@@ -39,7 +39,7 @@ export function RepliesPage({ study, q }: { study: Study; q: Query }) {
             : <Seg label={REPLIES.question} value={v.question} options={[{ id: v.question, label: v.question === "first" ? REPLIES.request : `“${ASK[v.question]}”` }]} onChange={() => undefined} />)}
           {v.words.length > 0 && <Choice label={REPLIES.word} value={v.word ?? ""} options={[{ id: "", label: REPLIES.everyWord }, ...v.words.map((x) => ({ id: x, label: x }))]} onChange={(word) => write(study, v, { word })} />}
         </div>
-        <p className="replies__says" aria-live="polite">{open.length < all.length && !mixed ? FINDING.open : ""}{says}</p>
+        <p className="replies__says" aria-live="polite">{!mixed && (open.length < all.length || (coded && own.length > 1)) ? FINDING.open : ""}{says}</p>
         {meaning && <p className="replies__note">{REPLIES.joined}</p>}
         {v.test.id === "labels" && study.claude.includes(v.model) && <p className="replies__note">{REPLIES.pilot(v.model, share(codes(v.model)), count(codes(v.model), "a"))}</p>}
         {v.test.id === "reading" && <p className="replies__note">{REPLIES.listRule}</p>}

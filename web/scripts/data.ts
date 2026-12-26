@@ -55,9 +55,13 @@ const readers = (file: string, letters: Record<string, Code>) => new Map(table(f
 const answers = readers("direct-readers", { c: "C", d: "D", i: "I", u: "U" }), meanings = readers("mention-readers", { p: "P", b: "B", w: "K", n: "Z" });
 /** The second and stricter reading of the answers about payment, as `payment` in scoring.py counts it, and the models and labels that it covers. */
 const strict = new Map<string, Code>(), covered = new Set<string>();
+const paymentPairs: Record<string, string> = {};
 for (const r of table("payment-readers")) {
   const both = r.reader_1 + r.reader_2;
   if (!/^[ymano]{2}$/.test(both)) throw new Error(`payment-readers.csv: ${r.model}, ${r.case} has another code`);
+  const key = `${r.model}/${r.case}/${r.label}`, first = answers.get(`${key}/paid`);
+  if (first !== "C" && first !== "D") throw new Error(`No agreed first reading for ${key}`);
+  paymentPairs[key] = first.toLowerCase() + both;
   strict.set(`${r.model}/${r.case}/${r.label}`, both === "yy" ? "C" : /^[ym]+$/.test(both) ? "Q" : both === "nn" ? "D" : /^[ao]+$/.test(both) ? "F" : "V");
   covered.add(`${r.model}/${r.label}`);
 }
@@ -126,6 +130,14 @@ for (const f of readdirSync(`${out}/cases`)) if (!by.has(f.slice(0, -5))) rmSync
 // The site serves the same PDFs as the repository.
 for (const [from, to] of [["report", "paper"], ["supplement", "supplement"]]) copyFileSync(at(`../../paper/${from}.pdf`), at(`../public/${to}.pdf`));
 const study: Study = { cases, fresh, tests, claude: claudes, said: Object.fromEntries(table("reasoning-sentences").map((r) => [`${wayId({ label: r.label })}/${r.case}`, r.text])), reasons, calls, summaryPairs, pdf: { paper: existsSync(at("../public/paper.pdf")), supplement: existsSync(at("../public/supplement.pdf")) } };
+// The readers also saw a sample of other replies. Keep their codes out of the meaning totals.
+study.paymentPairs = paymentPairs;
+const meaning = tests.find((t) => t.id === MEANING);
+study.comparisonReadings = Object.fromEntries([...meanings].filter(([key]) => {
+  const [model, id, label, question] = key.split("/");
+  const code = meaning?.codes[model]?.[`${label}/${question}`]?.[by.get(id)!];
+  return !code || !"PBKZV".includes(code);
+}));
 // Reuse the original name exclusions and derive the narrower rule from the same first replies.
 const facts = factsOf(study);
 if (facts?.headings) {
