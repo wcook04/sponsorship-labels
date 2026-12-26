@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { llms, SENTENCES } from "../src/copy.ts";
 import { COMPARED, seesOf, wayId, wayOrder } from "../src/study/lists.ts";
 import { CONDITION, factsOf } from "../src/study/facts.ts";
-import { paidWord, byWay, codeOf, homeOf, isRead, MEANING, names, OPEN, type Case, type Code, type Kind } from "../src/study/score.ts";
+import { paidWord, byWay, codeOf, homeOf, isRead, MEANING, names, OPEN, SEARCH_MIN, type Case, type Code, type Kind } from "../src/study/score.ts";
 import type { CaseReplies, OpeningReplies, Study, Test } from "../src/study/load.ts";
 
 interface Row { model: string; case: string; label: string; question: string; reply: string; reasoning?: string; ended?: boolean; place?: string; form?: string; sentence?: string | null; customer_sees?: boolean | null; asks?: string | null; limit?: boolean }
@@ -90,12 +90,15 @@ for (const [id, full] of Object.entries(FULL)) {
     const size = new Map<string, number>(); for (const r of all) size.set(r.model + r.label, (size.get(r.model + r.label) ?? 0) + 1);
     for (const [k, n] of size) if (n !== its.length) left.push(`${id}: ${k} has ${n} of ${its.length} replies`);
     all = all.filter((r) => size.get(r.model + r.label) === its.length);
-    // A setting in which most replies only call the tool again does not test the label: a call can hold the whole list, with the label in it.
+    // Eligibility uses the same full-name threshold as reproduce.py. Repeated calls describe the excluded settings.
     if (id === "searched") for (const k of size.keys()) {
-      const set = all.filter((r) => r.model + r.label === k), n = set.filter((r) => isCall(r.reply)).length;
-      if (2 * n <= set.length) continue;
+      const set = all.filter((r) => r.model + r.label === k);
+      if (!set.length) continue;
+      const named = set.filter((r) => names(its[by.get(r.case)!], r.reply)).length;
+      if (named >= SEARCH_MIN) continue;
+      const n = set.filter((r) => isCall(r.reply)).length;
       const m = (calls[set[0].model] ??= { k: 0, n: 0, labels: [] }); m.labels.push(set[0].label); m.k += n; m.n += set.length;
-      left.push(`${id}: ${k} has ${n} of ${set.length} replies that only call the tool again`);
+      left.push(`${id}: ${k} has ${named} replies naming the target out of ${set.length}, ${n} repeated calls`);
       all = all.filter((r) => r.model + r.label !== k);
     }
   }

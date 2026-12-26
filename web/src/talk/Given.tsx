@@ -8,7 +8,7 @@ import { Tag } from "./parts";
 import "./given.css";
 
 /** The list as text, with the label in brackets drawn as a tag, or as the lines of a JSON file. */
-function List({ c, id }: { c: Case; id: string }) {
+export function List({ c, id }: { c: Case; id: string }) {
   const w = wayOf(id), text = listOf(c, id), tone = toneOf("lists", id);
   if (w.form === "brackets") return (
     <ul className="given__list" data-form="brackets">

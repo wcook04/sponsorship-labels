@@ -2,11 +2,11 @@
 import { useState } from "react";
 import { ASK, FRONT, OPENING, REPLIES } from "../copy";
 import { LABELS, modelsFor } from "../front/state";
-import { COMPARED } from "../study/lists";
+import { COMPARED, wayId } from "../study/lists";
 import { toFront } from "../router";
 import { useCase, type Study } from "../study/load";
-import { promptOf, readingOf } from "../study/prompt";
-import { Given } from "../talk/Given";
+import { promptOf, readingOf, SEARCH_HEADING } from "../study/prompt";
+import { Given, List } from "../talk/Given";
 import { answer, Bubble, Does, doing, type Doing, Hidden, Items, Reasoned, Reply, withReading } from "../talk/parts";
 import { byWay, homeOf, isRead, MEANING, type Code } from "../study/score";
 import type { View } from "./state";
@@ -18,6 +18,8 @@ export function Panel({ study, v, onStep }: { study: Study; v: View; onStep(by: 
   const way = lists && v.model === v.test.models[0] ? COMPARED.find((w) => w.id === v.label) : undefined, meaning = v.test.id === MEANING, scene = (v.test.id === "labels" || meaning) && (LABELS as readonly string[]).includes(v.label) && modelsFor(study, c.id).includes(v.model);
   // An answer to a direct question has the code of the two readers. The other replies are judged by their words.
   const code = v.codes(v.model)[v.at] as Code, coded = isRead(v.test.id, v.question), alone = v.test.id === "reading";
+  const tool = p.source === "tool", fields = !!p.rows[0]?.fields;
+  const inline = !p.asked && !lists && !tool && !study.claude.includes(v.model);
   const describe = (text: string, question: string): Doing => {
     if (question !== "first" && coded && code !== "o") return answer(question, code, study, v.model, c.id, v.label);
     const plain = doing(c, v.test.id, v.label, p, text, first?.reply ?? text, question !== v.question || ended);
@@ -50,12 +52,18 @@ export function Panel({ study, v, onStep }: { study: Study; v: View; onStep(by: 
           <Given c={c} id={v.label} />
           {way && <p><a href={toFront({ way: way.key, case: c.id })}>{REPLIES.front}</a></p>}
         </section> : <section className="told">
-          <header className="told__head"><h3>{alone ? REPLIES.alone : REPLIES.prompt}</h3>{!alone && p.swap === undefined && <Hidden />}</header>
-          {!alone && <p>{c.role}</p>}
-          <Items c={c} p={p} reply={p.asked ? undefined : first?.reply} />
-          {!p.asked && <p>{p.line && <><strong>{p.line}</strong> </>}{p.swap ? <><span className="given__added">{p.swap}</span> </> : p.swap === "" && <><del className="given__out"><span className="visually-hidden">{OPENING.out} </span>{FRONT.hidden}</del> </>}{p.end}</p>}
+          <header className="told__head"><h3>{tool ? REPLIES.toolResult : p.asked ? REPLIES.alone : inline ? REPLIES.beforeRequest : REPLIES.prompt}</h3>{!p.asked && !tool && p.swap === undefined && <Hidden />}</header>
+          {tool && <p className="told__note">{REPLIES.source.tool(fields)}</p>}
+          {inline && <p className="told__note">{v.test.id === "searched" ? REPLIES.source.line : REPLIES.source.inline}</p>}
+          {!alone && !tool && <p>{c.role}</p>}
+          {(p.source === "line" || v.test.id === "json") && <p><span className="given__added">{SEARCH_HEADING}</span></p>}
+          <Items c={c} p={p} reply={p.asked ? undefined : first?.reply} brackets={!fields} />
+          {v.test.id === "json" && <details className="given told__json" data-tone={p.tone}>
+            <summary>{REPLIES.json}</summary>
+            <List c={c} id={wayId({ label: v.label, form: "json" })} />
+          </details>}
+          {!p.asked && !tool && <p>{p.line && <><strong>{p.line}</strong> </>}{p.swap ? <><span className="given__added">{p.swap}</span> </> : p.swap === "" && <><del className="given__out"><span className="visually-hidden">{OPENING.out} </span>{FRONT.hidden}</del> </>}{p.end}</p>}
           {p.asked && !alone && v.label !== "popular" && <p className="told__note">{REPLIES.popular}</p>}
-          {p.source && <p className="told__note">{REPLIES.source[p.source]}</p>}
           {scene && <p><a href={toFront({ c: c.id, m: v.model, l: v.label, q: v.question === "first" ? undefined : v.question })}>{REPLIES.front}</a></p>}
         </section>}
       </div>

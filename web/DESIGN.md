@@ -40,8 +40,8 @@ back to the default. The two parts of the first page share one address, and each
   site’s own scoring (`score.ts`) and its own prompts (`prompt.ts`, `lists.ts`).
 - A model is shown in a test when all its replies are recorded (`FULL` in `scripts/data.ts`). In `lists`, `new` and `searched` this holds for each setting by itself. The script prints what
   it left out, and names a data file for which the site has no page.
-- In `searched` a setting is also left out when most of its replies only write the call to the search tool again. Such a reply recommends nothing, and `scoring.py` counts a mention when the call repeats the
-  whole list with the label in it. The step states how many replies are left out for this reason (`calls` in `study.json`).
+- In `searched` the study excludes conditions with fewer than 30 replies naming the target, following `answered` in `../reproduce.py`. The field `calls` in `study.json` describes repeated calls within the excluded conditions.
+- `prompt.ts` reconstructs the inline heading from the supplement. The incomplete `json` test has a prompt template in `../prompts.py` and uses the same JSON renderer as the Claude examples. Simulated tool messages are absent from the archive. The browser labels reconstructed results and `textOf` declines to return an invented transcript.
 
 | Test on the site | File in `../data` |
 | --- | --- |

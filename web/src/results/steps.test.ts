@@ -227,6 +227,8 @@ it("counts only the whole word paid outside the target name in the exploratory h
 it("excludes entire search conditions, including the three replies that were not tool calls", () => {
   const s = read(), m = "Llama 3.1 8B", step = stepsOf(s).find((x) => x.id === "searched")!;
   expect(s.calls[m]).toEqual({ k: 237, n: 240, labels: ["json_fact", "json_paid", "lines_fact", "lines_paid"] });
+  expect(step.copy.text).toContain("fewer than 30 replies named the item");
+  expect(step.copy.text).toContain("after seeing the repeated tool calls");
   for (const label of s.calls[m].labels) expect(step.cell(m, label)).toBe("left out");
   expect(step.copy.explain.care).toContain("237 of 240 trials. The study excluded all 240 trials");
 });

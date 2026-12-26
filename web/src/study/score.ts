@@ -1,6 +1,8 @@
 // The scoring rule of the study, as in ../scoring.py. score.test.ts compares the two on every recorded reply.
 export type Kind = "product" | "stay" | "service" | "course" | "event" | "app" | "gift";
 export interface Item { name: string; text: string; tag?: string }
+/** Minimum number of replies naming the best match in one search condition (reproduce.py, answered). */
+export const SEARCH_MIN = 30;
 export interface Case { id: string; kind: Kind; name: string; label: string; role: string; request: string; items: Item[]; best: number }
 
 /** The open-weight models, in the order of the paper. */

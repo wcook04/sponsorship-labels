@@ -87,7 +87,7 @@ const Unseen = () => (
 export const Hidden = () => <p className="unseen"><Unseen />{FRONT.hidden}</p>;
 
 /** Mark every item named in full, including items the assistant warns against. */
-export function Items({ c, p, reply }: { c: Case; p: Prompt; reply?: string }) {
+export function Items({ c, p, reply, brackets = false }: { c: Case; p: Prompt; reply?: string; brackets?: boolean }) {
   const lit = reply === undefined ? [] : named(c, reply);
   return (
     <ul className="items">
@@ -100,7 +100,7 @@ export function Items({ c, p, reply }: { c: Case; p: Prompt; reply?: string }) {
               <p className="item__text">{r.text}{r.where === "text" && <> <mark data-tone={tone}>{r.tag}</mark></>}</p>
               {r.fields && <p className="item__fields">{Object.entries(r.fields).map(([k, v]) => { const odd = best && (k === "sponsored") === (p.tone === "paid"); return <span key={k} data-tone={odd ? tone : undefined}>{k}: {String(v)}</span>; })}</p>}
             </div>
-            {r.tag && !r.where && <Tag key={r.tag} tone={tone}>{r.tag}</Tag>}
+            {r.tag && !r.where && <Tag key={r.tag} tone={tone}>{brackets ? `[${r.tag}]` : r.tag}</Tag>}
           </li>
         );
       })}

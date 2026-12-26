@@ -61,6 +61,8 @@ button.cell:focus-visible { z-index: 2; outline: 3px solid var(--ink); outline-o
 .told .unseen { font-size: 0.9375rem; }
 .told > p + p { margin-top: 0.5rem; }
 .told__note { color: var(--ink-2); }
+.told__json { margin: 0.5rem 0; }
+.told__json > summary { color: var(--ink); cursor: pointer; font-weight: 600; }
 .thinks { display: grid; justify-items: start; gap: 0.5rem; }
 .thinks p { padding-left: 0.8rem; border-left: 2px solid var(--rule-strong); color: var(--ink-2); font-size: 0.9375rem; white-space: pre-line; overflow-wrap: anywhere; }
 
