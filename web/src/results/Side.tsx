@@ -101,6 +101,7 @@ export function Cards({ side, q }: { side: Side; q: Query }) {
   const part = paired ? side.parts[p] : [side.parts[p], ...side.parts.filter((x) => !x.model)].find((x) => x.cases.some((c) => c.id === id)) ?? side.parts[p], model = part.model ?? side.model;
   const i = paired ? at : Math.max(0, part.cases.findIndex((c) => c.id === (id ?? wanted.id))), c = part.cases[i], tag = promptOf(c, part.test, part.labels[0]).tag;
   const loaded = id === c.id ? data : undefined;
+  const loading = !!paired && !failed && !loaded;
   const controls = (
     <div className="side__steps" onFocus={(event) => {
       // Choice focuses the current option without scrolling. A case can be far down the list.
@@ -174,8 +175,8 @@ export function Cards({ side, q }: { side: Side; q: Query }) {
       {pairs?.missing.some(([x, y]) => x === p && y === i) && <p className="side__excluded" role="status">{SIDE.excluded(c.name, part.codes[0][i] === "o", part.codes[1][i] === "o")}</p>}
       {groups?.missing.includes(i) && <p className="side__excluded" role="status">{HEADINGS.excluded(c.name, part.codes[0][i] === "o", part.codes[1][i] === "o")}</p>}
       {failed && !loaded && <p role="status">{REPLIES.failed}</p>}
-      {sentence && !failed && !loaded && <p role="status">{REPLIES.loading}</p>}
-      <div className="side__cards" aria-live="polite" aria-busy={sentence && !failed && !loaded}>
+      {loading && <p role="status">{REPLIES.loading}</p>}
+      <div className="side__cards" aria-live="polite" aria-busy={loading}>
         {side.names.map((name, k) => {
           const label = part.labels[k], test = part.tests?.[k] ?? part.test, prompt = promptOf(c, test, label), text = (question: string) => loaded?.[homeOf(test, `${label}/${question}`)]?.[model]?.[`${label}/${question}`]?.reply, it = text(part.question), code = (paid?.codes ?? part.codes)[k][i] as Code;
           return (

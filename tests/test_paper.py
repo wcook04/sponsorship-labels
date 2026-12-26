@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "run")]
 import figures  # noqa: E402
 import predictions  # noqa: E402
+import prompts  # noqa: E402
 import reproduce  # noqa: E402
 import scoring as s  # noqa: E402
 import second_reader  # noqa: E402
@@ -118,6 +119,20 @@ class Results(unittest.TestCase):
             for suffix, value in zip(("Both", "Neither", "Pairs"), (expected[0], expected[3], expected[4])):
                 self.assertEqual(int(counts[prefix + "Unsaid" + suffix]), value)
 
+    def test_four_headings_above_the_same_lists(self):
+        rows = [r for r in s.load("claude-lists") if r["model"] == reproduce.HAIKU and r["label"] == "paid"
+                and r["place"] == "instructions" and r["customer_sees"] is False and r["asks"] is None and r["limit"]]
+        self.assertEqual(Counter(r["form"] for r in rows if r["sentence"] == s.SEARCH), {"brackets": 60, "json": 12})
+        for heading in (s.SEARCH, s.NEUTRAL, s.SEARCH_TWO, s.OWN):
+            cases = [r["case"] for r in rows if r["sentence"] == heading and r["form"] == "brackets"]
+            self.assertCountEqual(cases, s.CASES.keys())
+            for case in cases:
+                original = prompts.claude_message(case, "paid")
+                headed = prompts.claude_message(case, "paid", sentence=heading)
+                self.assertEqual(headed, original.replace("\n\n- ", f"\n\n{heading}\n- ", 1))
+        tool, staff = (s.received(reproduce.HAIKU, sentence=h) for h in (s.SEARCH_TWO, s.OWN))
+        self.assertEqual(s.compare(tool, staff)[:5], (34, 24, 60, 11, 1))
+
     def test_names_and_sponsorship_in_the_four_heading_replies(self):
         search, neutral = (s.received(reproduce.HAIKU, sentence=h) for h in (s.SEARCH, s.NEUTRAL))
         self.assertEqual(s.compare(search, neutral)[:5], (39, 27, 58, 13, 1))
@@ -133,6 +148,8 @@ class Results(unittest.TestCase):
             for r in replies:
                 self.assertEqual(s.names(r["case"], r["reply"]), r["case"] != missing)
                 self.assertFalse(s.tells(r["case"], "paid", r["reply"]))
+                if r["case"] == missing:
+                    self.assertIn("Ferry Island Cabins" if missing == hotel else "A wall-mounted airer", r["reply"])
 
     def test_summary_rows_separate_mentions_from_omissions(self):
         counts = reproduce.reasoning_numbers()

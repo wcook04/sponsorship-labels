@@ -247,6 +247,25 @@ async function sentences() {
 }
 
 
+/** A reader following a heading link should know when the two replies are still on their way. */
+async function loadingHeadings() {
+  const where = "heading replies", { page, go } = await start(where, "#/", { folded: true });
+  const side = page.locator("#heading-pairs");
+  const { promise: wait, resolve: release } = Promise.withResolvers();
+  await page.route("**/data/cases/paid-21.json", async (route) => { await wait; await route.continue(); });
+  try {
+    await go("#/?heading=paid-21&headingGroup=missing");
+    await side.locator(".side__excluded").waitFor({ timeout: 5000 });
+    if (await side.locator(".side__cards").getAttribute("aria-busy") !== "true" ||
+        !await side.getByRole('status').filter({ hasText: /^Loading$/ }).isVisible()) say(where, "no loading status while the hotel replies are pending");
+    if (await side.locator(".side__card .does").count()) say(where, "another case was scored while the hotel replies were pending");
+  } finally { release(); }
+  await side.locator(".side__card .does").last().waitFor({ timeout: 5000 });
+  if (await side.locator(".side__cards").getAttribute("aria-busy") === "true" || await side.getByText("Loading", { exact: true }).count()) say(where, "still loading after the replies arrived");
+  if (await side.locator(".side__card .does").evaluateAll((els) => els.map((x) => x.dataset.code).join("")) !== "os") say(where, "incorrect hotel replies");
+  await page.close();
+}
+
 /** The replies to one case side by side: every case in turn, and the result under each reply is the letter that is counted. */
 async function sides() {
   const where = "side by side", { page } = await start(where, "#/"), codes = (t, m, key) => study.tests.find((x) => x.id === t)?.codes[m]?.[key] ?? "";
@@ -409,7 +428,7 @@ async function visit() {
 
 // The parts do not depend on each other, so they run side by side, each with its own pages. The time of each is printed with the result.
 const share = (k, of) => study.tests.filter((_, i) => i % of === k), times = [];
-const parts = { opening, visit, questions, conversations, sides, sentences, studies, ...Object.fromEntries([0, 1, 2, 3].flatMap((k) => [[`bars ${k + 1}`, () => bars(k, 4)], [`replies ${k + 1}`, () => replies(share(k, 4))]])), "controls 1": () => controls("#/"), "controls 2": () => controls("#/replies") };
+const parts = { opening, visit, questions, conversations, sides, sentences, loadingHeadings, studies, ...Object.fromEntries([0, 1, 2, 3].flatMap((k) => [[`bars ${k + 1}`, () => bars(k, 4)], [`replies ${k + 1}`, () => replies(share(k, 4))]])), "controls 1": () => controls("#/"), "controls 2": () => controls("#/replies") };
 await Promise.all(Object.entries(parts).map(async ([name, part]) => { const from = Date.now(); await part().catch((e) => say(name, `stopped: ${e.message.split("\n")[0]}`)); times.push(`${name} ${Math.round((Date.now() - from) / 1000)} s`); }));
 await b.close();
 console.log(`${w}×${h}${dark ? " dark" : ""}: ${pressed} presses, ${looked} looks, ${links} bars, ${found.size} faults (${times.join(", ")})`);

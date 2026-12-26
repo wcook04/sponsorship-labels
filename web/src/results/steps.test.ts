@@ -228,15 +228,23 @@ it("keeps the chart and opens either direction of the heading comparison in the 
 it("opens each README heading example in the stated group without falling back to all cases", () => {
   const md = readFileSync(new URL("../../../README.md", import.meta.url), "utf8");
   const links = [...md.matchAll(/\]\((https:\/\/wcook04\.github\.io\/sponsorship-labels\/#\/\?[^)]+)\)/g)];
-  const examples = links.map(([, url]) => parse(new URL(url).hash).q).filter((q) => q.heading);
+  const examples = links.map(([, url]) => parse(new URL(url).hash).q).filter((q) => q.heading || q.headingGroup);
   const s = read(), side = routes(s).side!;
-  expect(examples.map((q) => q.headingRule ?? "study").sort()).toEqual(["paid", "study"]);
-  for (const q of examples) {
-    const { group, at } = headingSelection(side, q);
-    expect(s.cases[at].id).toBe(q.heading);
+  const opened = examples.map((q) => {
+    const { group, at, indices } = headingSelection(side, q);
+    if (q.heading) expect(s.cases[at].id).toBe(q.heading);
     expect(group).toBe(q.headingGroup);
     expect(group).not.toBe("all");
-  }
+    return [q.headingRule ?? "study", group, s.cases[at].id, indices.length];
+  });
+  expect(opened).toEqual([
+    ["study", "missing", "paid-21", 2],
+    ["study", "missing", "paid-09", 2],
+    ["study", "search", "paid-04", 13],
+    ["study", "neutral", "paid-34", 1],
+    ["study", "both", "paid-01", 26],
+    ["paid", "neutral", "paid-01", 3],
+  ]);
 });
 
 it("matches each heading to the first reply recorded for that request and model", () => {

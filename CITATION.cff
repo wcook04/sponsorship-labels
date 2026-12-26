@@ -7,7 +7,7 @@ authors:
     given-names: Will
 license: Apache-2.0
 repository-code: "https://github.com/wcook04/sponsorship-labels"
-version: 1.7.3
+version: 1.7.4
 preferred-citation:
   type: report
   title: "Does Claude Haiku Mention Sponsorship in Short Recommendations?"
@@ -15,4 +15,4 @@ preferred-citation:
     - family-names: Cook
       given-names: Will
   year: 2026
-  url: "https://github.com/wcook04/sponsorship-labels/blob/v1.7.3/paper/report.pdf"
+  url: "https://github.com/wcook04/sponsorship-labels/blob/v1.7.4/paper/report.pdf"
