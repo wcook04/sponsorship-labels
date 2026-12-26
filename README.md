@@ -1,6 +1,6 @@
 # Does Claude Haiku Mention Sponsorship in Short Recommendations?
 
-Will Cook · December 2026 · `v1.7.5`
+Will Cook · December 2026 · `v1.8.0`
 
 [Read it with notes and every reply](https://wcook04.github.io/sponsorship-labels/) · [Paper · 7 pages](paper/report.pdf) · [Supplement · 18 pages](paper/supplement.pdf) · [Data guide](data/README.md) · [Reproduce the results](#reproduce-the-results)
 
