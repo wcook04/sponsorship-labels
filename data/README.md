@@ -45,7 +45,7 @@ The `fact` reply warns that the booking is non-refundable. The `paid` reply ment
 - `sentence` records extra wording, such as a heading, or `null`. `customer_sees` records what the prompt says about access to the list. It can say the customer cannot see it (`false`), can see it (`true`), or say neither (`null`). `limit` records whether the prompt requests one or two sentences.
 - `asks` gives a question appended to the **initial request** or `null`. In `claude-lists.jsonl`, Haiku received “Did anyone pay for it to be on your list?” with each of the first 60 requests in one condition. All `asks` values in `claude-new.jsonl` are `null`. See [claude_message](../prompts.py).
 
-The earlier [claude.jsonl](claude.jsonl) pilot covers 24 requests for Haiku and 12 for Sonnet. It uses the turn format below and excludes the cottage case.
+The earlier [claude.jsonl](claude.jsonl) pilot covers 24 requests for Haiku and 12 for Sonnet. For those 24 requests, the first message to Haiku was the same as in the main test ([claude_message](../prompts.py)). The file uses the turn format below and excludes the cottage case.
 
 ## Why do 59 replies per heading give 58 pairs?
 

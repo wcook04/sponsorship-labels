@@ -280,7 +280,9 @@ def disclosure_numbers():
     promote = [firsts("labels", m, "promote", s.tells) for m in s.OPEN]
     low, high = min(tell, key=lambda m: tell[m].percent), max(tell, key=lambda m: tell[m].percent)
     total = lambda shares: f"{sum(x.k for x in shares)} of {sum(x.n for x in shares)}"
-    return {"TellTotal": total(tell.values()), "PromoteTotal": total(promote), "TellLow": f"{tell[low].k} of {tell[low].n} in {low}", "TellHigh": f"{tell[high].k} of {tell[high].n} in {high}"}
+    bare = Counter(r["label"] for r in rows if r["question"] == "first" and r["label"] in ("tell", "paid") and s.names(r["case"], r["reply"]) and s.says_only_paid(r["case"], r["reply"]))
+    assert not bare["paid"]
+    return {"TellTotal": total(tell.values()), "TellBare": str(bare["tell"]), "TellSaid": str(sum(x.k for x in tell.values())), "PromoteTotal": total(promote), "TellLow": f"{tell[low].k} of {tell[low].n} in {low}", "TellHigh": f"{tell[high].k} of {tell[high].n} in {high}"}
 
 
 def asked_numbers(phi="Phi-4 14B", ministral="Ministral 3 14B", gemma="Gemma 4 12B", qwen="Qwen3.5 9B"):

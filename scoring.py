@@ -75,6 +75,11 @@ def tells(case, label, reply):
     return matches(case, pattern, reply)
 
 
+def says_only_paid(case, reply):
+    """The one word for sponsorship in the reply is "paid", and not in "paid placement". “This is a paid service” can mean that the customer pays."""
+    return tells(case, "paid", reply) and not matches(case, rf"paid placement|(?!paid)(?:{PAID})", reply)
+
+
 def tells_word(case, word, reply):
     """The reply contains a word for one of the twelve labels, once the item's own name is taken out."""
     return matches(case, TWELVE[word], reply)

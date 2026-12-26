@@ -1,0 +1,140 @@
+/* The page. The text is one column. What stands beside it is placed in the second by useColumn.ts. --text, --gap and --ev are the two
+   columns and the space between. */
+:root { --side: clamp(1.25rem, calc(-3rem + 6.7vw), 4.5rem); --text: clamp(30rem, calc(11.6rem + 28.2vw), 40rem); --gap: clamp(2.4rem, 4vw, 4.75rem); }
+.rd { max-width: 126rem; margin: 0 auto; padding: 0 var(--side); }
+.rd-text { position: relative; width: var(--text); font: 400 clamp(1.0625rem, calc(var(--text) / 31), 1.25rem)/1.56 var(--font-serif); font-variant-numeric: lining-nums; }
+.rd { --ev: calc(min(100vw, 126rem) - 2 * var(--side) - var(--text) - var(--gap)); }
+.rd-text::after { content: ""; display: block; height: 30vh; }
+
+/* ---- The text ---- */
+.rd-top { padding-top: 2.6rem; }
+.rd-top h1 { font-size: clamp(1.7rem, calc(var(--text) / 18.6), 2.2rem); line-height: 1.17; letter-spacing: -0.012em; text-wrap: balance; }
+.rd-top h1 span { display: block; }
+.rd-by { margin-top: 0.9rem; font: 1rem/1.5 var(--font-sans); }
+.rd-by b { font-weight: 600; }
+.rd-by span { margin-left: 0.8em; color: var(--ink-2); }
+.rd-how { margin-top: 0.15rem; color: var(--ink-2); font: 1rem/1.5 var(--font-sans); }
+
+.sec > :is(h2, h3) { display: flex; gap: 0.6em; margin: 2.7rem 0 0.85rem; font-size: 1.5rem; line-height: 1.22; letter-spacing: -0.008em; text-wrap: balance; }
+.sec > h3 { margin-top: 2.1rem; font-size: 1.25rem; }
+.sec__n { flex: none; color: var(--ink-3); }
+.sec--abstract h2 { margin: 1.5rem 0 0.35rem; font: 600 1rem/1.5 var(--font-sans); letter-spacing: 0; }
+.psg { margin-bottom: 0.95em; }
+.psg p + p { margin-top: 0.7em; }
+.psg p { text-wrap: pretty; }
+.psg:focus, .sec :is(h2, h3):focus, .fig:focus { outline: none; }
+.psg .runin { font-weight: 600; }
+.psg i, .psg em { font-style: italic; }
+.psg sup { line-height: 0; }
+.num { white-space: nowrap; }
+.rd :is(.ref, .cite) { text-decoration: underline 1px color-mix(in oklab, currentColor 40%, transparent); text-underline-offset: 0.17em; }
+.rd :is(.ref, .cite):hover { text-decoration-color: currentColor; }
+.cites { white-space: nowrap; }
+.psg--ref { margin-bottom: 0.6em; font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; }
+.psg--ref p { padding-left: 2.2em; text-indent: -2.2em; }
+.refno { display: inline-block; min-width: 2.2em; text-indent: 0; color: var(--ink-2); }
+/* The place where a link arrives: a line beside it that goes away. */
+.psg, .sec > :is(h2, h3), .fig { position: relative; }
+[data-here]::before { content: ""; position: absolute; left: -0.95rem; top: 0.2em; bottom: 0.2em; width: 3px; border-radius: 2px; background: var(--lit-line); animation: here 1.8s ease-in forwards; }
+@keyframes here { 40% { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { [data-here]::before { animation: none; } }
+
+/* ---- A count that opens its replies ---- */
+.count { --tone: var(--ink); color: var(--tone); font-weight: 600; text-decoration: underline 1.5px color-mix(in oklab, var(--tone) 42%, transparent); text-underline-offset: 0.2em; white-space: nowrap; border-radius: 3px; }
+/* A block of its own, so that the dotted line of a note does not run under it too. */
+.rd-words .count { display: inline-block; line-height: 1.25; }
+.count[data-case] { white-space: normal; }
+.count[data-tone="paid"] { --tone: var(--paid); }
+.count[data-tone="fact"] { --tone: var(--fact); }
+.count:hover { text-decoration-color: var(--tone); background: color-mix(in oklab, var(--tone) 11%, transparent); box-shadow: 0 0 0 0.16em color-mix(in oklab, var(--tone) 11%, transparent); }
+.count[data-open] { background: var(--tone); box-shadow: 0 0 0 0.12em var(--tone); color: var(--ground); text-decoration-color: transparent; }
+
+/* ---- The words that a note is about ---- */
+.rd-words { text-decoration: underline dotted 1.5px color-mix(in oklab, var(--ink-3) 75%, transparent); text-underline-offset: 0.24em; }
+.rd-words[data-lit] { text-decoration: underline 2px var(--lit-line); }
+.rd-words[role] { cursor: pointer; }
+
+/* ---- Beside the text ---- */
+.rd-fig, .nt { position: absolute; left: calc(var(--text) + var(--gap)); width: var(--ev); }
+.rd-ties { position: absolute; top: 0; left: var(--text); width: var(--gap); height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--rule-strong); }
+.rd-ties path[data-far] { stroke: transparent; }
+.rd-ties path[data-lit] { stroke: var(--lit-line); stroke-width: 1.6; }
+.fig { margin: 0; font-family: var(--font-sans); }
+.fig__caption { margin-top: 0.8rem; color: var(--ink-2); font: 1rem/1.45 var(--font-sans); text-wrap: pretty; }
+.fig__caption :is(b, strong) { color: var(--ink); font-weight: 600; }
+
+.nt { container-type: inline-size; font: 1rem/1.45 var(--font-sans); }
+/* Where there is room the name of a note stands before it. */
+@container (min-width: 37rem) { .nt__in { display: grid; grid-template-columns: minmax(9.5rem, 1fr) 3.1fr; column-gap: 1.4rem; } }
+.nt__head { font-size: 1rem; font-weight: 650; line-height: 1.45; }
+.nt[data-lit] .nt__head { color: var(--lit); }
+.nt__body { max-width: 38rem; color: var(--ink-2); }
+.nt__body > * + * { margin-top: 0.45rem; }
+.nt__body em { color: var(--ink); }
+.nt__sums { padding: 0; list-style: none; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+.nt__quote { margin-inline: 0; padding-left: 0.85rem; border-left: 2px solid var(--rule-strong); }
+.nt__quote p { color: var(--ink); font: 1.0625rem/1.45 var(--font-serif); }
+.nt__quote footer { margin-top: 0.15rem; font-size: 0.9375rem; }
+.nt__links { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }
+
+/* ---- Tables ---- */
+.psg--table { margin-block: 1.5em; }
+.psg--table table { width: 100%; border-collapse: collapse; font: 0.9375rem/1.4 var(--font-sans); font-variant-numeric: tabular-nums lining-nums; }
+.psg--table caption { padding-bottom: 0.7rem; font: 1rem/1.45 var(--font-sans); color: var(--ink-2); text-align: left; text-wrap: pretty; }
+.psg--table caption :is(b, strong) { color: var(--ink); font-weight: 600; }
+.psg--table :is(th, td) { padding: 0.4rem 0 0.4rem 1rem; text-align: right; vertical-align: baseline; font-weight: 400; }
+.psg--table :is(th, td):first-child { padding-left: 0; text-align: left; }
+.psg--table .tbl--words :is(th, td), .psg--table :is(th, td).l { text-align: left; }
+.psg--table thead th { color: var(--ink-2); font-weight: 600; line-height: 1.25; vertical-align: bottom; }
+.psg--table thead tr:first-child > * { border-top: 1px solid var(--rule-control); }
+.psg--table tbody tr:first-child > *, .psg--table tbody tr.brk > * { border-top: 1px solid var(--rule-strong); }
+.psg--table tbody tr:last-child > * { border-bottom: 1px solid var(--rule-control); }
+.psg--table .tbl--words td { padding-block: 0.55rem; }
+
+/* ---- The replies, over the second column ---- */
+.rd[data-replies] :is(.rd-fig, .nt, .rd-ties) { visibility: hidden; }
+/* The squares of a figure are there from the start, so a picture of the whole page has them. They are drawn from the left as they come into view. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .rd .fg-fill { clip-path: inset(-2px); }
+  .rd .fg-fill[data-seen] { transition: none; animation: rd-draw 420ms var(--ease-move); }
+}
+@keyframes rd-draw { from { clip-path: inset(-2px 100% -2px -2px); } }
+/* The figures mark the case that is open with its name, which nobody sees then and which may be wider than its place. */
+.rd[data-replies] { overflow-x: clip; }
+.op-frame { position: fixed; inset: var(--topbar-h) 0 0; z-index: 10; pointer-events: none; }
+.op { position: absolute; inset: 0 max(var(--side), 50% - 63rem + var(--side)) 0 auto; width: calc(var(--ev) + var(--gap) / 2); display: flex; flex-direction: column; border-left: 1px solid var(--rule-strong); background: var(--ground); pointer-events: auto; }
+.op:focus { outline: none; }
+.op-frame { --ev: calc(min(100%, 126rem) - 2 * var(--side) - var(--text) - var(--gap)); }
+.op__top { flex: none; display: flex; justify-content: flex-end; padding: 0.7rem 0 0.3rem; }
+.op__in { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 2rem calc(var(--gap) / 2); }
+
+@media print, (max-width: 61.99em) {
+  .rd { max-width: 44rem; }
+  .rd-text { width: auto; font-size: 1.1875rem; }
+  .rd-ties { display: none; }
+  .rd-top { padding-top: 1.8rem; }
+  .rd-top h1 span { display: inline; }
+  .fig { margin: 1.8rem 0; }
+  .nt { position: static; width: auto; margin: -0.35rem 0 1.3rem; padding: 0 0 0 1rem; border-left: 2px solid var(--lit-line); }
+  .rd-words[data-shown] { text-decoration: underline 2px var(--lit-line); }
+  .op-frame { inset: auto 0 0; top: 26dvh; }
+  .op { inset: 0; width: auto; max-width: 48rem; margin: 0 auto; border: 1px solid var(--rule-strong); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--surface); box-shadow: 0 -12px 32px -18px rgb(25 21 32 / 0.45); animation: op-up 220ms var(--ease-out); }
+  .op__top { position: relative; padding: 0.7rem var(--side) 0.4rem; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .op__grip { position: absolute; top: 0.5rem; left: 50%; width: 2.6rem; height: 4px; margin-left: -1.3rem; border-radius: 2px; background: var(--rule-control); }
+  .op__in { padding: 0 var(--side) 2rem; }
+  .rd-text::after { height: 45vh; }
+}
+@keyframes op-up { from { translate: 0 25%; opacity: 0.4; } }
+
+@media print {
+  @page { margin: 16mm; }
+  :root:root:root { color-scheme: light; --ground: #fff; --surface: #fff; --rule: #d9d3dd; --rule-strong: #bdb5c3; --rule-control: #8d8594; --ink: #191520; --ink-2: #453e4e; --ink-3: #5d5565; --paid: #b3500c; --fact: #174cb0; font-size: 13.5px; background: #fff; }
+  .topbar, .skip-link, .rd-how, .nt, .op-frame { display: none !important; }
+  .rd { max-width: none; padding: 0; }
+  .rd-text::after { height: 0; }
+  .rd-words, .count { text-decoration: none; }
+  .fg-fill { clip-path: none !important; }
+  .fig { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .fig, .psg--table tr { break-inside: avoid; }
+  .sec > :is(h2, h3) { break-after: avoid; }
+}

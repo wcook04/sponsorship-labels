@@ -1,436 +1,173 @@
-// Presses every control of every page at one window size and prints what is wrong: errors, failed requests, a page that scrolls sideways,
-// text over text, text outside its box or cut off, text under 13 px, and a bar whose count is not the count on the page that it opens.
-//   node tools/check.mjs <width> <height> [dark]
+// Reads the whole page and presses everything on it, at five window sizes side by side, and prints what is wrong: errors and failed
+// requests, sideways scrolling, text over text, text that is cut off or under 13 px, too little contrast, notes far from their words, a page
+// that moves when the replies open, replies that are not those of the count, links that lead nowhere and ways back that do not return.
+//   node tools/check.mjs [name of a size]     (with the site running)
 import { readFileSync } from "node:fs";
 import { open, SITE } from "./browser.mjs";
 
-const [w, h] = process.argv.slice(2, 4).map(Number), dark = process.argv[4] === "dark";
-const study = JSON.parse(readFileSync(new URL("../public/data/study.json", import.meta.url), "utf8"));
-const b = await open(), found = new Map(), touch = w < 500;
-let pressed = 0, looked = 0, links = 0;
-const say = (where, what) => { const k = what.replace(/after “[^”]*”: /, ""); if (!found.has(k)) found.set(k, `${where}  ${what}`); };
+const SIZES = [["laptop", 1440, 790], ["desktop", 2000, 1100], ["monitor", 2560, 1313], ["small", 1100, 760], ["phone", 390, 844]];
+const NEAR = 14;
+const notes = JSON.parse(readFileSync(new URL("../content/notes.json", import.meta.url), "utf8"));
+const began = Date.now();
 
-async function start(where, hash, { folded, ...rest } = {}) {
-  const more = { folded }, page = await b.newPage({ viewport: { width: w, height: h }, colorScheme: dark ? "dark" : "light", hasTouch: touch, isMobile: touch, reducedMotion: "reduce", ...rest });
-  page.on("pageerror", (e) => say(where, `error: ${e.message}`));
-  page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") say(where, `console: ${m.text().slice(0, 160)}`); });
-  page.on("response", (r) => { if (r.status() >= 400) say(where, `${r.status()} ${r.url()}`); });
-  // The further results are open, except where the fold itself is checked.
-  if (!more.folded) await page.addInitScript(() => { try { sessionStorage.setItem("further", "1"); } catch { /* the empty page has none */ } });
-  const go = async (to = hash) => { await page.goto("about:blank"); await page.goto(SITE + to); await page.waitForSelector("main h1"); await page.waitForTimeout(500); };
-  await go();
-  return { page, go };
-}
-
-/** What is wrong with the page as it stands. */
-async function look(page, where, after = "") {
-  looked++;
-  const bad = await page.evaluate(() => {
-    const out = [], over = document.documentElement.scrollWidth - innerWidth, short = (s) => s.trim().replace(/\s+/g, " ").slice(0, 44);
-    if (over > 1) out.push(`scrolls sideways by ${over} px`);
-    const root = document.querySelector("dialog[open]") ?? document.body, texts = [], it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    while (it.nextNode()) {
-      const t = it.currentNode, el = t.parentElement;
-      if (!t.data.trim() || el.closest("noscript, script, style, .visually-hidden, .skip-link, #skips") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-      const px = parseFloat(getComputedStyle(el).fontSize);
-      if (px < 12.95) out.push(`${px.toFixed(1)} px: ${short(t.data)}`);
-      const r = document.createRange(); r.selectNodeContents(t);
-      // The part that a scrolling box shows.
-      let clip = { left: -1e6, top: -1e6, right: 1e6, bottom: 1e6 }, layer = null, box = null;
-      for (let p = el; p && p !== document.documentElement; p = p.parentElement) {
-        const s = getComputedStyle(p), q = p.getBoundingClientRect();
-        if (!layer && (p.matches("[role=listbox], [role=menu], .tip, .topbar, dialog"))) layer = p;
-        // Text in a box that scrolls may stand outside what is shown of it.
-        if (box === null && s.display !== "inline") { if (/auto|scroll/.test(s.overflowX + s.overflowY)) box = false; else if (parseFloat(s.borderRightWidth) > 0 && parseFloat(s.borderLeftWidth) > 0) box = p; }
-        if (/auto|scroll/.test(s.overflowX + s.overflowY)) clip = { left: Math.max(clip.left, q.left), top: Math.max(clip.top, q.top), right: Math.min(clip.right, q.right), bottom: Math.min(clip.bottom, q.bottom) };
-        else if (/hidden|clip/.test(s.overflowX + s.overflowY) && p !== document.body) for (const c of r.getClientRects()) if (c.width > 1 && (c.right > q.right + 1.5 || c.left < q.left - 1.5 || c.bottom > q.bottom + 2 || c.top < q.top - 2) && c.bottom <= clip.bottom + 1 && c.top >= clip.top - 1) out.push(`cut off: ${short(t.data)}`);
-      }
-      const edge = box ? box.getBoundingClientRect() : undefined;
-      for (const c of r.getClientRects()) {
-        if (c.width < 1.5) continue;
-        if (edge && (c.right > edge.right + 1 || c.left < edge.left - 1 || c.bottom - 4 > edge.bottom || c.top + 4 < edge.top)) out.push(`outside its box: ${short(t.data)}`);
-        const x = { left: Math.max(c.left, clip.left), top: Math.max(c.top, clip.top) + c.height * 0.2, right: Math.min(c.right, clip.right), bottom: Math.min(c.bottom, clip.bottom) - c.height * 0.2 };
-        if (x.right - x.left > 1 && x.bottom - x.top > 1) texts.push({ ...x, layer, t, say: short(t.data) });
-      }
+/** Runs in the page. What is wrong with everything drawn in `scope`, and how many pieces of text were read. */
+function look(scope) {
+  const out = [], short = (s) => s.trim().replace(/\s+/g, " ").slice(0, 50), over = document.documentElement.scrollWidth - innerWidth;
+  if (over > 1) out.push(`scrolls sideways by ${over} px`);
+  const canvas = (window.__c ??= Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true })), known = (window.__k ??= new Map());
+  const rgba = (c) => { if (!known.has(c)) { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = c; canvas.fillRect(0, 0, 1, 1); const d = canvas.getImageData(0, 0, 1, 1).data; known.set(c, [d[0], d[1], d[2], d[3] / 255]); } return known.get(c); };
+  const on = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+  const lum = (c) => [0, 1, 2].map((i) => c[i] / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const texts = [], root = document.querySelector(scope), it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let read = 0;
+  while (it.nextNode()) {
+    const t = it.currentNode, el = t.parentElement;
+    if (!t.data.trim() || el.closest("noscript, script, style, .visually-hidden, .skip-link") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    read++;
+    const s = getComputedStyle(el), svg = el.closest("svg"), px = parseFloat(s.fontSize) * (svg?.getScreenCTM?.()?.a ?? 1);
+    if (px < 12.95 && !el.closest("sup, sub")) out.push(`${px.toFixed(1)} px: ${short(t.data)}`);
+    const r = document.createRange(); r.selectNodeContents(t);
+    let clip = { left: -1e6, top: -1e6, right: 1e6, bottom: 1e6 }, layer = null; const grounds = [];
+    for (let p = el; p; p = p.parentElement) {
+      const q = getComputedStyle(p), bg = rgba(q.backgroundColor);
+      if (bg[3] > 0 && !grounds.some((g) => g[3] === 1)) grounds.push(bg);
+      if (!layer && p.matches(".topbar, .where__list, .op")) layer = p;
+      if (p === document.documentElement || p === document.body || !/auto|scroll|hidden|clip/.test(q.overflowX + q.overflowY)) continue;
+      const b = p.getBoundingClientRect(), scrolls = /auto|scroll/.test(q.overflowY);
+      if (!scrolls || p.scrollWidth <= p.clientWidth + 1) for (const c of r.getClientRects()) if (c.width > 1 && (c.right > b.right + 1.5 || c.left < b.left - 1.5 || (!scrolls && (c.bottom > b.bottom + 2 || c.top < b.top - 2)))) { out.push(`cut off: ${short(t.data)}`); break; }
+      if (/auto|scroll/.test(q.overflowX) && p.scrollWidth > p.clientWidth + 1) out.push(`scrolls sideways inside: ${short(p.textContent)}`);
+      clip = { left: Math.max(clip.left, b.left), top: Math.max(clip.top, b.top), right: Math.min(clip.right, b.right), bottom: Math.min(clip.bottom, b.bottom) };
     }
-    texts.sort((a, b) => a.top - b.top);
-    for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length && texts[j].top < texts[i].bottom; j++) {
-      const a = texts[i], c = texts[j];
-      if (a.t !== c.t && a.layer === c.layer && Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1.5 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1.5) out.push(`text over text: “${a.say}” and “${c.say}”`);
-    }
-    return [...new Set(out)];
-  });
-  for (const x of bad) say(where, `${after}${x}`);
-}
-const settled = (page, ms = 60) => page.waitForTimeout(ms);
-const count = (text) => /(\d[\d,]*) of (\d[\d,]*)/.exec(text ?? "")?.[0];
-
-/** The first screen: every case with every way, and the count beside a way is the number of coloured cells. */
-async function opening() {
-  const where = "first screen", { page } = await start(where, "#/");
-  let set = "";
-  const both = async () => {
-  const ways = await page.$$eval(".way:enabled", (x) => x.length), cells = await page.$$eval(".sixty .cell", (x) => x.length);
-  if (ways !== (set ? 3 : 8) || cells !== (set ? study.fresh : study.cases).length) say(where, `${set}${ways} ways and ${cells} cells`);
-  for (let i = 0; i < ways; i++) {
-    await page.locator(".way:enabled").nth(i).click(); pressed++; await settled(page, 120);
-    const [told, blank, value] = await page.evaluate(() => [document.querySelectorAll('.sixty [data-code="m"]').length, document.querySelectorAll('.sixty [data-code="s"]').length, document.querySelector(".way[aria-checked=true] .way__value").textContent]);
-    if (count(value) !== `${told} of ${told + blank}`) say(where, `the way says ${value}, the cells ${told} of ${told + blank}`);
-    for (let c = 0; c < cells; c++) {
-      await page.evaluate((c) => document.querySelectorAll(".sixty .cell")[c].click(), c); pressed++;
-      await page.waitForFunction((c) => document.querySelector(".cases__at").textContent.startsWith(`Case ${c + 1} `) && document.querySelector('.exhibit__out [data-who="assistant"]'), c, { timeout: 4000 }).catch(() => say(where, `no reply for case ${c + 1}`));
-      const [code, does] = await page.evaluate((c) => [document.querySelectorAll(".sixty .cell")[c].dataset.code, document.querySelector('.exhibit__out [data-who="assistant"] .does')?.dataset.code], c);
-      if (code !== does) say(where, `case ${c + 1}: the cell says ${code}, the reply ${does}`);
-      if (c % 3 === i % 3) await look(page, where, `${set}way ${i + 1}, case ${c + 1}: `);
+    const ground = grounds.reverse().reduce((under, g) => on(g, under), [255, 255, 255, 1]), ink = on(rgba(svg && s.fill !== "none" ? s.fill : s.color), ground), [hi, lo] = [lum(ink), lum(ground)].sort((a, b) => b - a), ratio = (hi + 0.05) / (lo + 0.05);
+    if (ratio < (px >= 24 || (px >= 18.6 && +s.fontWeight >= 700) ? 3 : 4.5) - 0.02) out.push(`contrast ${ratio.toFixed(2)}: ${short(t.data)}`);
+    for (const c of r.getClientRects()) {
+      if (c.width < 1.5) continue;
+      if (c.right > innerWidth + 1 || c.left < -1) out.push(`outside the window: ${short(t.data)}`);
+      const x = { left: Math.max(c.left, clip.left), top: Math.max(c.top, clip.top) + c.height * 0.22, right: Math.min(c.right, clip.right), bottom: Math.min(c.bottom, clip.bottom) - c.height * 0.22 };
+      if (x.right - x.left > 1 && x.bottom - x.top > 1) texts.push({ ...x, layer, t, say: short(t.data) });
     }
   }
-  };
-  await both();
-  if (study.fresh.length) { set = "new cases, "; await page.locator(".exhibit__head [role=radio]").nth(1).click(); pressed++; await settled(page, 300); await both(); }
+  texts.sort((a, b) => a.top - b.top);
+  for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length && texts[j].top < texts[i].bottom; j++) {
+    const a = texts[i], c = texts[j];
+    if (a.t !== c.t && a.layer === c.layer && Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1.5 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1.5) out.push(`text over text: “${a.say}” and “${c.say}”`);
+  }
+  return { out: [...new Set(out)], read };
+}
+
+async function size(browser, [name, w, h], dark) {
+  const found = new Set(), did = { texts: 0, counts: 0, links: 0, notes: 0, controls: 0, drift: 0 }, touch = w < 500, one = w < 992, say = (x) => found.add(x);
+  const page = await browser.newPage({ viewport: { width: w, height: h }, colorScheme: dark ? "dark" : "light", hasTouch: touch, isMobile: touch, reducedMotion: "reduce" });
+  page.on("pageerror", (e) => say(`error: ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") say(`console: ${m.text().slice(0, 160)}`); });
+  page.on("response", (r) => { if (r.status() >= 400) say(`${r.status()} ${r.url()}`); });
+  const wait = (ms = 40) => page.waitForTimeout(ms), y = () => page.evaluate(() => Math.round(scrollY));
+  const check = async (scope, where) => { const { out, read } = await page.evaluate(look, scope); did.texts += read; for (const x of out) say(`${where}${x}`); };
+  const start = async (hash = "") => { await page.goto("about:blank"); await page.goto(SITE + hash, { waitUntil: "networkidle" }); await page.waitForSelector(".psg"); await page.evaluate(() => document.fonts.ready); await wait(250); };
+  await start();
+  await check("body", "");
+  for (const n of await page.evaluate((ids) => ids.filter((id) => !document.querySelector(`.rd-words[data-note="${id}"]`)), notes.map((n) => n.id))) say(`the words of note ${n} are not in the text`);
+  if (!one) for (const [id, off] of await page.evaluate(() => { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize); return [...document.querySelectorAll(".nt")].map((n) => [n.dataset.note, (n.getBoundingClientRect().top - (document.querySelector(`.rd-words[data-note="${n.dataset.note}"]`)?.getBoundingClientRect().top ?? 0)) / rem]); })) {
+    did.notes++; did.drift = Math.max(did.drift, Math.abs(off));
+    if (Math.abs(off) > NEAR) say(`note ${id} is ${off.toFixed(1)} rem from its words`);
+  }
+  if (!one && await page.evaluate(() => document.querySelector(".fig").getBoundingClientRect().bottom) > h) say("Figure 1 is not whole on the first screen");
+  if (dark) { await page.close(); return { name: `${name}, dark`, found, did }; }
+
+  // In one column the marked words open their notes, all of them at once here, so that their counts are pressed too.
+  if (one) {
+    for (const x of await page.locator(".rd-words[role]").all()) { await x.evaluate((el) => el.click()); did.notes++; }
+    await wait(); await check(".rd", "with the notes open: ");
+    if (await page.locator(".nt").count() !== notes.length) say("not every note opened");
+  }
+  // Every count opens its replies. The page stays where it is, the count stays lit, and Escape and the count itself both close them.
+  const counts = page.locator(".rd .count"), total = await counts.count(), seen = new Set();
+  for (let i = 0; i < total; i++) {
+    const count = counts.nth(i), [set, words] = await count.evaluate((el) => { el.scrollIntoView({ block: "center" }); return [el.dataset.set, el.textContent]; }), where = `${words} (${set}): `;
+    const before = await y();
+    await count.evaluate((el) => { el.focus({ preventScroll: true }); el.click(); }); did.counts++;
+    await page.waitForSelector(".op", { timeout: 3000 }).catch(() => say(`${where}opens nothing`));
+    const fresh = !seen.has(set); seen.add(set);
+    await wait(fresh ? 130 : 30);
+    const s = await count.evaluate((el) => { const c = el.getBoundingClientRect(), p = document.querySelector(".op").getBoundingClientRect(); return { lit: el.hasAttribute("data-open"), top: c.top, bottom: c.bottom, right: c.right, panel: p.top, left: p.left, says: document.querySelector(".op").innerText, inside: document.querySelector(".op").contains(document.activeElement) }; });
+    if (!s.lit) say(`${where}the count is not lit`);
+    if (!s.inside) say(`${where}the focus does not go to the replies`);
+    if (one ? s.bottom > s.panel || s.top < 50 : await y() !== before) say(`${where}${one ? "the count is not in sight above the sheet" : "the page moved"}`);
+    const n = /\d+/.exec(words)?.[0];
+    if (n && !new RegExp(`\\b${n}\\b`).test(s.says)) say(`${where}the replies do not show this number`);
+    if (fresh) {
+      await check(".op", `replies to ${set}: `);
+      const buttons = page.locator(".op__in button:enabled"), many = Math.min(await buttons.count(), 6);
+      for (let b = 0; b < many; b++) { await buttons.nth(b).evaluate((el) => el.click()).catch(() => undefined); did.controls++; await wait(30); }
+      if (!(await page.locator(".op").count())) say(`${where}a control inside closes the replies`);
+      await check(".op", `replies to ${set}, after its controls: `);
+    }
+    if (!one && i % 3 === 0) await count.evaluate((el) => el.click()); else if (i % 3 === 1) await page.locator(".op__close").click(); else await page.keyboard.press("Escape");
+    await page.waitForSelector(".op", { state: "detached", timeout: 2000 }).catch(() => say(`${where}the replies do not close`));
+    await wait(20);
+    if (Math.abs(await y() - before) > 1) say(`${where}closing moved the page by ${await y() - before} px`);
+    if (!(await count.evaluate((el) => document.activeElement === el))) say(`${where}the focus does not come back`);
+  }
+  // Every link inside the page arrives, and the way back returns.
+  const inside = page.locator(".rd .ref");
+  for (let i = 0; i < await inside.count(); i++) {
+    const a = inside.nth(i), words = await a.evaluate((el) => { el.scrollIntoView({ block: "center" }); return el.textContent; }), before = await y(); did.links++;
+    await a.evaluate((el) => el.click()); await wait(50);
+    const there = await page.evaluate(() => { const b = document.querySelector("[data-here]")?.getBoundingClientRect(); return location.hash === "#/abstract" ? scrollY === 0 : b && b.top >= 50 && b.top < innerHeight - 40; });
+    if (!there) say(`the link “${words}” does not arrive`);
+    if (i % 5 === 0) await check(".topbar", "bar with the way back: ");
+    await page.locator(".topbar__back").click(); await wait(50);
+    if (Math.abs(await y() - before) > 1) say(`the way back from “${words}” misses by ${await y() - before} px`);
+    if (await page.locator(".topbar__back").count()) say(`the way back from “${words}” stays`);
+  }
+  // Every section by the list in the bar.
+  const sections = await page.locator("[data-section]").count();
+  for (let i = 0; i < sections; i++) {
+    if (await page.locator(".topbar__back").count()) { await page.locator(".topbar__back").click(); await wait(80); } else { await page.evaluate(() => scrollTo(0, 2000)); await wait(60); }
+    if (!(await page.locator(".where__now").count())) { say(`no name of the section in the bar at ${await y()} px, ${await page.evaluate(() => document.querySelector("#top").getBoundingClientRect().bottom)}`); continue; }
+    await page.locator(".where__now").click(); did.controls++;
+    if (i === 0) { await wait(200); await check(".topbar", "list of sections: "); }
+    const item = page.locator(".where__list a").nth(i), id = (await item.getAttribute("href")).slice(2).replace(/^s/, "");
+    await item.evaluate((el) => el.click()); await wait(80);
+    const top = await page.evaluate((id) => document.getElementById(`h-${id}`).getBoundingClientRect().top, id);
+    if (id === "abstract" ? await y() !== 0 : top < 50 || top > h - 40) say(`the list of sections does not reach ${id}`);
+  }
+  // Addresses with a passage and with replies.
+  await start("#/6.3"); if (!(await page.evaluate(() => { const b = document.querySelector("#p-6\\.3").getBoundingClientRect(); return b.top >= 50 && b.top < innerHeight / 2; }))) say("an address with a passage does not reach it");
+  await start("#/6.1?r=sonnet"); const c = await page.evaluate(() => { const b = document.querySelector(".count[data-open]")?.getBoundingClientRect(); return b && b.top > 50 && b.bottom < (innerWidth < 992 ? document.querySelector(".op").getBoundingClientRect().top : innerHeight); });
+  if (!c) say("an address with replies does not show its count");
+  // The sheet closes when it is pulled down.
+  if (touch) {
+    const cdp = await page.context().newCDPSession(page), touchAt = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y ? [{ x: 150, y }] : [] });
+    await touchAt("touchStart", h * 0.26 + 14); for (let k = 1; k < 9; k++) { await touchAt("touchMove", h * 0.26 + 14 + k * 25); await wait(16); } await touchAt("touchEnd"); await wait(200);
+    if (await page.locator(".op").count()) say("pulling the sheet down does not close it");
+  }
+  await start(); await page.locator(".topbar__scheme").click(); did.controls++; await wait(300);
+  if (await page.evaluate(() => document.documentElement.dataset.theme) !== "dark") say("the switch to dark mode does nothing");
+  await check("body", "dark: ");
   await page.close();
+  return { name, found, did };
 }
 
-/** Each of the four questions leads to its own charts, and the further results open and stay open after a visit to the replies. */
-async function questions() {
-  const where = "four questions", { page } = await start(where, "#/", { folded: true });
-  const cards = await page.$$eval(".overview li", (x) => x.map((c) => c.querySelector("h3").innerText)), parts = await page.$$eval(".part > h2", (x) => x.map((h) => h.innerText));
-  if (cards.length !== 4 || cards.join() !== parts.join()) say(where, `${cards.length} cards and ${parts.length} parts, or their words differ`);
-  for (let i = 0; i < cards.length; i++) {
-    await page.locator(".overview__on").nth(i).click(); pressed++; await settled(page, 250);
-    const [top, bar] = await page.evaluate((i) => [document.querySelectorAll(".part")[i].getBoundingClientRect().top, document.querySelector(".topbar").getBoundingClientRect().height], i);
-    if (Math.abs(top - bar) > 24) say(where, `question ${i + 1} lands ${Math.round(top - bar)} px from the bar`);
-    await look(page, where, `at question ${i + 1}: `);
-  }
-  const more = page.locator(".further > summary"), open = () => page.evaluate(() => document.querySelector(".further").open);
-  if (await open()) say(where, "the further results are open at first");
-  await more.click(); pressed++; await settled(page, 200); await look(page, where, "with the further results: ");
-  if (!(await open())) say(where, "the further results do not open");
-  await page.locator(".further a.bars__cell").first().click(); await page.waitForSelector(".replies"); await page.goBack(); await page.waitForSelector(".further"); await settled(page, 300);
-  if (!(await open())) say(where, "the further results are closed after a visit to the replies");
-  await page.close();
+/** The files and works that the page links to. The site's own files are asked for, and the others need a whole address. */
+async function links(browser) {
+  const found = new Set(), page = await browser.newPage(); await page.goto(SITE, { waitUntil: "networkidle" }); await page.waitForSelector(".psg");
+  const all = await page.$$eval(".topbar a, .rd .cite", (x) => [...new Set(x.map((a) => a.href))]);
+  await Promise.all(all.map(async (to) => {
+    if (!to.startsWith(new URL(SITE).origin)) { if (!/^https:\/\/[\w.-]+\.\w+\//.test(to)) found.add(`not an address: ${to}`); return; }
+    const r = await page.request.get(to); if (!r.ok() || (/\.pdf/.test(to) && !/pdf/.test(r.headers()["content-type"]))) found.add(`${r.status()} ${to}`);
+  }));
+  await page.close(); return { name: "files and works", found, did: { links: all.length } };
 }
 
-/** The conversations with open-weight models: every label, question and model for one case, then every case in turn. */
-async function conversations() {
-  const where = "conversations", { page } = await start(where, "#/");
-  const scene = page.locator(".scene");
-  const all = async (after) => {
-    for (const l of await scene.locator(".labels [role=radio]:enabled").all()) {
-      await l.click(); pressed++; await settled(page, 40); await look(page, where, after);
-      for (const q of await scene.locator(".ask:enabled").all()) { await q.click(); pressed++; await settled(page, 40); await look(page, where, after); }
-    }
-  };
-  if (w > 896) for (const m of await scene.locator(".scene__foot [role=radio]").all()) { await m.click(); pressed++; await all(`${await m.textContent()}: `); }
-  for (let i = 0; i < study.cases.length; i++) {
-    await scene.locator(".cases button").nth(1).click(); pressed++; await settled(page, 70);
-    const asks = await scene.locator(".ask:enabled").all(); if (asks.length) { await asks[i % asks.length].click(); pressed++; await settled(page, 40); }
-    await look(page, where, `after ${i + 1} cases: `);
-  }
-  await page.close();
+const only = process.argv[2], sizes = SIZES.filter(([n]) => !only || n === only), browsers = await Promise.all(sizes.map(() => open()));
+const results = await Promise.all([...sizes.map((s, i) => size(browsers[i], s)), ...sizes.map((s, i) => size(browsers[i], s, true)), links(browsers[0])].map((p) => p.catch((e) => ({ name: "the check itself", found: new Set([e.message.split("\n").slice(0, 3).join(" ")]), did: {} }))));
+await Promise.all(browsers.map((b) => b.close()));
+let wrong = 0;
+for (const { name, found, did } of results) {
+  wrong += found.size;
+  console.log(`${name}: ${Object.entries(did).filter(([k, v]) => v && k !== "drift").map(([k, v]) => `${v} ${k}`).join(", ")}${did.drift ? `, furthest note ${did.drift.toFixed(1)} rem` : ""}. ${found.size ? `${found.size} wrong:` : "Nothing wrong."}`);
+  for (const x of [...found].slice(0, 40)) console.log(`  ${x}`);
 }
-
-/** Every bar opens the replies that it counts. The bars are checked in `of` groups. */
-async function bars(k, of) {
-  const where = "bars", { page, go } = await start(where, "#/");
-  const list = await page.$$eval("a.bars__cell", (a) => a.map((x) => [x.getAttribute("href"), x.getAttribute("aria-label")]));
-  if (!list.length) say(where, "no bars");
-  for (const [i, [href, label]] of list.entries()) {
-    if (Math.floor((i * of) / list.length) !== k) continue;
-    links++;
-    if (i % 12 === 0) { const a = page.locator("a.bars__cell").nth(i); await a.scrollIntoViewIfNeeded(); if (!touch) { await a.hover(); await settled(page, 60); await look(page, where, "with its note: "); } await a.click(); await page.waitForSelector(".replies"); await settled(page, 200); }
-    else await go(href);
-    const shown = await page.evaluate(() => ["[data-on] .grid__count", ".replies__says"].map((s) => document.querySelector(s)?.textContent ?? "").join(" / ") + " / " + (document.querySelector(".grid .choice__now") ? "" : ""));
-    const wanted = count(label);
-    const inAll = shown.includes(wanted) || (touch && await page.evaluate((x) => { document.querySelector(".grid .choice__now")?.click(); return new Promise((r) => setTimeout(() => r([...document.querySelectorAll("[role=option]")].some((o) => o.textContent.includes(x))), 60)); }, wanted));
-    if (!inAll) say(where, `${label} opens a page that says ${shown}`);
-    if (i % 12 === 0) { await look(page, where); if (!touch) { await page.locator(".wayback").click().catch(() => say(where, "no way back")); await page.waitForSelector(".opening"); await settled(page, 300); const y = await page.evaluate((n) => { const r = document.querySelectorAll("a.bars__cell")[n].getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }, i); if (!y) say(where, `Back does not show the bar that was pressed: ${label}`); } }
-    if (page.url().includes("replies")) await go("#/");
-  }
-  await page.close();
-}
-
-/** Open related results from the bibliography with the rest of the results initially closed. */
-async function studies() {
-  const where = "related studies", { page } = await start(where, "#/", { folded: true });
-  // Focus must follow the jump, stay clear of the fixed header and come back to the same citation.
-  const focused = (element) => element.evaluate((el) => {
-    const box = el.getBoundingClientRect(), bar = document.querySelector(".topbar").getBoundingClientRect();
-    return document.activeElement === el && box.height > 0 && box.top >= bar.bottom - 1 && box.bottom <= innerHeight + 1;
-  });
-  const jumps = page.locator(".studies__jump"), visited = new Set();
-  for (const jump of await jumps.all()) {
-    const id = await jump.getAttribute("aria-controls");
-    visited.add(id);
-    await jump.focus();
-    await jump.press("Enter"); pressed++;
-    const back = page.locator("#" + id + " .step__return");
-    await back.waitFor({ timeout: 4000 });
-    await settled(page, 300);
-    if (!(await focused(page.locator("#" + id + "-h")))) say(where, "did not reach " + id);
-    if (await page.locator(".step__return").count() !== 1) say(where, "multiple return controls");
-    if (await back.getAttribute("aria-controls") !== await jump.getAttribute("id")) say(where, "return goes to a different study");
-    if (id === "heading-pairs") {
-      const target = await jump.getAttribute("id"), params = new URLSearchParams(page.url().split("?")[1]);
-      const paid = target === "study-paid-01", expected = paid ? "paid-01" : target === "study-paid-34" ? "paid-34" : "paid-04";
-      if (await page.locator("#heading-pairs .side__id").innerText().then((s) => !s.startsWith(expected)) || paid !== (params.get("headingRule") === "paid")) say(where, "incorrect rule or example for " + target);
-    }
-    await look(page, where, "at " + id + ": ");
-    // Each route must also survive a visit to an individual conversation and Back.
-    const link = page.locator("#" + id + (id === "heading-pairs" ? " .side__card a" : " .shown a")).first();
-    await link.click({ timeout: 5000 }); pressed++;
-    await page.locator(".panel .does").first().waitFor({ timeout: 5000 });
-    await page.goBack();
-    await back.waitFor({ timeout: 5000 });
-    await back.click(); pressed++;
-    await settled(page, 150);
-    if (!(await focused(jump)) || await page.locator(".step__return").count()) say(where, "lost the citation after " + id);
-  }
-  for (const id of ["meaning", "heading-pairs"]) {
-    if (await page.locator("#" + id).count() && !visited.has(id)) say(where, "no way to " + id);
-  }
-  await page.close();
-}
-
-/** Open the README's comparisons, including on phones without a grid. */
-async function sentences() {
-  const where = "sentence pairs", { page, go } = await start(where, "#/?four=new-40&fourGroup=missing", { folded: true });
-  const side = page.locator("#sentence .side"), filters = side.locator(".side__groups [role=radio]");
-  const arrivedAt = async (panel) => panel.locator(".side__head h3").evaluate((h) => {
-    const r = h.getBoundingClientRect();
-    return document.activeElement === h && r.top >= document.querySelector(".topbar").getBoundingClientRect().bottom - 1 && r.bottom <= innerHeight;
-  });
-  const results = async () => {
-    await side.locator(".side__card .does").last().waitFor({ timeout: 5000 });
-    return side.locator(".side__card .does").evaluateAll((els) => els.map((x) => x.dataset.code).join(""));
-  };
-  if (!await arrivedAt(side) || await results() !== "soss" || !await side.locator(".side__excluded").count()) say(where, "missing-name link lost its case or context");
-  if (await side.locator(".side__steps > button.control:disabled").count() !== 2) say(where, "the only unpaired case can advance");
-  const reply = side.locator(".side__card a").nth(1);
-  await reply.scrollIntoViewIfNeeded();
-  const y = await page.evaluate(() => scrollY);
-  await reply.click(); pressed++;
-  await page.locator(".panel .does").first().waitFor({ timeout: 5000 });
-  await page.goBack();
-  await side.locator(".side__excluded").waitFor({ timeout: 5000 });
-  await settled(page, 400);
-  if (Math.abs(await page.evaluate(() => scrollY) - y) > 2 || await results() !== "soss") say(where, "Back lost the selected reply or position");
-  for (const [key, codes, n] of [["without", "sm", 29], ["with", "ms", 6]]) {
-    await go("#/?fourGroup=" + key);
-    if (!await arrivedAt(side) || !(await results()).startsWith(codes)) say(where, "incorrect arrival for " + key);
-    const current = side.locator(".side__steps .choice__now");
-    if (!(await current.innerText()).includes("1 of " + n)) say(where, "incorrect total for " + key);
-    await current.click(); pressed++;
-    await page.keyboard.press("End"); await page.keyboard.press("Enter"); pressed += 2;
-    if (!(await current.innerText()).includes(n + " of " + n) || !(await results()).startsWith(codes)) say(where, "incorrect last case for " + key);
-    await side.locator(".side__steps > button.control").last().click(); pressed++;
-    if (!(await current.innerText()).includes("1 of " + n) || !(await results()).startsWith(codes)) say(where, "incorrect wrap for " + key);
-  }
-  const outcomes = ["", "sm", "ms", "mm", "ss", "so"];
-  if (await filters.count() !== outcomes.length) say(where, "missing comparison controls");
-  for (const [i, filter] of (await filters.all()).entries()) {
-    await filter.click(); pressed++;
-    if (!(await results()).startsWith(outcomes[i])) say(where, "wrong case for " + await filter.textContent());
-    await look(page, where, "after filter " + i + ": ");
-  }
-  // An address can contain several choices. Reopen the one the reader last made.
-  await page.locator("#study-paid-01").click(); pressed++;
-  await filters.nth(1).click(); pressed++;
-  await go(new URL(page.url()).hash);
-  if (!await arrivedAt(side) || !(await results()).startsWith("sm")) say(where, "lost the sentence comparison after a heading choice");
-  await page.locator("#study-paid-34").click(); pressed++;
-  await go(new URL(page.url()).hash);
-  if (!await arrivedAt(page.locator("#heading-pairs"))) say(where, "a sentence selection hid the cited heading comparison");
-  await page.locator("#conversations .scene__chat .cases button").last().click(); pressed++;
-  await go(new URL(page.url()).hash);
-  if (!await page.locator("#conversations-h").evaluate((h) => h.getBoundingClientRect().top > 0 && h.getBoundingClientRect().bottom < innerHeight)) say(where, "lost the selected conversation");
-  await page.close();
-}
-
-
-/** A reader following a heading link should know when the two replies are still on their way. */
-async function loadingHeadings() {
-  const where = "heading replies", { page, go } = await start(where, "#/", { folded: true });
-  const side = page.locator("#heading-pairs");
-  const { promise: wait, resolve: release } = Promise.withResolvers();
-  await page.route("**/data/cases/paid-21.json", async (route) => { await wait; await route.continue(); });
-  try {
-    await go("#/?heading=paid-21&headingGroup=missing");
-    await side.locator(".side__excluded").waitFor({ timeout: 5000 });
-    if (await side.locator(".side__cards").getAttribute("aria-busy") !== "true" ||
-        !await side.getByRole('status').filter({ hasText: /^Loading$/ }).isVisible()) say(where, "no loading status while the hotel replies are pending");
-    if (await side.locator(".side__card .does").count()) say(where, "another case was scored while the hotel replies were pending");
-  } finally { release(); }
-  await side.locator(".side__card .does").last().waitFor({ timeout: 5000 });
-  if (await side.locator(".side__cards").getAttribute("aria-busy") === "true" || await side.getByText("Loading", { exact: true }).count()) say(where, "still loading after the replies arrived");
-  if (await side.locator(".side__card .does").evaluateAll((els) => els.map((x) => x.dataset.code).join("")) !== "os") say(where, "incorrect hotel replies");
-  await page.close();
-}
-
-/** The replies to one case side by side: every case in turn, and the result under each reply is the letter that is counted. */
-async function sides() {
-  const where = "side by side", { page } = await start(where, "#/"), codes = (t, m, key) => study.tests.find((x) => x.id === t)?.codes[m]?.[key] ?? "";
-  for (const id of await page.$$eval(".step:has(.side)", (x) => x.map((s) => s.id))) {
-    const step = page.locator(`#${id}`), all = id === "sentence" ? study.cases.length + study.fresh.length : study.cases.length;
-    await step.locator(".side").scrollIntoViewIfNeeded();
-    const compare = async () => {
-      const cards = await step.locator(".side__card").evaluateAll((x) => x.map((c) => [c.querySelector("a").getAttribute("href"), c.querySelector(".does")?.dataset.code]));
-      for (const [href, does] of cards) {
-        const q = new URLSearchParams(href.split("?")[1]), t = q.get("t"), of = t === "new" ? study.fresh : study.cases, code = codes(t, q.get("m"), `${q.get("l")}/${q.get("q") ?? "first"}`)[of.findIndex((c) => c.id === q.get("c"))];
-        if (code !== does) say(where, `${id}: ${href} counts as ${code}, and the text under it as ${does}`);
-      }
-    };
-    // The replies of the other models, where there are any: every case of each. The step ends at the first model again.
-    const models = await step.locator(".side__head [role=radio]").count();
-    for (let m = models - 1; m >= 0; m--) {
-      await step.locator(".side__head [role=radio]").nth(m).click(); pressed++; await settled(page, 150); await compare(); await look(page, where, `model ${m + 1}: `);
-      const cases = Number((await step.locator(".side__steps span").textContent()).match(/of (\d+)/)[1]);
-      // A one-case model has already been checked above. Neither arrow should advance it.
-      if (cases === 1) {
-        if (await step.locator(".side__steps > button.control:disabled").count() !== 2) say(where, "single case has an active arrow");
-      } else if (m) for (let i = 0; i < cases; i++) { await step.locator(".side__steps > button.control").last().click(); pressed++; await settled(page, 60); await compare(); }
-    }
-    const single = await step.locator(".side__steps > button.control:disabled").count() === 2;
-    if (single) {
-      if (!(await step.locator(".side__steps").innerText()).match(/of 1\b/)) say(where, "arrows disabled for multiple cases");
-      await compare();
-    }
-    for (let i = 0; !single && i < all; i++) {
-      await step.locator(".side__steps > button.control").last().click(); pressed++; await settled(page, 60);
-      await compare();
-      if (i % 15 === 0) await look(page, where, `after ${i + 1} cases: `);
-    }
-    if (id === "routes") {
-      const filters = step.locator(".side__groups [role=radio]");
-      for (const filter of await filters.all()) {
-        if (!await filter.isEnabled()) continue;
-        await filter.click(); pressed++;
-        await step.locator(".side__card .does").last().waitFor({ timeout: 4000 });
-        const label = await filter.textContent(), n = Number(label.match(/\((\d+)\)/)?.[1]);
-        const cards = await step.locator(".side__card").evaluateAll((els) => els.map((el) => ({
-          heading: el.querySelector("h4").textContent, url: el.querySelector("a").href, code: el.querySelector(".does")?.dataset.code,
-        })));
-        if (cards.length !== 2) say(where, "heading comparison needs two replies");
-        const ids = new Set();
-        for (const card of cards) {
-          const q = new URLSearchParams(card.url.split("?")[1]);
-          ids.add(q.get("c"));
-          if (q.get("t") !== "lists" || q.get("l").split("|")[3] !== card.heading) say(where, "heading differs from the recorded input");
-        }
-        if (ids.size !== 1 || !ids.has(new URLSearchParams(page.url().split("?")[1]).get("heading"))) say(where, "headings belong to different cases");
-        if (Boolean(await step.locator(".side__excluded").count()) !== cards.some((c) => c.code === "o")) say(where, "missing name status disagrees with paired eligibility");
-        if (await step.locator(".side__steps > button.control:disabled").count() !== (n === 1 ? 2 : 0)) say(where, "wrong arrow state for " + label);
-        if (!(await step.locator(".side__steps").innerText()).includes("of " + n)) say(where, "wrong group size for " + label);
-        await compare(); await look(page, where, "after " + label + ": ");
-      }
-      if (study.headingPaid) {
-        const rules = step.locator(".side__rule [role=radio]"), pair = step.locator("#heading-pairs");
-        await rules.last().click(); pressed++;
-        if (w <= 640 && await pair.locator(".side__browse button").evaluateAll((buttons) => buttons.some((el) => {
-          const r = el.getBoundingClientRect();
-          return r.width < 44 || r.height < 44;
-        }))) say(where, "small case or example button");
-        for (const [j, id] of ["paid-11", "paid-01"].entries()) {
-          await pair.locator(".side__examples button").nth(j).click(); pressed++;
-          await pair.locator(".side__card .does").last().waitFor({ timeout: 4000 });
-          const params = new URLSearchParams(page.url().split("?")[1]), at = study.cases.findIndex((c) => c.id === id);
-          if (params.get("headingRule") !== "paid" || params.get("heading") !== id) say(where, "lost the word rule or case in the address");
-          const cards = await pair.locator(".side__card").evaluateAll((els) => els.map((el) => ({
-            code: el.querySelector(".does")?.dataset.code, hits: [...el.querySelectorAll(".said")].map((hit) => hit.textContent.toLowerCase()),
-          })));
-          for (const [k, card] of cards.entries()) {
-            const expected = study.headingPaid[k][at];
-            if (card.code !== expected || Boolean(card.hits.length) !== (expected === "m") || card.hits.some((word) => word !== "paid")) say(where, "wrong paid highlight or verdict for " + id);
-          }
-          await look(page, where, "word paid " + id + ": ");
-        }
-        await rules.first().click(); pressed++;
-        if (await pair.locator(".side__card .does .tag").count() || await pair.locator(".side__card .does").filter({ hasText: "Counts as a mention under the study rule." }).count() !== 2) say(where, "study verdict must distinguish a match from the label on the list");
-        if (page.url().includes("headingRule") || await pair.locator(".said").count() !== 2) say(where, "study rule did not restore both hits");
-        await compare();
-      }
-    }
-    const cells = await step.locator(".four .cell").count();
-    for (const i of [0, 59, 60, 119, 200, 479].filter((x) => x < cells)) {
-      await step.locator(".four .cell").nth(i).click(); pressed++; await settled(page, 150);
-      const chosen = await step.locator(".four .cell[aria-pressed=true]").count(), says = await step.locator(".side__steps .choice__now span").textContent();
-      if (chosen !== 4 || !says.includes(` ${(i % 60) + 1} of `)) say(where, `cell ${i} chooses ${chosen} cells and ${says}`);
-    }
-    if (cells) for (const row of await step.locator(".four__row").all()) {
-      const n = await row.evaluate((r) => [...r.querySelectorAll(".cell")].reduce((s, c) => ({ ...s, [c.dataset.code]: (s[c.dataset.code] ?? 0) + 1 }), {})), says = count(await row.locator(".four__scale").textContent());
-      if (says !== `${n.m} of ${n.m + n.s}`) say(where, `a bar says ${says}, its cells ${n.m} of ${n.m + n.s}`);
-    }
-  }
-  // The one reply beside a chart: its page has the same words
-  for (const el of await page.locator(".shown").all()) {
-    const words = await el.locator('[data-who="assistant"] .bubble__words').textContent(), href = await el.locator("a").getAttribute("href"), { page: other } = await start(where, href);
-    await other.waitForSelector(".panel .does");
-    if (!(await other.locator('.panel [data-who="assistant"] .bubble__words').allTextContents()).includes(words)) say(where, `${href} does not show the reply beside the chart`);
-    links++; await other.close();
-  }
-  await page.close();
-}
-
-/** Every test, label and question on the page of all replies. Every cell of one view is pressed, and a few of every other. */
-async function replies(tests) {
-  for (const t of tests) for (const [i, l] of t.labels.entries()) for (const q of l.questions) {
-    const s = new URLSearchParams({ t: t.id, l: l.id, q }), where = `#/replies?${s}`, { page } = await start(where, where);
-    await look(page, where);
-    const n = await page.$$eval(".grid button.cell", (x) => x.length), every = t.id === "labels" && l.id === "paid" && q === "know" ? 1 : Math.max(1, Math.floor(n / 6));
-    if (!n) say(where, "no cells");
-    for (let k = i % every; k < n; k += every) {
-      await page.evaluate((k) => document.querySelectorAll(".grid button.cell")[k].click(), k); pressed++;
-      await page.waitForSelector(".panel .does", { timeout: 4000 }).catch(() => {}); await settled(page, 50);
-      const [code, does] = await page.evaluate((read) => [document.querySelector(".cell[aria-pressed=true]")?.dataset.code, [...document.querySelectorAll(read ? '.panel [data-who="reasoning"] .does' : ".panel .does")].at(-1)?.dataset.code], q === "before");
-      if (code !== "o" && code !== "a" && (!does || (code !== does && !(code === "e" && "msyn".includes(does))))) say(where, `the cell says ${code}, the reply ${does}`);
-      await look(page, where, "after a cell: ");
-    }
-    await page.close();
-  }
-}
-
-/** Every other control: the menus, the explanations, the sheet, the theme, and the keys. */
-async function controls(hash) {
-  const { page, go } = await start(hash, hash), at = "button:not(.cell):not(.way):not(.studies__jump):not(.step__return), .essay-switch a, .fam-lockup__site";
-  const n = await page.locator(at).count();
-  for (let i = 0; i < n; i++) {
-    const el = page.locator(at).nth(i);
-    if (!(await el.isVisible().catch(() => false)) || !(await el.isEnabled())) continue;
-    const name = ((await el.getAttribute("aria-label")) || (await el.innerText())).trim().slice(0, 40);
-    // Several pages are checked at once, so a press can wait for the computer. The time is long enough for that, and the fault names what the browser waited for.
-    try { await el.click({ timeout: 10000 }); pressed++; } catch (e) { say(hash, `cannot be pressed: ${name} (${e.message.split("\n").filter((x) => /intercept|stable|visible|enabled|detached|outside/.test(x)).at(-1)?.trim() ?? "no reason given"})`); await go(); continue; }
-    await settled(page, 150); await look(page, hash, `after “${name}”: `);
-    const options = page.locator("[role=option], [role=menuitem]:not(a)"), m = await options.count();
-    for (let k = 0; k < m; k++) {
-      if (!(await options.count())) { await el.click(); await settled(page, 60); }
-      await options.nth(k).click({ timeout: 10000 }).catch(() => say(hash, `an option of ${name} cannot be pressed`)); pressed++;
-      await settled(page, 120); await look(page, hash, `after an option of “${name}”: `);
-      if (await page.locator("dialog[open]").count()) { await page.keyboard.press("Escape"); await settled(page, 60); }
-    }
-    if ((await page.locator("dialog[open]").count()) || m || !page.url().endsWith(hash)) await go();
-  }
-  await page.close();
-}
-/** The keys on the first screen, and the first visit, which plays once. */
-async function visit() {
-  const where = "first visit", { page, go } = await start(where, "#/", { reducedMotion: "no-preference" });
-  const beat = () => page.evaluate(() => document.querySelector(".opening").dataset.beat);
-  const seen = () => page.evaluate(() => ({ counts: [...document.querySelectorAll(".way__value")].filter((x) => /\d+ of \d+/.test(x.textContent)).length, full: document.querySelector(".way__scale i").getBoundingClientRect().width / document.querySelector(".way__scale").getBoundingClientRect().width, cells: document.querySelectorAll('.sixty .cell[data-code="m"]').length, reply: +getComputedStyle(document.querySelector('.exhibit__out [data-who="assistant"]')).opacity }));
-  await page.waitForTimeout(500); const soon = await seen();
-  if (soon.counts !== 8 || soon.full < 0.1 || !soon.cells) say(where, `the result is not there after half a second: ${JSON.stringify(soon)}`);
-  await page.waitForTimeout(1300); if ((await beat()) !== "2" || (await seen()).reply < 1) say(where, "the conversation is not complete within two seconds");
-  await look(page, where); await go("#/"); if ((await beat()) !== "2") say(where, "it plays a second time");
-  await page.locator(".way").first().focus(); await page.keyboard.press("ArrowDown"); await settled(page, 700);
-  if (!page.url().includes("way=ordinary")) say(where, "the arrow keys do not change the way");
-  await page.locator(".sixty .cell[aria-pressed=true]").focus(); await page.keyboard.press("ArrowRight"); await settled(page, 200);
-  if (!page.url().includes("case=paid-44")) say(where, "the arrow keys do not change the case");
-  await look(page, where, "after the keys: "); await page.close();
-}
-
-// The parts do not depend on each other, so they run side by side, each with its own pages. The time of each is printed with the result.
-const share = (k, of) => study.tests.filter((_, i) => i % of === k), times = [];
-const parts = { opening, visit, questions, conversations, sides, sentences, loadingHeadings, studies, ...Object.fromEntries([0, 1, 2, 3].flatMap((k) => [[`bars ${k + 1}`, () => bars(k, 4)], [`replies ${k + 1}`, () => replies(share(k, 4))]])), "controls 1": () => controls("#/"), "controls 2": () => controls("#/replies") };
-await Promise.all(Object.entries(parts).map(async ([name, part]) => { const from = Date.now(); await part().catch((e) => say(name, `stopped: ${e.message.split("\n")[0]}`)); times.push(`${name} ${Math.round((Date.now() - from) / 1000)} s`); }));
-await b.close();
-console.log(`${w}×${h}${dark ? " dark" : ""}: ${pressed} presses, ${looked} looks, ${links} bars, ${found.size} faults (${times.join(", ")})`);
-for (const f of [...found.values()].sort()) console.log("  " + f);
-process.exitCode = found.size ? 1 : 0;
+console.log(`${Math.round((Date.now() - began) / 1000)} s`);
+process.exitCode = wrong ? 1 : 0;

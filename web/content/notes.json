@@ -115,17 +115,6 @@
   }
  },
  {
-  "id": "n10",
-  "at": "4.1",
-  "words": "The customer cannot see this list.",
-  "head": "Sponsored products in voice shopping",
-  "html": "In October 2017 Bain searched for products on Amazon’s Alexa without naming a brand. In about 5% of first suggestions, Alexa named a product that Amazon’s website marked as sponsored and did not say so.",
-  "source": {
-   "words": "Cheris, Rigby and Tager, 2017, page 5",
-   "to": "https://www.bain.com/contentassets/6127ebb67b5e4da9b5ecec69910ca19f/retail_holiday_newsletter_2017-2018_issue_2.pdf#page=5"
-  }
- },
- {
   "id": "n11",
   "at": "4.1",
   "words": "Removing that sentence raised the count",
@@ -150,10 +139,6 @@
   "quote": {
    "text": "It is also our promoted pick.",
    "by": "Haiku, on Focus Grove Timer"
-  },
-  "source": {
-   "words": "Supplement, Section S5",
-   "to": "supplement.pdf#page=7"
   }
  },
  {
@@ -161,19 +146,14 @@
   "at": "4.3",
   "words": "95% Wilson intervals",
   "head": "The interval for 23 of 60",
-  "html": "It runs from 27% to 51%. If the replies are independent, intervals calculated in this way contain the true rate in about 95 of every 100 experiments.",
-  "sums": [
-   "share: 23 ÷ 60 = 38.3%",
-   "centre: (23 + 1.92) ÷ (60 + 3.84) = 39.0%",
-   "half the width: 11.9%"
-  ]
+  "html": "It runs from 27% to 51%. If the replies are independent, about 95 of every 100 intervals calculated in this way contain the true rate."
  },
  {
   "id": "n14",
   "at": "5.1",
   "words": "paid for, say so",
   "head": "A proposed EU duty",
-  "html": "In November 2026 the European Commission proposed that AI agents which buy for consumers must disclose any payment for proposing a purchase. The proposal is not yet law. An assistant that only recommends appears to fall outside it.",
+  "html": "The European Commission proposed in November 2026 that AI agents which buy for consumers must disclose any payment for proposing a purchase. An assistant that only recommends appears to fall outside the proposal, which is not yet law.",
   "source": {
    "words": "Digital Fairness Act proposal, Article 26(4)(b)",
    "to": "https://data.consilium.europa.eu/doc/document/ST-15798-2026-INIT/en/pdf#page=64"
@@ -283,6 +263,17 @@
   "source": {
    "words": "Salvi, 2026, Section 3.3.9",
    "to": "https://ec.europa.eu/newsroom/dae/redirection/document/136271#page=32"
+  }
+ },
+ {
+  "id": "n10",
+  "at": "6.1.2",
+  "words": "how often a label appears in the reply",
+  "head": "Sponsored products in voice shopping",
+  "html": "In October 2017 Bain searched for products on Amazon’s Alexa without naming a brand. In about 5% of first suggestions, Alexa named a product that Amazon’s website marked as sponsored and did not say so.",
+  "source": {
+   "words": "Cheris, Rigby and Tager, 2017, page 5",
+   "to": "https://www.bain.com/contentassets/6127ebb67b5e4da9b5ecec69910ca19f/retail_holiday_newsletter_2017-2018_issue_2.pdf#page=5"
   }
  },
  {

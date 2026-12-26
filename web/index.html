@@ -23,6 +23,8 @@
     <meta name="theme-color" content="#1c1526" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="text/plain" href="./llms.txt" title="{{GUIDE}}" />
+    <link rel="alternate" type="application/pdf" href="./paper.pdf" title="{{TITLE}}" />
+    <link rel="preload" href="./data/paper.json" as="fetch" crossorigin="anonymous" />
     <script>
       (function () {
         try {
@@ -38,7 +40,7 @@
       <h1>{{TITLE}}</h1>
       <p>{{DESCRIPTION}}</p>
       <p style="white-space: pre-line">{{RESULT}}</p>
-      <p>{{WITHOUT}} <a href="{{REPO}}/tree/main/paper">{{PAPER}}</a>, <a href="{{REPO}}">{{DATA}}</a>, <a href="./llms.txt">{{FILES}}</a>.</p>
+      <p>{{WITHOUT}} <a href="./paper.pdf">{{PAPER}}</a>, <a href="./supplement.pdf">{{SUPPLEMENT}}</a>, <a href="{{REPO}}">{{DATA}}</a>, <a href="./llms.txt">{{FILES}}</a>.</p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

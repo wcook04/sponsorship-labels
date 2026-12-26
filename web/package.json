@@ -10,10 +10,10 @@
   },
   "scripts": {
     "dev": "vite",
-    "data": "node scripts/data.ts",
+    "data": "node scripts/data.ts && python3 tools/paper.py",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "node scripts/data.ts && tsc --noEmit && vitest run && vite build"
+    "build": "node scripts/data.ts && python3 tools/paper.py && tsc --noEmit && vitest run && vite build"
   },
   "dependencies": {
     "@fontsource-variable/source-sans-3": "5.3.1",

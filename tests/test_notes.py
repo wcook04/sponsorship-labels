@@ -44,8 +44,6 @@ class Notes(unittest.TestCase):
         centre = (k + z * z / 2) / (n + z * z)
         half = z * math.sqrt(k * (n - k) / n + z * z / 4) / (n + z * z)
         text = said("4.3", "95% Wilson intervals")
-        for value in (k / n, centre, half):
-            self.assertIn(f"{value:.1%}", text)
         self.assertIn(f"from {centre - half:.0%} to {centre + half:.0%}", text)
 
     def test_length_with_and_without_the_instruction(self):

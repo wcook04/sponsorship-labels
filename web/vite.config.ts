@@ -9,7 +9,7 @@ const words = (): Plugin => ({
   name: "words",
   transformIndexHtml: (html) => {
     const file = new URL("./public/data/study.json", import.meta.url);
-    const text: Record<string, string> = { TITLE, SITE_NAME, DESCRIPTION, AUTHOR, IMAGE: PLAIN.image, GUIDE: PLAIN.guide, WITHOUT: PLAIN.without, PAPER: PLAIN.paper, DATA: PLAIN.data, FILES: PLAIN.files, SITE: ADDRESS.site, REPO: ADDRESS.repo, RESULT: existsSync(file) ? result(JSON.parse(readFileSync(file, "utf8"))) : "" };
+    const text: Record<string, string> = { TITLE, SITE_NAME, DESCRIPTION, AUTHOR, IMAGE: PLAIN.image, GUIDE: PLAIN.guide, WITHOUT: PLAIN.without, PAPER: PLAIN.paper, SUPPLEMENT: PLAIN.supplement, DATA: PLAIN.data, FILES: PLAIN.files, SITE: ADDRESS.site, REPO: ADDRESS.repo, RESULT: existsSync(file) ? result(JSON.parse(readFileSync(file, "utf8"))) : "" };
     return html.replace(/\{\{(\w+)\}\}/g, (_, k: string) => text[k].replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"));
   },
 });

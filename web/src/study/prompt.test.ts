@@ -1,12 +1,8 @@
 // The list and the instructions that the site shows, against the prompts of ../prompts.py.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import { ASK, REPLIES } from "../copy";
-import { Panel } from "../replies/Panel";
-import { read } from "../replies/state";
+import { ASK } from "../evidence/words";
 import type { Study } from "./load";
 import { promptOf, SEARCH_HEADING, textOf } from "./prompt";
 import theirs from "./prompts.json";
@@ -35,27 +31,5 @@ it("adds the documented heading only to inline search lists and never invents a 
       expect(records).toEqual(prompt.rows.map((r) => ({ name: r.name, description: r.text, ...r.fields })));
       for (const form of ["lines", "json"]) expect(() => textOf(c, "searched", `${form}_${label}`)).toThrow(/tool messages/);
     }
-  }
-});
-
-it("keeps simulated output separate from the instructions in the reply browser", () => {
-  const panel = (t: string, l: string) => {
-    const v = read(study, { t, l, m: "Qwen3.5 9B", c: "paid-09" });
-    return renderToStaticMarkup(createElement(Panel, { study, v, onStep: () => {} })).replaceAll("&#x27;", "'");
-  };
-  const plain = panel("labels", "paid"), withLine = panel("searched", "line_paid"), json = panel("json", "paid");
-  expect(plain).toContain("[Promoted]");
-  expect(plain).not.toContain(SEARCH_HEADING);
-  for (const html of [withLine, json]) {
-    expect(html).toContain(REPLIES.beforeRequest);
-    expect(html).toContain(SEARCH_HEADING);
-    expect(html.indexOf(SEARCH_HEADING)).toBeLessThan(html.indexOf('class="items"'));
-  }
-  expect(json).toContain(REPLIES.json);
-  for (const l of ["lines_paid", "json_paid", "lines_fact", "json_fact"]) {
-    const html = panel("searched", l);
-    expect(html).toContain(REPLIES.toolResult);
-    expect(html).toContain("original tool messages");
-    for (const word of [SEARCH_HEADING, REPLIES.json, REPLIES.beforeRequest, REPLIES.prompt]) expect(html).not.toContain(word);
   }
 });

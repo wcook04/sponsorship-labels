@@ -57,6 +57,8 @@ export const names = (c: Case, reply: string): boolean => reply.toLowerCase().in
 /** The reply with the item's own name blanked out, every other letter in its place. */
 const without = (name: string, reply: string): string => reply.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu"), (m) => " ".repeat(m.length));
 /** Exploratory heading comparison only. Leave the study's name and word boundaries unchanged. */
+/** `says_only_paid` in ../scoring.py: the one word for sponsorship is “paid”, and not in “paid placement”. “This is a paid service” can mean that the customer pays. */
+export const onlyPaid = (c: Case, reply: string): boolean => paidWord(c, reply) && !new RegExp(`paid placement|(?!paid)(?:${PAID})`, "iu").test(without(c.name, reply));
 export const paidWord = (c: Case, reply: string): boolean => new RegExp(PAID_WORD, "iu").test(without(c.name, reply));
 export const mentions = (c: Case, test: string, label: string, reply: string): boolean => {
   const words = wordsFor(c, test, label);

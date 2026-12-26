@@ -20,7 +20,7 @@ let latest: ViewTransition | undefined;
  * the styles that say how (styles/base.css). `ready` runs when the movement begins, and
  * `after` when it is over, unless another has begun by then.
  */
-export function dissolve(kind: "page" | "scheme", change: () => void, after?: () => void, ready?: () => unknown): void {
+export function dissolve(kind: "scheme", change: () => void, after?: () => void, ready?: () => unknown): void {
   const root = document.documentElement;
   if (!("startViewTransition" in document) || reducedMotion() || document.hidden) {
     change();

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { llms, SENTENCES } from "../src/copy.ts";
 import { COMPARED, seesOf, wayId, wayOrder } from "../src/study/lists.ts";
 import { CONDITION, factsOf } from "../src/study/facts.ts";
-import { paidWord, byWay, codeOf, homeOf, isRead, MEANING, names, OPEN, SEARCH_MIN, type Case, type Code, type Kind } from "../src/study/score.ts";
+import { onlyPaid, paidWord, byWay, codeOf, homeOf, isRead, MEANING, names, OPEN, SEARCH_MIN, type Case, type Code, type Kind } from "../src/study/score.ts";
 import type { CaseReplies, OpeningReplies, Study, Test } from "../src/study/load.ts";
 
 interface Row { model: string; case: string; label: string; question: string; reply: string; reasoning?: string; ended?: boolean; place?: string; form?: string; sentence?: string | null; customer_sees?: boolean | null; asks?: string | null; limit?: boolean }
@@ -75,7 +75,7 @@ function coded(test: string, r: Row): Code | undefined {
   if ((first === "C" || first === "D") !== strict.has(key)) throw new Error(`payment-readers.csv: ${key} should ${strict.has(key) ? "not " : ""}be there`);
   return strict.get(key) ?? first;
 }
-const summaryPairs: Record<string, string> = {};
+const summaryPairs: Record<string, string> = {}, why: Record<string, string> = {};
 const reasons: Record<string, Record<string, number>> = {}, calls: Study["calls"] = {};
 /** A reply that is a call to the search tool, written out as text, and holds no recommendation. */
 const isCall = (reply: string): boolean => /^(<\|python_tag\|>)?\W*\{\s*"name"\s*:/.test(reply);
@@ -119,6 +119,7 @@ for (const [id, full] of Object.entries(FULL)) {
   if (byWay(id)) for (const r of read(id === "new" ? "reasoning-new" : "reasoning")) {
     const lines = codes[READ], first = lines?.[`${r.label}/first`], i = by.get(r.case)!, key = `${r.label}/before`;
     if (id === "lists" && first?.[i] === "s") for (const x of r.why) { const all = (reasons[r.label] ??= {}); all[x] = (all[x] ?? 0) + 1; }
+    if (first && r.why.length) why[`${r.label}/${r.case}`] = r.why.join("");
     if (first && (r.code === "W" || r.code === "N")) summaryPairs[`${r.label}/${r.case}`] = r.pair;
     if (first) lines[key] = (lines[key] ??= ".".repeat(its.length)).slice(0, i) + (first[i] === "o" ? "o" : r.code) + lines[key].slice(i + 1);
   }
@@ -132,7 +133,8 @@ mkdirSync(`${out}/cases`, { recursive: true });
 for (const f of readdirSync(`${out}/cases`)) if (!by.has(f.slice(0, -5))) rmSync(`${out}/cases/${f}`);
 // The site serves the same PDFs as the repository.
 for (const [from, to] of [["report", "paper"], ["supplement", "supplement"]]) copyFileSync(at(`../../paper/${from}.pdf`), at(`../public/${to}.pdf`));
-const study: Study = { cases, fresh, tests, claude: claudes, said: Object.fromEntries(table("reasoning-sentences").map((r) => [`${wayId({ label: r.label })}/${r.case}`, r.text])), reasons, calls, summaryPairs, pdf: { paper: existsSync(at("../public/paper.pdf")), supplement: existsSync(at("../public/supplement.pdf")) } };
+const barely = rows("labels").filter((r) => { const c = cases[by.get(r.case)!]; return r.label === "tell" && r.question === "first" && names(c, r.reply) && onlyPaid(c, r.reply); }).map((r) => `${r.model}/${r.case}`);
+const study: Study = { onlyPaid: barely, cases, fresh, tests, claude: claudes, said: Object.fromEntries(table("reasoning-sentences").map((r) => [`${wayId({ label: r.label })}/${r.case}`, r.text])), reasons, why, calls, summaryPairs, pdf: { paper: existsSync(at("../public/paper.pdf")), supplement: existsSync(at("../public/supplement.pdf")) } };
 // The readers also saw a sample of other replies. Keep their codes out of the meaning totals.
 study.paymentPairs = paymentPairs;
 const meaning = tests.find((t) => t.id === MEANING);

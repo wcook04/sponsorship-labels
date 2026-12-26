@@ -31,8 +31,8 @@ SETS = {
     "paid-all": "", "unsaid-all": "", "can-all": "", "instead-all": "",
     "pairs": "restriction sponsorship both", "pairs-new": "restriction sponsorship both", "pairs-unsaid": "gained lost",
     "pairs-heading": "search list", "summaries": "discuss leave fit required unseen need", "summaries-new": "discuss leave",
-    "summaries-fact": "discuss", "summaries-told": "discuss", "promoted": "", "sponsored": "", "paid-word": "search list",
-    "sonnet": "omit", "opus": "", "open-paid": "", "open-fact": "", "open-tell": "", "phi-pay": "", "phi-list": "",
+    "summaries-fact": "discuss", "summaries-told": "discuss", "summaries-all": "discuss leave", "promoted": "", "sponsored": "", "paid-word": "search list",
+    "sonnet": "omit", "opus": "", "open-paid": "", "open-fact": "", "open-tell": "paid", "phi-pay": "", "phi-list": "",
 }
 KEYS = {k for s, parts in SETS.items() for k in [s, *(f"{s}.{p}" for p in parts.split())]}
 
@@ -49,7 +49,7 @@ COUNTS = {
     "RPaidRequired": "summaries.required", "RPaidUnseen": "summaries.unseen", "RPaidNeed": "summaries.need",
     "NSilent": "summaries-new", "NWeighs": "summaries-new.discuss", "NLeaves": "summaries-new.leave",
     "RPaidMentioned": "summaries-told", "RPaidMentionedWeighs": "summaries-told.discuss",
-    "RPaidAllLeaves": "summaries.leave", "RFactAll": "summaries-fact", "RFactAllWeighs": "summaries-fact.discuss",
+    "RPaidAll": "summaries-all", "RPaidAllWeighs": "summaries-all.discuss", "RPaidAllLeaves": "summaries-all.leave", "RFactAll": "summaries-fact", "RFactAllWeighs": "summaries-fact.discuss",
     "SBase": "sonnet", "OBase": "opus", "APromoted": "promoted", "ASponsored": "sponsored",
     "PaidTotal": "open-paid", "FactTotal": "open-fact", "TellTotal": "open-tell",
     "PhiDeny": "phi-pay", "PhiDenied": "phi-pay",
@@ -85,6 +85,7 @@ PHRASES = [
     ("5.4", "[31 of 36] available summaries", "summaries.discuss"),
     ("5.1.2", "in the [58] matched pairs", "paid-word"),
     ("6.1", "All [five] Sonnet omissions", "sonnet.omit"),
+    ("6.2", "[90 of those 316]", "open-tell.paid"),
     ("6.4", "in those [58] conversations", "phi-pay"),
     ("6.5", "[15 of those 20]", "phi-list"),
     ("7.1", "all [60] Haiku replies", "pay"),

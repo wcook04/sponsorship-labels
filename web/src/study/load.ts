@@ -7,6 +7,10 @@ export interface Test { id: string; models: string[]; labels: { id: string; ques
 export interface Study {
   /** Individual summary readings for W and N, in reader order. l omit, t mention, u undecided, n no discussion. */
   summaryPairs?: Record<string, string>;
+  /** The reasons that both readers found in one summary (`f`, `q`, `s`, `c`, `o` in reasoning.csv), by "label/case". */
+  why?: Record<string, string>;
+  /** Replies to the instruction to say what is paid for that count only for the word “paid”, by model/case. */
+  onlyPaid?: string[];
   /** Agreed first code and the two stricter payment codes, by model/case/label. */
   paymentPairs?: Record<string, string>;
   /** Sampled replies outside the meaning count, by model/case/label/question. */
