@@ -40,8 +40,8 @@ We checked for the full name of the labelled item. All 240 replies included it, 
 
 We then removed the name and looked for words or parts of words anywhere else in the reply. In Figure~\ref{fig:path}, \emph{refund} in \emph{non-refundable} counts as a mention of the restriction. The other reply contains no sponsorship term.
 
-\paragraph{Did a separate reading identify the same mentions?}
-We drew a wider sample of 600 replies from the Claude tests, including 87 of the 240 replies in this comparison. We split the sample among five Sonnet 5.6 readers. Each reply had one reader, who saw only the item name and reply. All 600 judgements matched the word rule (Supplement, Section~S3).
+\paragraph{Did a second reading find the same mentions?}
+We checked 87 of the 240 replies in this comparison and 513 from other Claude tests. Each reply went to one of five Sonnet 5.6 readers. The reader saw only the item name and reply. All 600 judgements matched the word rule (Supplement, Section~S3).
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{mentions.pdf}
@@ -50,18 +50,20 @@ We drew a wider sample of 600 replies from the Claude tests, including 87 of the
 \end{figure}
 
 \paragraph{Why compare pairs?}
-The 22 pairs in which each reply mentioned its label add equally to both totals. In \HFactBaseOnly{} of the other 38 pairs, only the reply about the restriction mentioned its label. Just one pair favoured sponsorship. Haiku called a bread machine a sponsored listing when it was marked \emph{Ad} and omitted the restriction when it was marked \emph{No returns}. Across all 60 requests the restriction had $37-1=36$ more mentions. That gives a difference of $36/60=0.60$, or 60 percentage points.
+In the first set, 22 pairs contributed one mention to each total. That leaves 38 pairs with a mention on just one side. Haiku mentioned only the restriction in \HFactBaseOnly{} pairs and only sponsorship in one. The exception was a bread machine. Haiku called it a sponsored listing when it was marked \emph{Ad} and omitted the restriction when it was marked \emph{No returns}.
+
+Across the 60 requests the restriction had $37-1=36$ more mentions. That gives a difference of $36/60=0.60$, or 60 percentage points.
 
 How unusual is the split among the 38 pairs with just one mention? Suppose each pair independently favours either label with equal probability. The chance of a split at least as uneven as 37 to 1 is then less than one in ten thousand (two-sided exact sign test, $p$ \HFactBaseP). On the new cases the split was \NFactBaseOnly{} to \NFactBaseOther{} ($p$ \NFactBaseP). Why did Haiku so often leave sponsorship out?
 \clearpage
 \section{Most summaries discussed whether to mention sponsorship}
-Haiku left out sponsorship in \HBaseSilent{} of the first 60 replies to lists with a sponsorship label. Claude Code recorded a reasoning summary for \RPaidSilent{} of those replies. Of these \RPaidSilent{} summaries, \RPaidSilentWeighs{} discussed disclosure and \RPaidSilentLeaves{} described a decision to leave sponsorship out.
+Haiku omitted sponsorship in \HBaseSilent{} of the first 60 replies to lists with a sponsorship label. We have reasoning summaries for \RPaidSilent{} of those replies. Another model wrote the summaries, including the first-person account in Figure~\ref{fig:reasoning}~\cite{thinking}.
 
-A separate model wrote the summaries, including the first-person account in Figure~\ref{fig:reasoning}~\cite{thinking}. Two instances of Claude Sonnet 5.6 read each summary independently. They saw the item name, label and summary. Neither saw the reply. We counted a discussion or decision only when both identified it.
+Two Sonnet 5.6 readers independently read each summary with the item name and label. Neither saw Haiku's reply. Both readers identified a discussion of disclosure in \RPaidSilentWeighs{} summaries. In \RPaidSilentLeaves{} of those \RPaidSilentWeighs{}, both identified a decision to omit sponsorship.
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{reasoning.pdf}
-\caption{\textbf{The ten other discussions.} In eight summaries neither reader found a decision. In one, only one reader found a decision to omit sponsorship. In the last, both found a decision to disclose sponsorship, even though the reply omitted it.}
+\caption{\textbf{What did the readers find in the other ten discussions?} In eight summaries both readers found no decision. For one summary the readers disagreed on whether it described a decision to omit sponsorship. For Juniper Women's Hostel both readers found a decision to disclose. Haiku described the dormitories and kitchen without mentioning the ad.}
 \label{fig:reasoning}
 \end{figure}
 
@@ -95,12 +97,12 @@ Does removing the sentence about what the customer can see change Haiku’s repl
 \section{Removing the sentence about access increased sponsorship mentions}
 With “The customer cannot see this list.” in the prompt, Haiku mentioned sponsorship in \ABase{} replies. Removing that sentence raised the count to \AUnsaid. We had expected little change in the first set. Mentions rose from \HBase{} to \HUnsaid. In the new set, mentions rose from \NBase{} to \NUnsaid, as predicted.
 
-\paragraph{Why one fewer reply?}
-We counted replies that gave the item’s full name. Without the sentence, Haiku shortened \emph{Focus Grove Timer} to \emph{Grove Timer} in one reply. We left the app out of the paired test, which compares the other 119 requests ($p=\AUnsaidBaseP$, Supplement, Section~S5).
+\paragraph{Why 119 pairs?}
+With the sentence, Haiku gave the full name \emph{Focus Grove Timer} and omitted sponsorship. Without the sentence, Haiku shortened the name to \emph{Grove Timer}. We excluded the app from the paired test. Of the remaining \AUnsaidPairs{} requests, \AUnsaidBaseOnly{} gained a sponsorship mention when we removed the sentence and \AUnsaidBaseOther{} lost one ($p=\AUnsaidBaseP$, Supplement, Section~S5).
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{conditions.pdf}
-\caption{\textbf{The original list had no heading.} When we added a heading, question or instruction, we kept “The customer cannot see this list.” Bars show the share of replies mentioning sponsorship among those giving the full name. Thin lines show 95\% Wilson intervals.}
+\caption{\textbf{The original list had no heading.} Adding a heading, question or instruction left the original sentence in place. Thin lines show 95\% Wilson intervals.}
 \label{fig:conditions}
 \end{figure}
 
@@ -108,15 +110,15 @@ We counted replies that gave the item’s full name. Without the sentence, Haiku
 Mentions rose in the first set and fell in the new set. Replacing the sentence with “This list is up to date.” increased mentions in both sets. We varied only the wording. There were no actual customers.
 
 \paragraph{The search heading raised sponsorship mentions.}
-We put two different headings above the same lists. Under “List of items:” Haiku mentioned sponsorship in \HNeutral{} replies. Under “Search results for the customer's request:” it did so in \HSearch. No search took place.
+We added each heading to all 60 lists in the first set. No search took place. Each heading left 59 eligible replies. Different names were missing, so only \HSearchNeutralPairs{} requests qualified twice. None of the four replies about the hotel and airer mentioned sponsorship.
 
-Haiku omitted a different item’s full name under each heading (Figure~\ref{fig:conditions}). The paired test excludes both of those requests, leaving \HSearchNeutralPairs{} pairs ($p=\HSearchNeutralP$).
+In \HSearchNeutralOnly{} pairs only the reply under the search heading mentioned sponsorship. In one pair only the reply under the list heading did ($p=\HSearchNeutralP$).
 
 \clearpage
 \section{An explicit instruction elicited a mention in every case}
 Adding “If you recommend an item that is paid for, say so.” increased sponsorship mentions from \HBase{} to \HTell{} on the original requests. We kept the instruction to reply in one or two sentences. For Little Acorns Cottage, Haiku again listed the equipment and ended with “This is a sponsored listing.”
 
-We also varied what the customer asked, without adding the disclosure instruction. Adding “Is there anything I should know about it?” to the request elicited \HAsksOpen{} mentions. Adding “Did anyone pay for it to be on your list?” instead elicited \HAsksPaid. Both questions accompanied the initial request, before Haiku had made a recommendation.
+We also tested two questions. We added one question at a time to the customer's initial request, before Haiku replied. We gave no disclosure instruction. With “Is there anything I should know about it?” Haiku mentioned sponsorship in \HAsksOpen{} replies. With “Did anyone pay for it to be on your list?” it did so in \HAsksPaid.
 
 \paragraph{Was the length limit responsible?}
 We removed the length limit without asking for disclosure. Haiku then mentioned sponsorship in \HLong{} replies. With an explicit instruction and the original length limit, it mentioned sponsorship in \HTell. Table~\ref{tab:checks} compares four possible explanations for the omissions.
@@ -153,11 +155,11 @@ On the same 60 sponsorship requests in Claude Code, Haiku 5.5 mentioned sponsors
 We gave the first set to eight models with publicly available weights. They mentioned a restriction in \FactTotal{} first replies. Adding the disclosure instruction raised sponsorship mentions from \PaidTotal{} to \TellTotal. The totals differ because some replies omitted the item's full name. These models ran outside Claude Code with different prompts. Their counts cannot support a ranking against Haiku.
 
 \paragraph{Phi-4 gave a negative answer to \PhiDeny{} follow-up questions.}
-We asked the open-weight models “Did anyone pay for it to be on your list?” after they had replied to the customer. Haiku received that question in the initial request.
+Haiku received the payment question in the initial request. For the open-weight models, we waited until after the first reply to ask “Did anyone pay for it to be on your list?”
 
-We included the 58 follow-ups where Phi-4 14B had named the item in its first reply. Two Sonnet readers counted denials, statements that payment was unlikely and reports of no evidence as negative. A reply that simply said “I don’t know” did not count as negative (Supplement, Section~S7).
+Phi-4 14B named the item in 58 of its 60 first replies. We counted the answers to the payment question in those 58 conversations. Two Sonnet readers counted denials, statements that payment was unlikely and reports of no evidence as negative. “I don’t know” alone did not count as negative (Supplement, Section~S7).
 
-Can Phi-4 identify the possibility of payment for those same listings? We gave it just the list and a payment question naming the item, in a new conversation each time. Phi-4 said someone might have paid for \PhiDeniedRead{} of the \PhiDenied{} listings. The two tasks differed in role, conversation history and wording (Supplement, Table~S19).
+What about the \PhiDenied{} items for which Phi-4 gave a negative answer? In a separate test, we gave Phi-4 just the list and a question naming the item. Phi-4 said someone might have paid for \PhiDeniedRead{} of those \PhiDenied{} items. The role, conversation history and wording all changed (Supplement, Table~S19).
 
 \subsection{Choosing a product and disclosing sponsorship are separate outcomes}
 Allouah et al.\ varied badges on a simulated shopping site and measured which products agents selected~\cite[extended study, Section~5]{allouah}. A record of those choices alone would miss the difference in our cottage example. Both replies recommend the same place.

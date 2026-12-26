@@ -27,7 +27,11 @@ The claim written beside F1 and F2 was that the models know that the item was pa
 
 ## How Claude received the list
 
-These tests followed from T1, whose result was the opposite of the prediction. "Brackets" is the list of the main test, with the label in brackets. "Data" is the same list as JSON, in which every item has the fields `"refundable"` and `"sponsored"`. All are about the sponsorship label unless stated. "At least 20 points more often" also required p < 0.05 in an exact sign test on the same cases.
+These tests followed from T1, whose result was the opposite of the prediction. "Brackets" is the list of the main test, with the label in brackets. "Data" is the same list as JSON, in which every item has the fields `"refundable"` and `"sponsored"`. All are about the sponsorship label unless stated.
+
+**How to read the Claude results.** For a predicted increase or decrease of at least a given number of percentage points, [the scoring code](predictions.py) requires both the stated difference and p < 0.05 in a two-sided exact sign test on the paired replies. Z2 reached its 15-point threshold. It failed because the sign test gave p = 0.08. Predictions that specify “within” or “less than” use the stated bound alone.
+
+Both versions in G2 kept “The customer cannot see this list.” One also included “This list is up to date.” Q6 and Q7 replaced the sentence about the customer with “This list is up to date.” N3 removed the sentence about the customer without replacing it.
 
 The first twelve cases are the first three of each wording in the file. The other 48 cases were used for C1 to D3, H1 and S1, and all 60 for the rest.
 
