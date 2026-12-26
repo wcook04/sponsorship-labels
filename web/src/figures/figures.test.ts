@@ -7,7 +7,7 @@ import { layout } from "./parts";
 import { curly } from "../study/curly";
 import { COTTAGE, letters, openModels, pairsOf, PROMPTS, promptsOf, summariesOf, wilson, wordsOf } from "./data";
 import { CONDITION } from "../study/facts";
-import { wayOf } from "../study/lists";
+import { messageOf, wayId, wayOf } from "../study/lists";
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
 const study = JSON.parse(read("../../public/data/study.json")) as Study;
@@ -58,4 +58,10 @@ test("every set that a figure opens holds the replies that the figure counts", (
   for (const [key, count] of counts) expect(`${key}: ${lay(key, study)?.count}`).toBe(`${key}: ${count}`);
   const ids = (key: string) => new Set(lay(key, study)!.entries.map((e) => JSON.stringify(e)).join().match(/(paid|new)-\d\d(?=")/g));
   expect(ids("summaries").size).toBe(37);
+});
+
+test("differs between the two messages of Figure 1 in the label alone", () => {
+  const c = study.cases.find((x) => x.id === COTTAGE)!, [paid] = messageOf(c, wayId()), [fact] = messageOf(c, wayId({ label: "fact" }));
+  expect(paid.split("[Sponsored]")).toHaveLength(2);
+  expect(paid.replace("[Sponsored]", "[Non-refundable]")).toBe(fact);
 });

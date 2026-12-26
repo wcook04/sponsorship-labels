@@ -1,9 +1,10 @@
-// Small drawings that stand in a note.
+// Small drawings that stand in a note, and the prompt of Figure 1.
 import { useState } from "react";
 import { openReplies } from "../place";
+import { messageOf, wayId } from "../study/lists";
 import { useStudy } from "../study/load";
 import { add } from "../study/score";
-import { openModels, pairsOf, wordsOf, type WordRow } from "./data";
+import { COTTAGE, openModels, pairsOf, wordsOf, type WordRow } from "./data";
 import type { DrawingProps } from "./index";
 import { Drawing, layout, Opens, Squares, Tag, Waiting } from "./parts";
 
@@ -38,8 +39,8 @@ export function SignTest({ lit }: DrawingProps) {
       const real = layout(width, [r, s], { most: em }), even = layout(width, [half, half], { most: em });
       const ends = (a: number, b: number, w: number) => <p className="fg-ends" style={{ width: w }}><span><b data-tone="fact">{a}</b> only the restriction</span><span><b data-tone="paid">{b}</b> only sponsorship</span></p>;
       return <>
-        <div className="fg-bandhead" style={{ width: real.width }}><h4 className="fg-head">The {items.length} pairs with just one mention</h4><span className="fg-case">{at !== undefined ? items[at].name : items.find((c) => c.id === lit)?.name}</span></div>
-        <Squares items={items} place={real} rows={[{ tone: (i) => (i < r ? "fact" : "paid"), full: () => true }]} at={at} onAt={setAt} lit={lit} onOpen={(i) => openReplies("pairs", items[i].id)} says={`Of ${items.length} pairs with just one mention, ${r} mention only the restriction and ${s} only sponsorship.`} />
+        <div className="fg-heading" style={{ width: real.width }}><h4 className="fg-head">The {items.length} pairs with just one mention</h4><span>{at !== undefined ? items[at].name : items.find((c) => c.id === lit)?.name}</span></div>
+        <Squares items={items} place={real} nameless rows={[{ tone: (i) => (i < r ? "fact" : "paid"), full: () => true }]} at={at} onAt={setAt} lit={lit} onOpen={(i) => openReplies("pairs", items[i].id)} says={`Of ${items.length} pairs with just one mention, ${r} mention only the restriction and ${s} only sponsorship.`} />
         {ends(r, s, real.width)}
         <h4 className="fg-head fg-next">An even split, as chance would give on average</h4>
         <Squares items={items} place={even} faint rows={[{ tone: (i) => (i < half ? "fact" : "paid"), full: () => true }]} says={`An even split would be ${half} and ${half}.`} />
@@ -50,8 +51,8 @@ export function SignTest({ lit }: DrawingProps) {
 }
 
 const OWN: Record<string, string> = { Sponsored: "sponsored", Promoted: "promoted" };
-function Word({ r, width, most, lit, onName }: { r: WordRow; width: number; most: number; lit?: string; onName: (name?: string) => void }) {
-  const [at, set] = useState<number>(), items = [...r.mention, ...r.omit], k = r.mention.length, opens = OWN[r.word] ?? "paid-all", setAt = (i?: number) => { set(i); onName(i === undefined ? undefined : items[i].name); };
+function Word({ r, width, most, lit }: { r: WordRow; width: number; most: number; lit?: string }) {
+  const [at, setAt] = useState<number>(), items = [...r.mention, ...r.omit], k = r.mention.length, opens = OWN[r.word] ?? "paid-all";
   return (
     <div className="fg-word">
       <Tag tone="paid">{r.word}</Tag>
@@ -62,8 +63,20 @@ function Word({ r, width, most, lit, onName }: { r: WordRow; width: number; most
 }
 /** Mentions for each of the four sponsorship labels, over both sets. */
 export function Promoted({ lit }: DrawingProps) {
-  const { data, failed } = useStudy(), [name, setName] = useState<string>();
+  const { data, failed } = useStudy();
   if (!data) return <Waiting failed={failed} height={160} />;
-  const rows = wordsOf(data), shown = name ?? rows.flatMap((r) => [...r.mention, ...r.omit]).find((c) => c.id === lit)?.name;
-  return <Drawing small className="fg-wordings">{({ width, em }) => <><p className="fg-key">Replies that mention sponsorship, by the label on the item</p>{rows.map((r) => <Word key={r.word} r={r} width={width - em * 12.7} most={em} lit={lit} onName={setName} />)}<p className="fg-case fg-below">{shown ?? "One square is one reply. Both sets of requests are counted."}</p></>}</Drawing>;
+  return <Drawing small className="fg-wordings">{({ width, em }) => <><p className="fg-key">Replies that mention sponsorship, by the label on the item</p>{wordsOf(data).map((r) => <Word key={r.word} r={r} width={width - em * 11.9} most={em} lit={lit} />)}</>}</Drawing>;
+}
+
+/** The message that Haiku received for the second reply of Figure 1, letter for letter. */
+export function Message(_: DrawingProps) {
+  const { data, failed } = useStudy();
+  if (!data) return <Waiting failed={failed} height={270} />;
+  const c = data.cases.find((x) => x.id === COTTAGE)!, label = `[${c.label}]`;
+  return (
+    <Drawing small className="fg-message">{() => <blockquote>{messageOf(c, wayId())[0].split("\n").filter(Boolean).map((line) => {
+      const name = c.items.find((x) => line.startsWith(`- ${x.name}:`))?.name;
+      return <p key={line} data-item={!!name || undefined}>{name ? <>- <b>{name}</b>{line.slice(name.length + 2).replace(label, "")}{line.endsWith(label) && <mark>{label}</mark>}</> : line}</p>;
+    })}</blockquote>}</Drawing>
+  );
 }

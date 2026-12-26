@@ -6,22 +6,22 @@ import { COTTAGE, pairsOf, type Pairs as Data } from "./data";
 import type { DrawingProps } from "./index";
 import { Drawing, layout, Opens, Squares, Waiting, type Room, type Tone } from "./parts";
 
+const TONES: Tone[] = ["fact", "paid"];
 const NAME: Record<Tone, string> = { fact: "Restriction", paid: "Sponsorship" };
 
-function Band({ head, p, room: { width, em, size }, lit, first }: { head: string; p: Data; room: Room; lit?: string; first?: boolean }) {
+function Band({ head, p, room: { width, em }, lit, first }: { head: string; p: Data; room: Room; lit?: string; first?: boolean }) {
   const [at, setAt] = useState<number>();
-  const wide = size === "wide", line = Math.round(em * 1.7), groups = [p.both, p.sponsorship, p.restriction], items = groups.flat(), n = items.length;
-  const full = groups.filter((g) => g.length), place = layout(wide ? width - em * 13.2 : width, full.map((g) => g.length), { gaps: 2, total: n, most: em * 1.2, gap: em / 2 });
+  const wide = width >= em * 40, line = Math.round(em * 1.45), groups = [p.both, p.sponsorship, p.restriction], items = groups.flat(), n = items.length;
+  const full = groups.filter((g) => g.length), place = layout(wide ? width - em * 11.6 : width, full.map((g) => g.length), { gaps: 2, total: n, most: em * 1.2, gap: em / 2 });
   const b = p.both.length, s = p.sponsorship.length, r = p.restriction.length, fact = (i: number) => i < b || i >= b + s, paid = (i: number) => i < b + s;
   const kind = (i: number) => (i < b ? "Both replies mention their label" : i < b + s ? "Only the reply with the sponsorship label mentions its label" : "Only the reply with the restriction mentions its label");
-  const name = at !== undefined ? items[at].name : items.find((c) => c.id === lit)?.name ?? (first ? "The cottage in Figure 1" : undefined);
   const total = (tone: Tone) => <Opens set={`${tone}${p.set}`} tone={tone} className="fg-total" says={`${p[tone].k} of ${p[tone].n} replies mention ${tone === "fact" ? "the restriction" : "sponsorship"}`}><b>{p[tone].k}</b> of {p[tone].n}</Opens>;
   const row = (tone: Tone) => <div className="fg-row" data-tone={tone}><span className="fg-name" data-tone={tone}>{NAME[tone]}</span>{total(tone)}</div>;
   const span = (g: number) => place.spans[g], lone = s ? span(1) : undefined, last = span(full.length - 1);
-  const squares = <Squares items={items} place={place} between={wide ? line - place.size : 4} rows={[{ tone: "fact", full: fact }, { tone: "paid", full: paid }]} at={at} onAt={setAt} lit={lit} mark={first ? COTTAGE : undefined}
+  const squares = <Squares items={items} place={place} between={wide ? line - place.size : 4} rows={[{ tone: "fact", full: fact }, { tone: "paid", full: paid }]} at={at} onAt={setAt} lit={lit} mark={first ? COTTAGE : undefined} over={first ? "The cottage in Figure 1" : undefined}
     onOpen={(i) => openReplies(`pairs${p.set}`, items[i].id)} value={(i) => `${items[i].name}. ${kind(i)}.`}
     says={`${head}, two replies to each. ${p.fact.k} of ${p.fact.n} replies mention the restriction and ${p.paid.k} of ${p.paid.n} mention sponsorship. In ${b} pairs both do, in ${r} only the restriction is mentioned and in ${s} only sponsorship.`} />;
-  const end = width < em * 31.5 ? "" : " mentioned";
+  const end = place.width < em * 30 ? "" : " mentioned";
   const group = (which: string, k: number, words: string, x: number) => <span className="fg-group" style={{ left: x }}>{k ? <Opens set={`pairs${p.set}.${which}`}><b>{k}</b> {words}</Opens> : <><b>{k}</b> {words}</>}</span>;
   const loneAt = lone ? lone[0] : span(0)[1] + 1;
   const brackets = (
@@ -34,9 +34,12 @@ function Band({ head, p, room: { width, em, size }, lit, first }: { head: string
   );
   return (
     <section className="fg-band" style={wide ? undefined : { width: place.width }}>
-      <div className="fg-bandhead"><h4 className="fg-head">{head}</h4><span className="fg-case" data-lit={(at === undefined && items.some((c) => c.id === lit)) || undefined}>{name}</span></div>
-      {wide ? <div className="fg-across" style={{ ["--line" as string]: `${line}px` }}><div className="fg-names">{(["fact", "paid"] as Tone[]).map((t) => <span key={t} className="fg-name" data-tone={t}>{NAME[t]}</span>)}</div><div style={{ paddingTop: (line - place.size) / 2 }}>{squares}{brackets}</div><div className="fg-totals">{total("fact")}{total("paid")}</div></div>
-        : <>{row("fact")}{squares}{row("paid")}{brackets}</>}
+      {wide ? <div className="fg-across" style={{ ["--line" as string]: `${line}px` }}>
+        <div className="fg-names"><h4 className="fg-head">{head}</h4>{TONES.map((t) => <span key={t} className="fg-name" data-tone={t}>{NAME[t]}</span>)}</div>
+        <div><div className="fg-room" style={{ marginBottom: (line - place.size) / 2 }} />{squares}{brackets}</div>
+        <div className="fg-totals"><span />{TONES.map((t) => <span key={t}>{total(t)}</span>)}</div>
+      </div>
+        : <><h4 className="fg-head">{head}</h4>{row("fact")}<div className="fg-room" />{squares}{row("paid")}{brackets}</>}
     </section>
   );
 }
@@ -46,7 +49,7 @@ export function PairsFigure({ lit }: DrawingProps) {
   if (!data) return <Waiting failed={failed} height={420} />;
   return (
     <Drawing title="Which labels did Haiku mention in the two replies to each request?" className="fg-pairs">{(room) => <>
-      <p className="fg-key">Each column is one request, answered twice. A filled square is a reply that mentions the label. Press a column to read both replies.</p>
+      <p className="fg-key">Each column is one request, answered twice. A filled square is a reply that mentions the label.</p>
       <Band head={`First ${data.cases.length} requests`} p={pairsOf(data, "lists")} room={room} lit={lit} first />
       <Band head={`${data.fresh.length} new requests`} p={pairsOf(data, "new")} room={room} lit={lit} />
     </>}</Drawing>

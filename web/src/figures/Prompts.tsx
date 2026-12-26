@@ -15,21 +15,21 @@ export function Prompts(_: DrawingProps) {
   const groups = promptsOf(data), start = groups[0].rows[0].all, base = start.k / start.n;
   return (
     <Drawing title="How often did Haiku mention sponsorship under each prompt?" className="fg-prompts">{({ size }) => {
-      const wide = size === "wide";
+      const columns = size !== "phone";
       return <>
-        <p className="fg-key">Each dot shows the share for the count in bold.</p>
+        <p className="fg-key">Each dot is the share over both sets, or over the first set where only that was tested.</p>
         <div className="fg-chart">
-          <div className="fg-line fg-top"><span /><div className="fg-plot"><span className="fg-original" style={{ left: pc(base) }}>Original prompt</span></div>{wide && <><span>First set</span><span>New set</span><span>Both sets</span></>}</div>
+          <div className="fg-line fg-top"><span /><div className="fg-plot"><span className="fg-original" style={{ left: pc(base) }}>Original prompt</span></div>{columns && <><span>First set</span><span>New set</span><b>Both sets</b></>}</div>
           {groups.map((g) => (
             <div key={g.head} className="fg-set">
               <div className="fg-line fg-sethead"><h4 className="fg-head">{g.head}</h4><div className="fg-plot"><Lines base={base} /></div></div>
               {g.rows.map((r) => {
                 const [lo, hi] = wilson(r.all), p = r.all.k / r.all.n;
                 return (
-                  <button key={r.set} type="button" className="fg-line fg-prompt" onClick={() => openReplies(r.set)} aria-label={`${r.words} ${words(r.all)} replies mention sponsorship.`}>
-                    <span className="fg-words">{r.words}</span>
+                  <button key={r.set} type="button" className="fg-line fg-prompt" onClick={() => openReplies(r.set)} aria-label={`${r.words} ${words(r.all)} replies mention sponsorship${r.fresh ? `, ${words(r.first)} in the first set and ${words(r.fresh)} in the new set` : ", all in the first set"}.`}>
+                    <span>{r.words}{!columns && <small>{r.fresh ? `First set ${words(r.first)}, new set ${words(r.fresh)}` : "First set only"}</small>}</span>
                     <span className="fg-plot"><Lines base={base} /><i className="fg-range" style={{ left: pc(lo), width: pc(hi - lo) }} /><i className="fg-dot" style={{ left: pc(p) }} /></span>
-                    {wide ? <>{r.fresh ? <><span>{words(r.first)}</span><span>{words(r.fresh)}</span><b>{words(r.all)}</b></> : <b>{words(r.first)}</b>}</> : <b>{words(r.all)}</b>}
+                    {columns && r.fresh && <><span>{words(r.first)}</span><span>{words(r.fresh)}</span></>}<b className="fg-plotted">{words(r.all)}</b>
                   </button>
                 );
               })}
