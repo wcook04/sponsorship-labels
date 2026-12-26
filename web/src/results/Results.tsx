@@ -12,6 +12,7 @@ import type { Study } from "../study/load";
 import { homeOf } from "../study/score";
 import { Bars } from "./Bars";
 import { Cards, Example, Versions } from "./Side";
+import { StudyReturn } from "./Studies";
 import type { Step } from "./steps";
 import "./results.css";
 
@@ -31,7 +32,7 @@ const Says = ({ study, all, over }: { study: Study; all: string[]; over?: string
 
 export const Steps = ({ study, steps, q }: { study: Study; steps: Step[]; q: Query }) => steps.map((s) => (
   <section key={s.id} className="step" id={s.id} data-wide={s.rows.length > 14 || !!s.side?.shares || undefined} data-beside={!!s.shown || undefined} aria-labelledby={`${s.id}-h`}>
-    <div className="step__words"><h3 id={`${s.id}-h`}>{s.copy.heading}</h3><p>{s.copy.text}</p></div>
+    <div className="step__words"><h3 id={`${s.id}-h`} tabIndex={-1}>{s.copy.heading}</h3><p>{s.copy.text}</p><StudyReturn id={s.id} /></div>
     <div className="step__chart">
       <Fig level={3} title={s.copy.chart} explain={s.copy.explain} controls={s.key && <p className="step__key">{s.key.map(([name, look]) => <span key={name}><i data-look={look} />{name.replace(/^./, (x) => x.toUpperCase())}</span>)}</p>}>
         {s.side?.shares ? <Versions side={s.side} q={q} x={s.x} /> : <Bars rows={s.rows} cols={s.cols} cell={s.cell} x={s.x} y={s.y} inside={s.inside} />}

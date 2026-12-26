@@ -39,10 +39,14 @@ export function overviewOf(s: Study): Asked[] {
   return out;
 }
 
+export function focusResult(to: HTMLElement, options: ScrollIntoViewOptions = { behavior: "instant" }) {
+  to.scrollIntoView(options);
+  to.focus({ preventScroll: true });
+}
+
 const down = (id: string) => {
   const to = document.getElementById(id);
-  to?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-  to?.focus({ preventScroll: true });
+  if (to) focusResult(to, { behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 };
 
 export function Overview({ study }: { study: Study }) {

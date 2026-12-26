@@ -4,6 +4,7 @@ import { expect, it } from "vitest";
 import { of, STUDIES, whole } from "../copy";
 import type { Study } from "../study/load";
 import { overviewOf } from "./Overview";
+import { claudeSteps, stepsOf } from "./steps";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const study = (): Study => JSON.parse(read("../../public/data/study.json"));
@@ -25,4 +26,11 @@ it("lists only works that the paper cites", () => {
   // LaTeX escapes the fragment marker in a URL, e.g. a link to a PDF page.
   const paper = read("../../../paper/report.tex").replaceAll("\\#", "#");
   for (const x of STUDIES.groups.flatMap((g) => g.all)) expect(paper).toContain(x.to.replace(/^https:\/\/(doi\.org|arxiv\.org\/abs)\//, ""));
+});
+
+it("takes readers from two related papers to the corresponding recorded comparisons", () => {
+  const s = study(), ids = [...claudeSteps(s), ...stepsOf(s)].flatMap((step) => step.side?.groups ? [step.id, "heading-pairs"] : [step.id]);
+  const links = STUDIES.groups.flatMap((g) => g.all.flatMap((x) => x.local ? [[x.who, x.local.id]] : []));
+  expect(links).toEqual([["Abolghasemi et al. (2025)", "heading-pairs"], ["Mathur, Narayanan and Chetty (2018)", "meaning"]]);
+  for (const [, id] of links) expect(ids.filter((v) => v === id)).toHaveLength(1);
 });

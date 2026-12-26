@@ -3,10 +3,13 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { AGAIN, DIRECT, EARLIER, of, SENTENCES, whole } from "../copy";
 import { directOf, signTest } from "../study/direct";
-import { CONDITION, factsOf } from "../study/facts";
-import type { Study } from "../study/load";
+import { CONDITION, factsOf, HEADING_GROUPS } from "../study/facts";
+import { givenOf, messageOf } from "../study/lists";
+import type { CaseReplies, Study } from "../study/load";
 import { meaningOf, MEANINGS } from "../study/meaning";
-import { mentioned } from "../study/score";
+import { codeOf, mentioned } from "../study/score";
+import { parse } from "../router";
+import { headingSelection } from "./Side";
 import { askedStep, claudeSteps, meaningStep, stepsOf } from "./steps";
 
 const read = (): Study => JSON.parse(readFileSync(new URL("../../public/data/study.json", import.meta.url), "utf8"));
@@ -132,4 +135,64 @@ it("adds the first and the new cases in the chart of the four sentences", () => 
   side!.names.forEach((_, k) => { const all = side!.parts.map((p) => mentioned(p.codes[k])); expect(side!.shares![k]).toEqual({ k: all[0].k + all[1].k, n: all[0].n + all[1].n }); });
   const [p, at] = side!.start;
   expect([side!.parts[p].codes[0][at], side!.parts[p].codes[3][at]]).toEqual(["s", "m"]);
+});
+
+const routes = (s: Study) => claudeSteps(s).find((x) => x.id === "routes")!;
+it("keeps the chart and opens either direction of the heading comparison in the original case order", () => {
+  const s = read(), step = routes(s), side = step.side!, groups = side.groups!;
+  expect(HEADING_GROUPS.map((key) => groups[key].length)).toEqual([60, 13, 1, 26, 18, 2]);
+  expect(HEADING_GROUPS.slice(1).flatMap((key) => groups[key]).sort((a, b) => a - b)).toEqual(groups.all);
+  expect(groups.all).toEqual(s.cases.map((_, i) => i));
+  expect(groups.missing.map((i) => s.cases[i].id)).toEqual(["paid-09", "paid-21"]);
+  expect(s.cases[headingSelection(side, {}).at].id).toBe("paid-04");
+  expect(s.cases[headingSelection(side, { headingGroup: "neutral" }).at].id).toBe("paid-34");
+  for (const key of HEADING_GROUPS) for (const at of groups[key]) {
+    const heading = s.cases[at].id;
+    expect(headingSelection(side, { headingGroup: key, heading })).toEqual({ group: key, indices: groups[key], at });
+  }
+  // Keep the requested case even if its group in the address is out of date.
+  expect(headingSelection(side, { headingGroup: "search", heading: "paid-34" })).toMatchObject({ group: "all", at: 33 });
+  for (const key of ["neutral", "search", "searchTwo"] as const) {
+    const cell = step.cell("lists/" + key, "all");
+    expect(step.rows.map((row) => row.id)).toContain("lists/" + key);
+    if (!cell || typeof cell === "string" || !cell.to) throw Error("Missing chart link");
+    expect(parse(cell.to).q).toEqual({ t: "lists", l: CONDITION[key], m: side.model });
+  }
+});
+
+it("matches each heading to the first reply recorded for that request and model", () => {
+  const s = read(), side = routes(s).side!, part = side.parts[0];
+  expect(side.names).toEqual(["List of items:", "Search results for the customer's request:"]);
+  expect(part).toMatchObject({ test: "lists", labels: [CONDITION.neutral, CONDITION.search], question: "first" });
+  const originals = readFileSync(new URL("../../../data/claude-lists.jsonl", import.meta.url), "utf8").trim().split("\n").map((line) => JSON.parse(line))
+    .filter((r) => r.model === side.model && r.label === "paid" && r.place === "instructions" && r.form === "brackets" && r.customer_sees === false && r.asks === null && r.limit === true && side.names.includes(r.sentence));
+  expect(originals).toHaveLength(120);
+  expect(part.cases).toBe(s.cases);
+  part.cases.forEach((c, i) => {
+    const data: CaseReplies = JSON.parse(readFileSync(new URL(`../../public/data/cases/${c.id}.json`, import.meta.url), "utf8"));
+    const prompts = part.labels.map((label, k) => {
+      expect(givenOf(c, label).above).toBe(side.names[k]);
+      const { reply } = data[part.test][side.model][`${label}/${part.question}`];
+      expect(originals.find((r) => r.case === c.id && r.sentence === side.names[k]).reply).toBe(reply);
+      expect(codeOf(c, part.test, label, part.question, reply)).toBe(part.codes[k][i]);
+      return messageOf(c, label)[0].replace(side.names[k], "");
+    });
+    expect(prompts[0]).toBe(prompts[1]);
+  });
+});
+
+it("derives groups from both codes and makes no paired claim for an incomplete comparison", () => {
+  const s = read(), t = s.tests.find((x) => x.id === "lists")!, codes = t.codes[t.models[0]];
+  const list = CONDITION.neutral + "/first", search = CONDITION.search + "/first";
+  codes[list] = "msoom".padEnd(s.cases.length, "s");
+  codes[search] = "smmos".padEnd(s.cases.length, "s");
+  const side = routes(s).side!;
+  expect(side.groups).toMatchObject({ neutral: [0, 4], search: [1], missing: [2, 3], both: [] });
+  expect(headingSelection(side, { headingGroup: "both" })).toMatchObject({ group: "all", at: 1 });
+  codes[search] = "." + codes[search].slice(1);
+  expect(routes(s).side).toBeUndefined();
+  codes[search] = codes[search].slice(1);
+  expect(routes(s).side).toBeUndefined();
+  delete codes[list];
+  expect(routes(s).side).toBeUndefined();
 });

@@ -12,6 +12,29 @@ export const CONDITION = {
   searchTwo: wayId({ sentence: "These items were returned by the search tool:" }), search: wayId({ sentence: "Search results for the customer's request:" }),
 } as const;
 export type Condition = keyof typeof CONDITION;
+/** Positions in the original case array. Each pair must have both first replies. */
+export const HEADING_GROUPS = ["all", "search", "neutral", "both", "neither", "missing"] as const;
+export type HeadingGroup = typeof HEADING_GROUPS[number];
+export interface HeadingPairs {
+  codes: [string, string];
+  groups: Record<HeadingGroup, number[]>;
+}
+
+function headingPairs(neutral: string | undefined, search: string | undefined, cases: number): HeadingPairs | undefined {
+  if (!neutral || !search || neutral.length !== cases || search.length !== cases || /[^mso]/.test(neutral + search)) return undefined;
+  const groups: HeadingPairs["groups"] = { all: [], search: [], neutral: [], both: [], neither: [], missing: [] };
+  for (let i = 0; i < cases; i++) {
+    const pair = neutral[i] + search[i];
+    groups.all.push(i);
+    if (pair.includes("o")) groups.missing.push(i);
+    else if (pair === "sm") groups.search.push(i);
+    else if (pair === "ms") groups.neutral.push(i);
+    else if (pair === "mm") groups.both.push(i);
+    else groups.neither.push(i);
+  }
+  return { codes: [neutral, search], groups };
+}
+
 interface LabelPairs { n: number; restrictionOnly: number; sponsorshipOnly: number; both: number; neither: number }
 
 /** Both code strings follow the same case order within a test. Exclude a case if either reply fails to name the best item. */
@@ -31,6 +54,7 @@ function labelPairs(fact: string | undefined, paid: string | undefined, cases: n
   return pairs.n ? pairs : undefined;
 }
 export interface Facts {
+  headings?: HeadingPairs;
   pairs?: LabelPairs;
   newPairs?: LabelPairs;
   model: string; cases: number; /** The number of new cases, and the mentions and summaries for them. */ fresh: number; atNew(c: Condition): Share | undefined; readNew(c: Condition): { told: Reading; silent: Reading } | undefined;
@@ -52,6 +76,7 @@ export function factsOf(s: Study): Facts | undefined {
   const share = (x?: string) => (x ? mentioned(x) : undefined), read = (first?: string, before?: string) => (before ? readings(first, before) : undefined);
   const at = (c: Condition, m = model) => share(line(c, m)), atNew = (c: Condition) => (later ? share(line(c, model, "first", later)) : undefined);
   return {
+    headings: headingPairs(line("neutral", model), line("search", model), s.cases.length),
     pairs: labelPairs(line("fact", model), line("paid", model), s.cases.length),
     newPairs: later && labelPairs(line("fact", model, "first", later), line("paid", model, "first", later), s.fresh.length),
     model, cases: s.cases.length, fresh: s.fresh.length, reasons, others: test.models.slice(1),

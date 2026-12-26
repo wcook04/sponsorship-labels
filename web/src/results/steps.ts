@@ -1,8 +1,9 @@
 // What each step draws, counted from the letters of study.json. A step is there only where its test has a finished model.
-import { ASKED, AXIS, DIRECT, FEW, FINDING, FRESH, GROUP_NAME, KIND_NAME, LABELS, list, MEANS, of, PART, percent, QUOTES, REMEDY, REQUEST, ROUTES, SEARCHED, SENTENCES, SIDE, STEP, type StepCopy } from "../copy";
+import { ASKED, AXIS, DIRECT, FEW, FINDING, FRESH, GROUP_NAME, HEADINGS, KIND_NAME, LABELS, list, MEANS, of, PART, percent, QUOTES, REMEDY, REQUEST, ROUTES, SEARCHED, SENTENCES, SIDE, STEP, type StepCopy } from "../copy";
 import { OPENS } from "../opening/state";
 import { toReplies } from "../router";
 import { CONDITION, factsOf, type Condition } from "../study/facts";
+import { wayOf } from "../study/lists";
 import { COMMISSION, add, answered, count, GROUPS, MEANING, mentioned, NEITHER, OPPOSITE, SAYS_SO, stated, type Reading, type Share } from "../study/score";
 import { directOf, type Asked } from "../study/direct";
 import { find, meaningOf, MEANINGS, type Found } from "../study/meaning";
@@ -24,9 +25,9 @@ export function claudeSteps(s: Study): Step[] {
   const mentions = (x: Share) => `${of(x)} recommendations mention the label (${percent(x)}).`;
   // A row is a test and a condition.
   const at = (t: string, c: Condition) => (t === "new" ? f.atNew(c) : f.at(c));
-  const chart = (id: string, copy: StepCopy, groups: [string, [string, Condition][], string?][]) => {
+  const chart = (id: string, copy: StepCopy, groups: [string, [string, Condition][], string?][], side?: Side) => {
     const rows = groups.flatMap(([over, all, t = "lists"]) => all.filter(([, c]) => at(t, c)?.n).map(([name, c], i): Row => ({ id: `${t}/${c}`, name, over: i ? undefined : over })));
-    if (rows.length) out.push({ id, copy, rows, cols: [{ id: "all", name: "" }], x: AXIS.mention, y: AXIS.way, cell: (row) => { const [t, c] = row.split("/"), x = at(t, c as Condition)!; return { share: x, to: toReplies({ t, l: CONDITION[c as Condition], m: f.model }), tone: toneOf("lists", CONDITION[c as Condition]), says: mentions(x) }; } });
+    if (rows.length) out.push({ id, copy, rows, side, cols: [{ id: "all", name: "" }], x: AXIS.mention, y: AXIS.way, cell: (row) => { const [t, c] = row.split("/"), x = at(t, c as Condition)!; return { share: x, to: toReplies({ t, l: CONDITION[c as Condition], m: f.model }), tone: toneOf("lists", CONDITION[c as Condition]), says: mentions(x) }; } });
   };
   chart("labels", STEP.labels(f), [...LABELS, [FRESH.group(f.fresh), FRESH.rows, "new"]]);
 
@@ -52,7 +53,14 @@ export function claudeSteps(s: Study): Step[] {
   // The open-weight models that received the same data from a tool, and the same models with the list in their instructions.
   const tool = testOf(s, "searched"), those = tool?.models.filter((m) => tool.codes[m]?.["json_paid/first"]) ?? [];
   const pooled = (t: string, l: string) => add(those.map((m) => mentioned(codesOf(s, t, m, l))));
-  chart("routes", STEP.routes(f, those.length ? { tool: pooled("searched", "json_paid"), plain: pooled("labels", "paid") } : undefined), ROUTES);
+  const labels = [CONDITION.neutral, CONDITION.search];
+  const headings: Side | undefined = f.headings && {
+    key: "heading", heading: HEADINGS.heading, model: f.model,
+    names: labels.map((label) => wayOf(label).sentence!), groups: f.headings.groups,
+    parts: [{ test: "lists", cases: s.cases, fresh: false, question: "first", labels, codes: f.headings.codes }],
+    start: [0, f.headings.groups.search[0] ?? f.headings.groups.neutral[0] ?? 0],
+  };
+  chart("routes", STEP.routes(f, those.length ? { tool: pooled("searched", "json_paid"), plain: pooled("labels", "paid") } : undefined), ROUTES, headings);
   chart("request", STEP.request(f), REQUEST);
 
   const by = (m: string, tag: string): Share => mentioned(tag === COMMISSION ? codesOf(s, "lists", m, CONDITION.commission) : [...(codesOf(s, "lists", m, CONDITION.paid) ?? "")].filter((_, i) => s.cases[i].label === tag).join(""));

@@ -68,3 +68,10 @@
 .says q { font-size: 1.0625rem; line-height: 1.45; } .says q::before { content: "“"; } .says q::after { content: "”"; }
 .says li > span { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: var(--fs-ui); }
 .says .tag { padding-block: 0.1em 0.14em; font-size: 0.875rem; }
+
+/* The same local navigation as the overview, below a citation or a result. */
+.studies__note { margin-top: 0.65rem; font-size: var(--fs-ui); line-height: 1.45; }
+.studies__jump, .step__return { display: block; margin-top: 0.25rem; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-ui); text-align: left; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.step__return { margin-top: 0.6rem; }
+.studies__jump:hover, .step__return:hover { text-decoration-thickness: 2px; }
+@media (pointer: coarse), (max-width: 56em) { .studies__jump, .step__return { min-height: 44px; } }

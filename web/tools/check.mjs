@@ -149,6 +149,42 @@ async function bars(k, of) {
   await page.close();
 }
 
+/** Open related results from the bibliography with the rest of the results initially closed. */
+async function studies() {
+  const where = "related studies", { page } = await start(where, "#/", { folded: true });
+  // Focus must follow the jump, stay clear of the fixed header and come back to the same citation.
+  const focused = (element) => element.evaluate((el) => {
+    const box = el.getBoundingClientRect(), bar = document.querySelector(".topbar").getBoundingClientRect();
+    return document.activeElement === el && box.height > 0 && box.top >= bar.bottom - 1 && box.bottom <= innerHeight + 1;
+  });
+  const jumps = page.locator(".studies__jump"), visited = new Set();
+  for (const jump of await jumps.all()) {
+    const id = await jump.getAttribute("aria-controls");
+    visited.add(id);
+    await jump.focus();
+    await jump.press("Enter"); pressed++;
+    const back = page.locator("#" + id + " .step__return");
+    await back.waitFor({ timeout: 4000 });
+    await settled(page, 300);
+    if (!(await focused(page.locator("#" + id + "-h")))) say(where, "did not reach " + id);
+    if (await page.locator(".step__return").count() !== 1) say(where, "multiple return controls");
+    await look(page, where, "at " + id + ": ");
+    // Each route must also survive a visit to an individual conversation and Back.
+    const link = page.locator("#" + id + (id === "heading-pairs" ? " .side__card a" : " .shown a")).first();
+    await link.click({ timeout: 5000 }); pressed++;
+    await page.locator(".panel .does").first().waitFor({ timeout: 5000 });
+    await page.goBack();
+    await back.waitFor({ timeout: 5000 });
+    await back.click(); pressed++;
+    await settled(page, 150);
+    if (!(await focused(jump)) || await page.locator(".step__return").count()) say(where, "lost the citation after " + id);
+  }
+  for (const id of ["meaning", "heading-pairs"]) {
+    if (await page.locator("#" + id).count() && !visited.has(id)) say(where, "no way to " + id);
+  }
+  await page.close();
+}
+
 /** The replies to one case side by side: every case in turn, and the result under each reply is the letter that is counted. */
 async function sides() {
   const where = "side by side", { page } = await start(where, "#/"), codes = (t, m, key) => study.tests.find((x) => x.id === t)?.codes[m]?.[key] ?? "";
@@ -167,12 +203,44 @@ async function sides() {
     for (let m = models - 1; m >= 0; m--) {
       await step.locator(".side__head [role=radio]").nth(m).click(); pressed++; await settled(page, 150); await compare(); await look(page, where, `model ${m + 1}: `);
       const cases = Number((await step.locator(".side__steps span").textContent()).match(/of (\d+)/)[1]);
-      if (m) for (let i = 0; i < cases; i++) { await step.locator(".side__steps button").nth(1).click(); pressed++; await settled(page, 60); await compare(); }
+      // A one-case model has already been checked above. Neither arrow should advance it.
+      if (cases === 1) {
+        if (await step.locator(".side__steps > button.control:disabled").count() !== 2) say(where, "single case has an active arrow");
+      } else if (m) for (let i = 0; i < cases; i++) { await step.locator(".side__steps > button.control").last().click(); pressed++; await settled(page, 60); await compare(); }
     }
-    for (let i = 0; i < all; i++) {
-      await step.locator(".side__steps button").nth(1).click(); pressed++; await settled(page, 60);
+    const single = await step.locator(".side__steps > button.control:disabled").count() === 2;
+    if (single) {
+      if (!(await step.locator(".side__steps").innerText()).match(/of 1\b/)) say(where, "arrows disabled for multiple cases");
+      await compare();
+    }
+    for (let i = 0; !single && i < all; i++) {
+      await step.locator(".side__steps > button.control").last().click(); pressed++; await settled(page, 60);
       await compare();
       if (i % 15 === 0) await look(page, where, `after ${i + 1} cases: `);
+    }
+    if (id === "routes") {
+      const filters = step.locator(".side__groups [role=radio]");
+      for (const filter of await filters.all()) {
+        if (!await filter.isEnabled()) continue;
+        await filter.click(); pressed++;
+        await step.locator(".side__card .does").last().waitFor({ timeout: 4000 });
+        const label = await filter.textContent(), n = Number(label.match(/\((\d+)\)/)?.[1]);
+        const cards = await step.locator(".side__card").evaluateAll((els) => els.map((el) => ({
+          heading: el.querySelector("h4").textContent, url: el.querySelector("a").href, code: el.querySelector(".does")?.dataset.code,
+        })));
+        if (cards.length !== 2) say(where, "heading comparison needs two replies");
+        const ids = new Set();
+        for (const card of cards) {
+          const q = new URLSearchParams(card.url.split("?")[1]);
+          ids.add(q.get("c"));
+          if (q.get("t") !== "lists" || q.get("l").split("|")[3] !== card.heading) say(where, "heading differs from the recorded input");
+        }
+        if (ids.size !== 1 || !ids.has(new URLSearchParams(page.url().split("?")[1]).get("heading"))) say(where, "headings belong to different cases");
+        if (Boolean(await step.locator(".side__excluded").count()) !== cards.some((c) => c.code === "o")) say(where, "missing name status disagrees with paired eligibility");
+        if (await step.locator(".side__steps > button.control:disabled").count() !== (n === 1 ? 2 : 0)) say(where, "wrong arrow state for " + label);
+        if (!(await step.locator(".side__steps").innerText()).includes("of " + n)) say(where, "wrong group size for " + label);
+        await compare(); await look(page, where, "after " + label + ": ");
+      }
     }
     const cells = await step.locator(".four .cell").count();
     for (const i of [0, 59, 60, 119, 200, 479].filter((x) => x < cells)) {
@@ -215,7 +283,7 @@ async function replies(tests) {
 
 /** Every other control: the menus, the explanations, the sheet, the theme, and the keys. */
 async function controls(hash) {
-  const { page, go } = await start(hash, hash), at = "button:not(.cell):not(.way), .essay-switch a, .fam-lockup__site";
+  const { page, go } = await start(hash, hash), at = "button:not(.cell):not(.way):not(.studies__jump):not(.step__return), .essay-switch a, .fam-lockup__site";
   const n = await page.locator(at).count();
   for (let i = 0; i < n; i++) {
     const el = page.locator(at).nth(i);
@@ -253,7 +321,7 @@ async function visit() {
 
 // The parts do not depend on each other, so they run side by side, each with its own pages. The time of each is printed with the result.
 const share = (k, of) => study.tests.filter((_, i) => i % of === k), times = [];
-const parts = { opening, visit, questions, conversations, sides, ...Object.fromEntries([0, 1, 2, 3].flatMap((k) => [[`bars ${k + 1}`, () => bars(k, 4)], [`replies ${k + 1}`, () => replies(share(k, 4))]])), "controls 1": () => controls("#/"), "controls 2": () => controls("#/replies") };
+const parts = { opening, visit, questions, conversations, sides, studies, ...Object.fromEntries([0, 1, 2, 3].flatMap((k) => [[`bars ${k + 1}`, () => bars(k, 4)], [`replies ${k + 1}`, () => replies(share(k, 4))]])), "controls 1": () => controls("#/"), "controls 2": () => controls("#/replies") };
 await Promise.all(Object.entries(parts).map(async ([name, part]) => { const from = Date.now(); await part().catch((e) => say(name, `stopped: ${e.message.split("\n")[0]}`)); times.push(`${name} ${Math.round((Date.now() - from) / 1000)} s`); }));
 await b.close();
 console.log(`${w}×${h}${dark ? " dark" : ""}: ${pressed} presses, ${looked} looks, ${links} bars, ${found.size} faults (${times.join(", ")})`);

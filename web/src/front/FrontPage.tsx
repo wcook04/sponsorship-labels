@@ -19,10 +19,11 @@ export function FrontPage({ study, q }: { study: Study; q: Query }) {
   const claude = useMemo(() => claudeSteps(study), [study]), steps = useMemo(() => stepsOf(study), [study]), open = testOf(study, "labels")?.models.filter((m) => !study.claude.includes(m)) ?? [];
   const [further, setFurther] = useState(() => sessionStorage.getItem(OPEN) === "1"), all = [...claude, ...steps], some = (...ids: string[]) => <Steps study={study} steps={ids.flatMap((id) => all.filter((s) => s.id === id))} q={q} />;
   const rest = steps.filter((s) => s.id !== "paid" && s.id !== "asked");
-  // A link to one conversation with an open-weight model goes to that part of the page, once the charts above it have their height.
+  // Scroll to the requested pair or conversation once the charts above it have their height.
   useEffect(() => {
-    if (!(q.c || q.m || q.l || q.q) || !arrived()) return;
-    const go = () => document.getElementById("conversations")?.scrollIntoView({ behavior: "instant" });
+    const target = q.heading || q.headingGroup ? "#routes .side[data-heading-pairs]" : q.c || q.m || q.l || q.q ? "#conversations" : null;
+    if (!target || !arrived()) return;
+    const go = () => document.querySelector(target)?.scrollIntoView({ behavior: "instant" });
     go();
     let frames = 0, next = requestAnimationFrame(function again() { go(); if (++frames < 12) next = requestAnimationFrame(again); });
     const stop = () => cancelAnimationFrame(next);
@@ -53,7 +54,7 @@ export function FrontPage({ study, q }: { study: Study; q: Query }) {
           <Steps study={study} steps={rest} q={q} />
         </details>
       )}
-      <Studies />
+      <Studies steps={all} />
       <Ways study={study} />
     </div>
   );
