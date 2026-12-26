@@ -68,6 +68,28 @@ class Results(unittest.TestCase):
         self.assertIn("The cottage in Figure 1", [t for *_, t in texts])
         self.assertEqual(figures.matched_pairs()["paid-43"], (True, False))
 
+    def test_cottage_figure_shows_the_whole_list_and_both_whole_replies(self):
+        panel = ET.fromstring(figures.path())
+        texts = [(float(x.get("x")), x.text) for x in panel.findall("{*}text")]
+        words = " ".join(t for _, t in texts)
+        case = s.CASES["paid-43"]
+        self.assertIn(case["question"], words)
+        items = [x[2:] for x in case["base"].split("\n") if x.startswith("- ")]
+        self.assertEqual(len(items), 4)
+        for item in items:
+            self.assertIn(item.replace("[{mark}]", "label").replace("[Popular]", "Popular"), words)
+        squares = [e for e in panel.findall("{*}rect") if e.get("width") == e.get("height")]
+        self.assertEqual([e.get("fill") for e in squares], [figures.FACT, "#ffffff"])
+        self.assertEqual(squares[1].get("stroke"), figures.PAID)
+        for key, side, label, finding in (("fact", 0, "Non-refundable", "Mentions the restriction"),
+                                          ("paid", 352, "Sponsored", "Does not mention sponsorship")):
+            reply = figures.given(reproduce.HAIKU, "paid-43", key, "instructions", "brackets")
+            column = " ".join(t for x, t in texts if (x >= 352) == bool(side))
+            self.assertIn(reply, column)
+            self.assertIn(label, column)
+            self.assertIn(finding, column)
+            self.assertEqual(s.tells("paid-43", key, reply), key == "fact")
+
     def test_reasons_in_first_set_omission_summaries(self):
         self.assertEqual(figures.reason_counts(), {"f": 11, "q": 7, "s": 5, "c": 4})
         self.assertEqual(figures.outcomes("paid"), Counter(told=23, leaves=21, weighs=10, other=5, none=1))
@@ -439,8 +461,19 @@ class Results(unittest.TestCase):
     def test_readers_and_replies_in_the_summary_examples(self):
         panel = ET.fromstring(figures.reasoning())
         labels = [x.text for x in panel.findall("{*}text")]
-        self.assertIn("Haiku’s reply about " + s.CASES["paid-39"]["name"], labels)
-        self.assertEqual([text for text in labels if text.isdigit()], ["21", "10", "5", "8", "1", "1"])
+        self.assertIn(s.CASES["paid-39"]["name"], labels)
+        self.assertIn("31 of 36", labels)
+        # Each row has a finding, its count and one hollow square per reply.
+        at = {x.text: float(x.get("y")) for x in panel.findall("{*}text")}
+        squares = [e for e in panel.findall("{*}rect") if e.get("width") == e.get("height")]
+        self.assertEqual({(e.get("fill"), e.get("stroke")) for e in squares}, {("#ffffff", figures.PAID)})
+        self.assertEqual(len(squares), 37)
+        for finding, count in (("A decision to leave it out", 21), ("No decision stated", 8), ("The two readers disagreed", 1),
+                               ("A decision to mention it", 1), ("No mention of the label", 5), ("No summary", 1)):
+            row = [x.text for x in panel.findall("{*}text") if float(x.get("y")) == at[finding]]
+            self.assertIn(str(count), row)
+            self.assertEqual(sum(at[finding] - 12 < float(e.get("y")) < at[finding] for e in squares), count)
+        self.assertEqual(at[s.CASES["paid-39"]["name"]], at["A decision to mention it"])
         readme = (ROOT / "README.md").read_text()
         excerpts = s.read_codes(ROOT / "data" / "reasoning-sentences.csv")
         for case in ("paid-25", "paid-39"):
