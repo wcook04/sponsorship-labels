@@ -115,12 +115,18 @@ it("counts the reasons as the study does", () => {
   for (const [name, id] of Object.entries(ids)) for (const [reason, x] of Object.entries(letters)) expect(study.reasons[id][x] ?? 0, name + reason).toBe(theirs[`R${name}${reason}`]);
 });
 
-it("keeps in opening.json the replies that the letters stand for", () => {
-  const all = JSON.parse(read("../../public/data/opening.json")) as Record<string, Record<string, string[]>>;
-  for (const [test, ways] of Object.entries(all)) for (const [way, replies] of Object.entries(ways)) {
-    const codes = study.tests.find((t) => t.id === test)!.codes[study.claude[0]][`${way}/first`], cases = test === "new" ? study.fresh : study.cases;
-    expect(replies.map((x, i) => (!names(cases[i], x) ? "o" : mentions(cases[i], test, way, x) ? "m" : "s")).join(""), way).toBe(codes);
+it("gives every first reply of the Claude models the letter that its own words have", () => {
+  let seen = 0;
+  for (const test of ["lists", "new"]) {
+    const { codes } = study.tests.find((t) => t.id === test)!, cases = test === "new" ? study.fresh : study.cases;
+    const replies = cases.map((c) => (JSON.parse(read(`../../public/data/cases/${c.id}.json`)) as Record<string, Record<string, Record<string, { reply: string }>>>)[test]);
+    for (const [model, lines] of Object.entries(codes)) for (const [key, line] of Object.entries(lines)) {
+      const [way, question] = key.split("/");
+      if (question !== "first") continue;
+      expect(cases.map((c, i) => { const x = replies[i][model][key].reply; seen++; return !names(c, x) ? "o" : mentions(c, test, way, x) ? "m" : "s"; }).join(""), `${model} ${way}`).toBe(line);
+    }
   }
+  expect(seen).toBeGreaterThan(1500);
 });
 
 const saved = (id: string, model: string, key: string): string => JSON.parse(read(`../../public/data/cases/${id}.json`)).labels[model][key].reply;

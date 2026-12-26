@@ -36,11 +36,8 @@ function useFile<T>(file: string): { data?: T; file?: string; failed: boolean } 
 }
 export const useStudy = () => useFile<Study>("study.json");
 export const useCase = (id: string) => { const f = useFile<CaseReplies>(`cases/${id}.json`); return { ...f, id: f.file?.slice(6, -5) }; };
-/** The replies on the first screen, by set of cases and version, in the order of the cases. They come in one file, so that a choice there never waits. */
-export type OpeningReplies = Record<string, Record<string, string[]>>;
-export const useOpening = () => useFile<OpeningReplies>("opening.json");
-/** Asks for the files of the first screen together, before the page is drawn. */
-export const early = (): void => { for (const f of ["study.json", "opening.json"]) void get(f).catch(() => undefined); };
+/** Asks for the file of the figures before the page is drawn. */
+export const early = (): void => void get("study.json").catch(() => undefined);
 export const ahead = (id: string): void => void get(`cases/${id}.json`).catch(() => undefined);
 
 /** The cases that the letters of a test stand for, one after the other. */

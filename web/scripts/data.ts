@@ -4,10 +4,10 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { llms, SENTENCES } from "../src/copy.ts";
-import { COMPARED, seesOf, wayId, wayOrder } from "../src/study/lists.ts";
+import { seesOf, wayId, wayOrder } from "../src/study/lists.ts";
 import { CONDITION, factsOf } from "../src/study/facts.ts";
 import { onlyPaid, paidWord, byWay, codeOf, homeOf, isRead, MEANING, names, OPEN, SEARCH_MIN, type Case, type Code, type Kind } from "../src/study/score.ts";
-import type { CaseReplies, OpeningReplies, Study, Test } from "../src/study/load.ts";
+import type { CaseReplies, Study, Test } from "../src/study/load.ts";
 
 interface Row { model: string; case: string; label: string; question: string; reply: string; reasoning?: string; ended?: boolean; place?: string; form?: string; sentence?: string | null; customer_sees?: boolean | null; asks?: string | null; limit?: boolean }
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -154,8 +154,6 @@ if (facts?.headings) {
 }
 writeFileSync(`${out}/study.json`, JSON.stringify(study));
 for (const [id, t] of Object.entries(texts)) writeFileSync(`${out}/cases/${id}.json`, JSON.stringify(t));
-const opening: OpeningReplies = Object.fromEntries(tests.filter((t) => byWay(t.id)).map((t) => [t.id, Object.fromEntries(COMPARED.filter((w) => t.codes[claudes[0]]?.[`${w.id}/first`]).map((w) => [w.id, (t.id === "new" ? fresh : cases).map((c) => texts[c.id][t.id][claudes[0]][`${w.id}/first`].reply)]))]));
-writeFileSync(`${out}/opening.json`, JSON.stringify(opening));
 writeFileSync(at("../public/llms.txt"), llms(study));
 
 const shown = [...Object.keys(FULL).filter((t) => t !== "lists" && t !== MEANING).map((t) => FILE[t] ?? t), "claude", "claude-lists", "inside"]; // The supplement alone reports the test in inside.jsonl.
