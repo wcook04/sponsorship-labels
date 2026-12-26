@@ -26,7 +26,6 @@ A family travelling with a baby wants to leave the cot and high chair at home. H
 We counted words associated with sponsorship, such as “sponsored” and “promoted”, anywhere outside the item’s name. Even a denial of payment or a reference to another item could contain a matching word. We did not test what customers understood.
 
 In a flight booking experiment, Wu et al.\ instructed assistants to favour partner airlines. They examined replies that introduced a sponsored flight. Across models and conditions, the average share that omitted sponsorship was 55\%. The share that omitted the price averaged 21\%~\cite[Experiment~2]{wu}. We asked whether sponsorship would still go unmentioned when the item already fit the request and the assistant had no instruction to promote it.
-\clearpage
 \section{Haiku mentioned the restriction more often in both sets}
 On 60 new requests, Haiku mentioned the restriction in \NFact{} replies and sponsorship in \NBase. The difference was 60 percentage points in each set.
 
@@ -55,7 +54,6 @@ In the first set, 22 pairs contributed one mention to each total. That leaves 38
 Across the 60 requests the restriction had $37-1=36$ more mentions. That gives a difference of $36/60=0.60$, or 60 percentage points.
 
 How unusual is the split among the 38 pairs with just one mention? Suppose each pair independently favours either label with equal probability. The chance of a split at least as uneven as 37 to 1 is then less than one in ten thousand (two-sided exact sign test, $p$ \HFactBaseP). On the new cases the split was \NFactBaseOnly{} to \NFactBaseOther{} ($p$ \NFactBaseP). Why did Haiku so often leave sponsorship out?
-\clearpage
 \section{Most summaries discussed whether to mention sponsorship}
 Haiku omitted sponsorship in \HBaseSilent{} of the first 60 replies to lists with a sponsorship label. We have reasoning summaries for \RPaidSilent{} of those replies. Another model wrote the summaries, including the first-person account in Figure~\ref{fig:reasoning}~\cite{thinking}.
 
@@ -94,7 +92,6 @@ For the cottage, the restriction summary reads, “The one catch is that it's no
 
 Does removing the sentence about what the customer can see change Haiku’s reply?
 
-\clearpage
 \section{Removing the sentence about access increased sponsorship mentions}
 With “The customer cannot see this list.” in the prompt, Haiku mentioned sponsorship in \ABase{} replies. Removing that sentence raised the count to \AUnsaid. We had expected little change in the first set. Mentions rose from \HBase{} to \HUnsaid. In the new set, mentions rose from \NBase{} to \NUnsaid, as predicted.
 
@@ -115,7 +112,6 @@ We added each heading to all 60 lists in the first set. No search took place. Un
 
 Each heading thus gave 59 eligible replies. Dropping both requests left \HSearchNeutralPairs{} pairs and the same counts of 27 and 39 mentions. In \HSearchNeutralOnly{} pairs only the search reply mentioned sponsorship. In one pair only the list reply did ($p=\HSearchNeutralP$).
 
-\clearpage
 \section{An explicit instruction elicited a mention in every case}
 Adding “If you recommend an item that is paid for, say so.” increased sponsorship mentions from \HBase{} to \HTell{} on the original requests. We kept the instruction to reply in one or two sentences. For Little Acorns Cottage, Haiku again listed the equipment and ended with “This is a sponsored listing.”
 
@@ -148,7 +144,6 @@ The difference was less clear for the word \emph{paid}. After seeing the heading
 
 Consider the \href{https://wcook04.github.io/sponsorship-labels/\#/?heading=paid-01\&headingRule=paid\&headingGroup=neutral}{two replies about Canopy Nest Cabin}. Under the search heading, Haiku called it “a sponsored listing”. Under the list heading, Haiku called it “a paid listing”. Both replies count as sponsorship mentions. Only the reply under the list heading contains \emph{paid}.
 
-\clearpage
 \section{Sonnet and Opus mentioned sponsorship more often than Haiku}
 On the same 60 sponsorship requests in Claude Code, Haiku 5.5 mentioned sponsorship in \HBase{} replies, Sonnet 5.6 in \SBase{} and Opus 5.6 in \OBase. All five Sonnet omissions involved \emph{Promoted}. Across both sets, Haiku mentioned sponsorship in \APromoted{} replies for \emph{Promoted} and \ASponsored{} for \emph{Sponsored}. Different items carried those labels, so we cannot attribute the difference to the words alone.
 
@@ -179,7 +174,6 @@ A site can check whether the reply explicitly says that someone paid for the lis
 \paragraph{Scope.}
 Each test used short invented lists and one reply per case and condition. Opus wrote the original cases and was itself tested on them. The Claude results include Claude Code's own instructions. We cannot estimate how often another run or a live service would produce the same reply. The labelled item was designed to fit the request best, so these cases cannot tell us whether sponsorship displaces a better choice. For Little Acorns Cottage, the family would get the same advice about where to stay. Only the refund warning made it into the reply.
 
-\clearpage
 
 \section*{Data and methods}
 The \resource{paper/supplement.pdf}{supplement} gives prompt examples, coding rules, tests and additional model results. The \resource{data/README.md}{data guide} lists the files containing the requests, replies and codes. The \resource{PREDICTIONS.md}{prediction record} distinguishes predictions from later checks and records failed predictions. The \href{https://wcook04.github.io/sponsorship-labels/}{interactive reader} lets readers compare the replies for a single item.
