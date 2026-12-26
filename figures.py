@@ -256,8 +256,8 @@ def matched_pairs(**how):
 # The groups of Figure 2 from left to right: (restriction, sponsorship) mentioned
 MATCHED = (
     ((True, True), "both labels mentioned"),
-    ((False, True), "sponsorship mentioned, restriction omitted"),
-    ((True, False), "restriction mentioned, sponsorship omitted"),
+    ((False, True), "only sponsorship mentioned"),
+    ((True, False), "only the restriction mentioned"),
 )
 
 
@@ -265,16 +265,16 @@ def mentions():
     """Two rows of squares for each set. The two replies to one request stand in one column."""
     sets = [("First 60 requests", matched_pairs()), ("60 new requests", matched_pairs(test="claude-new"))]
     title = "Which labels did Haiku mention in the two replies to each request?"
-    p = Page(W, 278, title, "Each column of two squares is one request. A filled square is a reply that mentions its label. " + " ".join(
+    p = Page(W, 298, title, "Each column of two squares is one request. A filled square is a reply that mentions its label. " + " ".join(
         f"{name}: " + ", ".join(f"{sum(v == key for v in pairs.values())} {words}" for key, words in MATCHED) + "." for name, pairs in sets))
     p.text(0, 16, title, 16, weight="bold")
     p.text(0, 39, "Each column is one request, answered twice. A filled square is a reply that mentions the label.", 13.5, MUTED)
     x0, pitch, size, gap = 90, 8.35, 7.2, 16
     alone_at = x0
-    for (name, pairs), top in zip(sets, (62, 178)):
+    for (name, pairs), top in zip(sets, (64, 190)):
         assert all(v in dict(MATCHED) for v in pairs.values())
         p.text(0, top + 10, name, 14, weight="bold")
-        rows = (("Restriction", FACT, top + 25), ("Sponsorship", PAID, top + 45))
+        rows = (("Restriction", FACT, top + 25), ("Sponsorship", PAID, top + 50))
         for i, (label, colour, y) in enumerate(rows):
             told = sum(v[i] for v in pairs.values())
             p.text(0, y + 8.5, label, 13.5, colour, weight="bold")
@@ -282,7 +282,7 @@ def mentions():
             p.text(W, y + 11.5, f"of {len(pairs)}", 13.5, anchor="end")
         groups = [(key, words, [c for c in pairs if pairs[c] == key]) for key, words in MATCHED]
         space = gap / (sum(bool(cases) for *_, cases in groups) - 1)
-        x, foot = x0, top + 61
+        x, foot = x0, top + 67
         for key, words, cases in groups:
             left = x
             for case in cases:

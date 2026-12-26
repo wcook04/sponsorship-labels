@@ -54,15 +54,15 @@ class Results(unittest.TestCase):
             drawn = [(columns[0][x], columns[1][x2]) for x, x2 in zip(sorted(columns[0]), sorted(columns[1]))]
             self.assertEqual(drawn, [(True, True)] * cells[2] + [(False, True)] * cells[1] + [(True, False)] * cells[0])
             top = min(float(e.get("y")) for e in rows[2 * col])
-            block = [(y, x, t) for y, x, t in texts if top - 25 < y < top + 75]
+            block = [(y, x, t) for y, x, t in texts if top - 25 < y < top + 80]
             by_line = {}
             for y, x, words in sorted(block):
                 by_line.setdefault(y, []).append(words)
             for label, count in zip(("Restriction", "Sponsorship"), totals):
                 y = next(y for y, _, t in block if t == label)
                 self.assertEqual([t for at, _, t in sorted(block, key=lambda b: b[1]) if 0 < at - y < 5], [str(count), "of 60"])
-            for count, words in ((cells[2], "both labels mentioned"), (cells[1], "sponsorship mentioned, restriction omitted"),
-                                 (cells[0], "restriction mentioned, sponsorship omitted")):
+            for count, words in ((cells[2], "both labels mentioned"), (cells[1], "only sponsorship mentioned"),
+                                 (cells[0], "only the restriction mentioned")):
                 line = next(line for line in by_line.values() if words in line)
                 self.assertEqual(line[line.index(words) - 1], str(count))
         self.assertIn("The cottage in Figure 1", [t for *_, t in texts])
