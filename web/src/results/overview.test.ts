@@ -1,7 +1,7 @@
 // The counts in the overview are the counts that the paper prints.
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { of, STUDIES, whole } from "../copy";
+import { FRONT, of, STUDIES, whole } from "../copy";
 import type { Study } from "../study/load";
 import { overviewOf } from "./Overview";
 import { claudeSteps, stepsOf } from "./steps";
@@ -22,10 +22,20 @@ it("states the counts of the paper for each of the four questions", () => {
   expect(answer("asks")).toContain(`Both readers coded ${theirs.PhiDeny} follow-up answers from ${whole("Phi-4 14B").replaceAll("\u00a0", " ")} as negative`);
   expect(answer("asks")).toContain("deny payment, call it unlikely or report no evidence of it");
 });
-it("lists only works that the paper cites", () => {
-  // LaTeX escapes the percent sign and fragment marker in a URL, e.g. a link to a PDF page.
+it("gives the main comparison before the example, including on phones", () => {
+  expect(FRONT.lede(study())).toContain(`restriction in ${theirs.HFact} replies and sponsorship in ${theirs.HBase}`);
+});
+
+it("keeps the extended reading list and links each shared study to the paper’s source", () => {
+  const works = STUDIES.groups.flatMap((g) => g.all);
+  expect(works).toHaveLength(34);
+  for (const work of works) expect(new URL(work.to).protocol).toBe("https:");
   const paper = read("../../../paper/report.tex").replaceAll("\\#", "#").replaceAll("\\%", "%");
-  for (const x of STUDIES.groups.flatMap((g) => g.all)) expect(paper).toContain(x.to.replace(/^https:\/\/(doi\.org|arxiv\.org\/abs)\//, ""));
+  const common = works.filter((x) => paper.includes(x.to.replace(/^https:\/\/(doi\.org|arxiv\.org\/abs)\//, "")));
+  expect(common.map((x) => x.who).sort()).toEqual([
+    "Allouah et al. (2026)", "Chen et al. (2025)", "Hyman, Franklyn, Yee and Rahmati (2017)",
+    "Salvi (2026)", "Wu, Liu, Li, Tsvetkov and Griffiths (2026)",
+  ]);
 });
 
 it("takes readers from related studies to the corresponding recorded comparisons", () => {

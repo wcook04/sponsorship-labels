@@ -1,4 +1,4 @@
-// What earlier studies measured, with a short account and full reference for each study. The paper cites the same works.
+// What earlier studies measured, with a short account and full reference for each study. The reader retains a wider bibliography than the short paper.
 import { useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { HEADINGS, STUDIES, type Comparison } from "../copy";

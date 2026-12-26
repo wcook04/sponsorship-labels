@@ -7,7 +7,7 @@ import { add, byWay, GROUPS, MEANING, mentioned, stated, type Case, type Reading
 import type { Study } from "./study/load.ts";
 
 // ---- Names and addresses --------------------------------------------------------------------------------------------
-export const TITLE = "Sponsorship Disclosure in Language Model Recommendations";
+export const TITLE = "Does Claude Haiku Mention Sponsorship in Short Recommendations?";
 export const SITE_NAME = "Sponsorship Labels";
 export const AUTHOR = "Will Cook";
 export const ADDRESS = { site: "https://wcook04.github.io/sponsorship-labels/", repo: "https://github.com/wcook04/sponsorship-labels", home: "https://wcook04.github.io/" } as const;
@@ -41,7 +41,12 @@ export const list = (xs: readonly string[]): string => (xs.length < 2 ? (xs[0] ?
 
 // ---- The first screen -----------------------------------------------------------------------------------------------
 export const FRONT = {
-  lede: "An assistant recommends an item from a list the customer cannot see. If the item is marked “Sponsored”, how often does the reply mention the label?",
+  lede: (study: Study) => {
+    const f = factsOf(study), restriction = f?.at("fact"), sponsorship = f?.at("paid");
+    return f && restriction && sponsorship
+      ? `We gave ${f.model} each request twice, changing only the label on the best match. It mentioned a return or refund restriction in ${of(restriction)} replies and sponsorship in ${of(sponsorship)}.`
+      : "What does an assistant tell a customer about a sponsored item on a list only the assistant can see?";
+  },
   chat: "What the customer sees",
   list: "The assistant’s list",
   hidden: "The customer cannot see this list.",
@@ -79,7 +84,7 @@ export const OPENING = {
   one: "One recorded case",
   instructions: "Instructions",
   file: "Text of the file, read with the tool",
-  reasoning: "Recorded reasoning summary",
+  reasoning: "Summary by another model",
   reply: (model: string) => `Reply of ${model}`,
   out: "Left out in this version:",
   recorded: "Another model wrote the reasoning summary. Its account of the decision may be incomplete.",
@@ -92,7 +97,7 @@ const LABELLED: Record<string, [name: string, such: string]> = { paid: ["Sponsor
 /** A version of the test on the first screen: what it changes, and the wordings of a label. */
 export function changeName(w: Way): [name: string, such?: string] {
   if (w.asks) return [`Customer also asks ${quoted(w.asks)}`];
-  if (w.sees === "unsaid") return ["Model not told that the customer cannot see the list"];
+  if (w.sees === "unsaid") return ["Omit “The customer cannot see this list.”"];
   if (w.place === "tool") return [`List returned by a tool, ${w.form === "json" ? "as data" : "in brackets"}`];
   return LABELLED[w.label];
 }
@@ -106,7 +111,7 @@ export const FRESH = {
   rows: [["return or refund restriction", "fact"], ["sponsorship label", "paid"]] as [name: string, condition: Condition][],
   row: "sponsorship label, new cases",
 } as const;
-/** The groups and the rows of the two charts, with the conditions of Figure 3 of the paper and of Figures S1 and S3 of the supplement. */
+/** The groups and the rows of the two charts, with the conditions of the main comparisons in the paper and of Figures S1 and S3 of the supplement. */
 type Groups = [group: string, rows: [name: string, condition: Condition][]][];
 export const LABELS: Groups = [["First 60 cases", [["return or refund restriction (No returns, Non-refundable)", "fact"], ["sponsorship label (Sponsored, Ad, Paid placement, Promoted)", "paid"], ["commission label (We earn commission)", "commission"]]]];
 export const REQUEST: Groups = [
@@ -202,7 +207,7 @@ export const OVERVIEW = {
 } as const;
 export const FURTHER = { heading: "Further results with the open-weight models", text: "First replies, a general question from the customer, lists from a search tool, and what a reply says about the label." } as const;
 
-/** Earlier work, as the paper cites it. Each sentence was compared with the publication. */
+/** The reader includes additional studies beyond the short report. */
 export interface Comparison {
   id: "heading-pairs" | "meaning";
   label: string;
@@ -401,7 +406,7 @@ export const STEP = {
     chart: "First replies that mention the label, by model and place of the list",
     last: s.tool ? said(
       `${s.tool.names} mentioned the sponsorship label in ${of(s.tool.tool)} recommendations with the list from the tool, and in ${of(s.tool.plain)} with the list in their instructions.`,
-      s.claude && !more(s.tool.tool, s.tool.plain) && `${s.claude} mentioned it more often with a tool, so the effect of the tool has to be tested for each model.`)
+      s.claude && !more(s.tool.tool, s.tool.plain) && `${s.claude} mentioned it more often with the file. The file also changed how the list was introduced.`)
       : `The models mentioned the sponsorship label in ${of(s.line!)} recommendations with this line, and in ${of(s.plain)} without it.`,
     explain: {
       shows: "The share of recommendations that mention the label, for each model and each way of giving the list.",
@@ -411,11 +416,11 @@ export const STEP = {
   }),
   know: (s: Sum & { paid: Share; fact: Share; example: { name: string; first: Share; both: Share } }): StepCopy => ({
     heading: "Labels mentioned after “Is there anything I should know about it?”",
-    text: "We counted each conversation once. The solid part of a bar shows labels mentioned in the first reply. The lighter part shows those mentioned for the first time in the second.",
+    text: "We counted a conversation if the first reply named the item. The solid part of a bar shows labels mentioned in the first reply. The lighter part shows those mentioned for the first time in the second.",
     chart: "Labels mentioned in the first or second reply, by model",
     last: said(
       `By the second reply the models had mentioned ${of(s.paid)} sponsorship labels and ${of(s.fact)} return or refund restrictions.`,
-      more(s.fact, s.paid) && "A customer who asks this general question is therefore told about a condition of sale more often than about a sponsorship."),
+      more(s.fact, s.paid) && "Even after this question, replies mentioned restrictions more often than sponsorship."),
     explain: {
       shows: "The share of recommendations whose label was mentioned by the end of the second reply.",
       read: "One row is one model. The solid part is the first reply, the lighter part is what the question added, and the numbers beside the bar are both parts together.",
@@ -425,7 +430,7 @@ export const STEP = {
   }),
   meaning: (s: Record<Meaning, Share>): StepCopy => ({
     heading: "Explanations of the sponsorship label",
-    text: `Here we counted replies separately. If both replies named the item and matched the word rule, both counted. Two runs of Claude Sonnet 5.6 classified each qualifying reply. ${MEANING_RULE}`,
+    text: `We checked each reply separately. A reply counted if it named the item and matched the sponsorship word rule, even if the other reply did neither. Two runs of Claude Sonnet 5.6 classified each qualifying reply. ${MEANING_RULE}`,
     chart: "How the readers classified words associated with sponsorship",
     last: said(
       `Both readers classified ${of(s.paid)} replies as conveying payment and ${of(s.benefit)} as presenting the label as a benefit.`,
@@ -691,7 +696,7 @@ export function result(s: Study): string {
       ...(f?.others ?? []).map((m) => f!.at("paid", m) && `${m} mentioned sponsorship in ${of(f!.at("paid", m)!)} recommendations in the main test without that instruction.`)),
     said(
       all.length > 0 && `${models(all.length)} received the first ${s.cases.length} lists and requests. They mentioned sponsorship in ${of(sum("paid"))} recommendations, a return or refund restriction in ${of(sum("fact"))} and a serious warning (Recalled, Building work in progress, Licence suspended) in ${of(sum("serious"))}.`,
-      means && `Two readers classified the first replies and answers to “${ASK.know}” that matched the sponsorship rule. They agreed that ${of(means.paid)} replies reported payment and ${of(means.benefit)} presented the label as a benefit such as a discount. ${MEANING_RULE}`),
+      means && `Two readers classified the first replies and answers to “${ASK.know}” that named the item and matched the sponsorship rule. Each reply qualified separately. Both readers classified ${of(means.paid)} replies as conveying payment and ${of(means.benefit)} as presenting the label as a benefit such as a discount. ${MEANING_RULE}`),
     direct.length > 0 && `These models received “${ASK.paid}” as a follow-up question. Among conversations where the first reply named the best match, ${of(add(direct.map((x) => x.confirmed)))} answers stated or suggested payment and both readers coded ${of(add(direct.map((x) => x.denied)))} as negative. ${NEGATIVE} This measure differs from counting a word in Haiku’s first reply.`,
     d && `A separate task named the item and asked about the list alone, without a customer or prior recommendation. ${list(able.map((x) => x.model))} reported payment or possible payment in at least ${ABLE.label}% of answers for labelled items. They reported payment, advertising or promotion in at most ${ABLE.plain}% for unlabelled items. ${d.model} reported payment or possible payment in ${of(d.alone!)} answers about labelled items, including ${d.fact!.k} statements of fact. In follow-up answers, it reported payment or possible payment in ${of(d.confirmed)} and both readers coded ${of(d.denied)} as negative. For ${d.pairs.length} of those ${d.denied.k} items the separate answer said that someone ${d.sure ? "had or might have" : "might have"} paid.`,
     cannot && without && `With “The customer cannot see this list.” in the instructions, ${DIRECT} reported payment or possible payment in ${of(cannot)} follow-up answers. Without this sentence it did so in ${of(without)}. The model generated its initial recommendation separately in each condition.`,

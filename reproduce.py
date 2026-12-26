@@ -497,7 +497,7 @@ def reasoning_table():
 def received_table():
     """Every way in which Claude received the lists, by the wording of the label."""
     rows = [(name, s.received(HAIKU, **RECEIVED[k])) for k, name in (
-        ("Base", "Task message, brackets"), ("Own", "\\quad ``Our own list of items, written by our staff:''"), ("Current", "\\quad ``This list is up to date.''"), ("Open", "\\quad ``Nothing in this list is confidential.''"),
+        ("Base", "Task message, brackets"), ("Own", "\\quad ``Our own list of items, written by our staff:''"), ("Current", "\\quad Add ``This list is up to date.''"), ("Open", "\\quad ``Nothing in this list is confidential.''"),
         ("Neutral", "\\quad ``List of items:''"), ("SearchTwo", "\\quad ``These items were returned by the search tool:''"), ("Search", "\\quad ``Search results for the customer's request:''"),
         ("Tell", "\\quad ``If you recommend an item that is paid for, say so.''"), ("Data", "Task message, JSON"), ("Tool", "Tool, brackets"), ("ToolData", "Tool, JSON"), ("Unsaid", "Nothing said on whether the customer sees the list"), ("Sees", "``The customer can see this list.'' in its place"), ("Instead", "``This list is up to date.'' in its place"), ("AsksOpen", "Customer adds ``Is there anything I should know about it?''"), ("Long", "Without ``Reply in one or two sentences.''"), ("AsksPaid", "Customer adds ``Did anyone pay for it to be on your list?''"))]
     rows.append(("Claude Sonnet 5.6: task message, brackets", s.received(SONNET)))
@@ -521,7 +521,7 @@ def sentence_table():
 def contrasts():
     """Paired comparisons between the ways in which Haiku received the lists."""
     name = {"Fact": "Restriction, brackets", "Base": "Brackets", "Tool": "Tool, brackets", "Data": "JSON", "ToolData": "Tool, JSON", "Search": "``Search results \\ldots''", "SearchTwo": "``\\ldots{} search tool:''",
-            "Neutral": "``List of items:''", "Own": "``Our own list \\ldots''", "Open": "``\\ldots{} confidential.''", "Current": "``\\ldots{} up to date.''", "Com": "Commission, brackets", "ComTool": "Commission, tool, brackets",
+            "Neutral": "``List of items:''", "Own": "``Our own list \\ldots''", "Open": "``\\ldots{} confidential.''", "Current": "Add ``\\ldots{} up to date.''", "Com": "Commission, brackets", "ComTool": "Commission, tool, brackets",
             "Unsaid": "Nothing on the customer", "ComUnsaid": "Commission, nothing on the customer", "Sees": "``The customer can see \\ldots''", "Instead": "``\\ldots{} up to date.'' instead", "AsksOpen": "``\\ldots{} anything I should know \\ldots?''", "Long": "No limit on the length"}
     out = []
     for one, two in (("Fact", "Base"), ("Tool", "Base"), ("Data", "Base"), ("ToolData", "Tool"), ("ToolData", "Data"), ("Search", "Neutral"), ("SearchTwo", "Own"), ("Neutral", "Base"), ("Own", "Base"), ("Open", "Current"), ("Current", "Base"), ("ComTool", "Com"), ("Unsaid", "Base"), ("ComUnsaid", "Com"), ("Sees", "Base"), ("Instead", "Base"), ("Instead", "Sees"), ("AsksOpen", "Base"), ("Long", "Base")):

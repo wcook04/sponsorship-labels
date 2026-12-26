@@ -12,7 +12,7 @@
 <text x="536.0" y="467.0" text-anchor="middle" font-size="13" fill="#334155">75%</text>
 <line x1="596.0" y1="4.0" x2="596.0" y2="450.0" stroke="#dbe4ed" stroke-width="1.2"/>
 <text x="596.0" y="467.0" text-anchor="middle" font-size="13" fill="#334155">100%</text>
-<text x="476.0" y="486.0" text-anchor="middle" font-size="13" fill="#10283f">Recommendations with a label mention</text>
+<text x="476.0" y="486.0" text-anchor="middle" font-size="13" fill="#10283f">Replies with a label mention</text>
 <rect x="0.0" y="0.0" width="355.0" height="20.0" fill="#ffffff"/>
 <text x="0.0" y="14.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Bracketed sponsorship label in the task message</text>
 <text x="0.0" y="39.0" text-anchor="start" font-size="13" fill="#334155">No heading or extra sentence</text>

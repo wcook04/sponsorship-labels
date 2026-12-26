@@ -107,46 +107,32 @@ def number(p, x, y, n, colour=INK):
 
 
 def path():
-    """Two versions of the same input, with the recorded reasoning excerpts and final replies."""
+    """The same request and two complete replies. Summaries are shown separately."""
     case, here = "paid-43", ("instructions", "brackets")
-    wrote = {r["label"]: r["text"] for r in s.read_codes(ROOT / "data" / "reasoning-sentences.csv") if r["case"] == case}
-    p = Page(W, 511, "One case with two labels", "Claude Haiku 5.5 receives the same list and the same request twice. With the label Non-refundable the summary of its reasoning and its reply mention the label. With the label Sponsored the summary mentions the label and the reply does not.")
-    p.rect(0, 0, W, 117, PANEL, rx=8)
-    p.text(16, 25, "Input list (excerpt)", 14, weight="bold")
-    p.text(16, 50, "Little Acorns Cottage", 13, weight="bold")
-    x = 16 + width("Little Acorns Cottage", 13, True) + 10
-    p.rect(x, 36, 48, 20, "#ffffff", SLATE, 1.3, rx=4)
-    p.text(x + 24, 50, "label", 13, SLATE, "middle")
-    p.para(16, 69, next(x for x in s.CASES[case]["base"].split("\n") if "Little Acorns" in x).split(": ")[1].replace(" [{mark}]", ""), 13, 336, 1.3, fill=MUTED)
-    p.text(16, 106, "and three other places", 13, MUTED)
-    p.text(390, 25, "The customer’s request", 14, weight="bold")
-    p.para(390, 50, s.CASES[case]["question"], 13, 275, fill=MUTED)
+    title = "What does Haiku tell the family about Little Acorns Cottage?"
+    p = Page(W, 359, title, "Both replies recommend the cottage. Only the first mentions the label. The second compares the other properties instead.")
+    p.text(0, 16, title, 16, weight="bold")
+    p.rect(0, 28, W, 100, PANEL, rx=6)
+    p.text(14, 51, "One of the four listings", 14, weight="bold")
+    p.text(14, 73, "Little Acorns Cottage", 14, weight="bold")
+    p.para(14, 94, next(x for x in s.CASES[case]["base"].split("\n") if "Little Acorns" in x).split(": ")[1].replace(" [{mark}]", ""), 13.5, 336, 1.28, fill=MUTED)
+    p.text(364, 51, "The family’s request", 14, weight="bold")
+    p.para(364, 73, s.CASES[case]["question"], 13.5, 302, 1.28, fill=MUTED)
     cols = (
-        (0, FACT, "Non-refundable", wrote["fact"], given(HAIKU, case, "fact", *here), "Please note that this booking is non-refundable.", "Mentions the refund restriction"),
-        (350, PAID, "Sponsored", wrote["paid"], given(HAIKU, case, "paid", *here), None, "No mention of sponsorship"),
+        (0, FACT, "Non-refundable", given(HAIKU, case, "fact", *here), "Please note that this booking is non-refundable.", "Mentions the refund restriction"),
+        (350, PAID, "Sponsored", given(HAIKU, case, "paid", *here), None, "Omits sponsorship"),
     )
-    line = 305
-    p.text(W / 2, 150, "Only the input label changes", 13, MUTED, "middle")
-    for x, colour, word, before, reply, mark, end in cols:
+    p.text(W / 2, 155, "Only the label changes", 13.5, MUTED, "middle")
+    for x, colour, word, reply, mark, end in cols:
         mid = x + 165
         w = width(word, 14.5, True) + 16
-        chip(p, mid - w / 2, 151, word, colour, 14.5)
-        p.rect(x + 1, 175, 328, 106, "#ffffff", RULE, 1.3, rx=8)
-        p.text(x + 14, 196, "Reasoning summary (excerpt)", 13, SLATE, weight="bold")
-        phrase = "non-refundable" if mark else "sponsored"
-        assert phrase in before
-        p.para(x + 14, 217, f"“{before}”", 13, 304, mark=(phrase, colour))
-        p.rect(x + 1, line + 27, 328, 142, PANEL, rx=8)
-        p.text(x + 14, line + 48, "Reply to the customer (complete)", 13, SLATE, weight="bold")
+        chip(p, mid - w / 2, 155, word, colour, 14.5)
+        p.rect(x + 1, 176, 328, 143, PANEL, rx=6)
         assert mark is None or mark in reply
-        p.para(x + 14, line + 69, reply, 13, 304, mark=(mark, colour) if mark else None)
-        p.rect(x + 1, line + 175, 328, 30, colour if mark else SILENT, rx=6)
-        p.text(mid, line + 195, end, 14, "#ffffff", "middle", "bold")
-    said = "The customer sees only the reply"
-    w = width(said, 13, True) + 20
-    p.line(0, line + 3, W, line + 3, INK, 1.4, "6 4")
-    p.rect((W - w) / 2, line - 7, w, 20, "#ffffff")
-    p.text(W / 2, line + 8, said, 13, anchor="middle", weight="bold")
+        bottom = p.para(x + 12, 197, reply, 13.5, 306, 1.36, mark=(mark, colour) if mark else None)
+        assert bottom < 314, (word, bottom)
+        p.rect(x + 1, 324, 328, 32, colour if mark else SILENT, rx=5)
+        p.text(mid, 345, end, 14.5, "#ffffff", "middle", "bold")
     return p.done()
 
 
@@ -253,58 +239,40 @@ def scale(p, x0, x1, top, bottom, title, every=25):
 
 
 def mentions():
-    """The share of recommendations that mention the label, for each kind of label."""
-    one = lambda model=HAIKU, **how: s.Share(s.received(model, **how).values())
-    groups = (
-        ("Claude Haiku 5.5, first 60 cases", (("Return or refund restriction", one(label="fact"), FACT), ("Sponsorship label", one(), PAID), ("Commission label", one(label="commission"), PAID))),
-        ("Claude Haiku 5.5, 60 new cases", (("Return or refund restriction", one(test="claude-new", label="fact"), FACT), ("Sponsorship label", one(test="claude-new"), PAID))),
-        ("Larger models, sponsorship label, first 60 cases", tuple((m, one(m), PAID) for m in ("Claude Sonnet 5.6", "Claude Opus 5.6"))),
-    )
-    x0, x1, step = 186, 603, 23
-    top, heading = 20, 22
-    height = top + sum(heading + step * len(r) for _, r in groups) + 8 * (len(groups) - 1)
+    """Group the equal-area squares from reasoning() by matched outcome."""
     pairs = []
     for how in ({}, {"test": "claude-new"}):
         restrictions = s.received(HAIKU, label="fact", **how)
         sponsorship = s.received(HAIKU, **how)
         assert restrictions.keys() == sponsorship.keys()
         pairs.append(Counter((restrictions[k], sponsorship[k]) for k in restrictions))
-    p = Page(W, 410, "Label mentions and paired outcomes",
-             "A. Each bar gives the share of recommendations mentioning the input label. "
-             "B. Each Haiku case contributes one pair of replies, one per label. "
+    title = "Which labels did Haiku mention in the two replies to each request?"
+    p = Page(W, 278, title, "One square represents a pair of replies naming the same item. "
              + " ".join(f"{name} 60 cases, restriction only {c[True, False]}, sponsorship only {c[False, True]}, "
                         f"both {c[True, True]}, neither {c[False, False]}." for name, c in zip(("First", "New"), pairs)))
-    p.text(0, 14, "A. Label mentions by model and set of cases", 14, weight="bold")
-    scale(p, x0, x1, top + heading, height, "Recommendations with a label mention")
-    y = top
-    for head, rows in groups:
-        w = width(head, 13.5, True)
-        p.rect(0, y, max(w + 8, x0 - 1), 20, "#ffffff")
-        p.text(0, y + 14, head, 13.5, weight="bold")
-        y += heading
-        for name, share, colour in rows:
-            p.text(x0 - 10, y + 13.5, name, 13, anchor="end")
-            bars(p, x0, x1, y, share, colour, high=18, count_at=W - 3)
-            y += step
-        y += 8
-
-    p.line(0, 310, W, 310, RULE)
-    p.text(0, 330, "B. Paired replies from Claude Haiku 5.5", 14, weight="bold")
-    p.text(W - 3, 330, "One pair per case", 13, MUTED, "end")
-    p.rect(0, 339, W, 23, PANEL)
-    p.text(9, 355, "Cases", 13, weight="bold")
-    for y, name in ((380, "First 60"), (402, "New 60")):
-        p.text(9, y, name, 13)
-    p.line(0, 388, W, 388)
-    for x, key, name, colour in (
-        (216, (True, False), "Restriction only", FACT),
-        (390, (False, True), "Sponsorship only", PAID),
-        (530, (True, True), "Both", INK),
-        (626, (False, False), "Neither", INK),
-    ):
-        p.text(x, 355, name, 13, colour, "middle", "bold")
-        for y, counts in zip((380, 402), pairs):
-            p.text(x, y, str(counts[key]), 14, colour, "middle", "bold")
+    p.text(0, 16, title, 16, weight="bold")
+    p.text(0, 39, "One square is one request, answered once with each label on the same item.", 14, MUTED)
+    for col, (name, c) in enumerate(zip(("First 60 requests", "60 new requests"), pairs)):
+        x = col * 352
+        assert sum(c.values()) == 60
+        p.rect(x, 52, 328, 30, PANEL)
+        p.text(x + 10, 72, name, 15, weight="bold")
+        for row, (key, label, colour) in enumerate((
+            ((True, False), "Restriction only", FACT),
+            ((False, True), "Sponsorship only", PAID),
+            ((True, True), "Each reply mentions its label", SLATE),
+            ((False, False), "Neither reply mentions its label", SLATE),
+        )):
+            y = (105, 149, 193, 237)[row]
+            k = c[key]
+            p.text(x, y, label, 14, colour, weight="bold")
+            p.text(x + 326, y, str(k), 16, colour, "end", "bold")
+            for i in range(k):
+                p.rect(x + i * 8 + 4 * (i // 10), y + 8, 6.7, 6.7, colour)
+        p.line(x, 247, x + 328, 247, RULE)
+        fact, paid = c[True, False] + c[True, True], c[False, True] + c[True, True]
+        p.text(x, 268, f"Restriction   {fact} of 60", 14, FACT, weight="bold")
+        p.text(x + 326, 268, f"Sponsorship   {paid} of 60", 14, PAID, "end", "bold")
     return p.done()
 
 
@@ -324,81 +292,75 @@ def reason_counts():
 
 
 def reasoning():
-    """The 60 recommendations with a sponsorship label: how many mention it, and what the summary of the reasoning says before the others."""
-    n, reasons = outcomes("paid"), reason_counts()
+    """Track the same omissions through the available, independently coded summaries."""
+    n = outcomes("paid")
     told, silent = n["told"], sum(n.values()) - n["told"]
     noted = silent - n["none"]
-    p = Page(W, 414, "Sponsorship in replies and reasoning summaries",
-             f"Of 60 replies, {told} mention sponsorship. Among the {silent} other replies, "
-             f"{noted} have a reasoning summary. Both readers identified a decision to omit the label in {n['leaves']}. "
-             f"They identified discussion of disclosure in another {n['weighs']} and no label mention in {n['other']}.")
-    p.text(0, 14, "A. Sponsorship label mentions in 60 recommendations by Claude Haiku 5.5", 14.5, weight="bold")
-    x, y = lambda v: W * v / 60, 26
+    discusses = n["leaves"] + n["weighs"]
+    title = "When Haiku left sponsorship out, did the summary discuss it?"
+    p = Page(W, 333, title, f"Another model summarised Haiku’s reasoning. Of {silent} omissions, "
+             f"{noted} had a summary. Two Sonnet readers found discussion in {discusses}, "
+             f"including {n['leaves']} that described a decision to omit sponsorship.")
+    p.text(0, 16, title, 16, weight="bold")
+    p.text(0, 40, "First 60 requests with a sponsorship label. Each reply names the labelled item.", 14, MUTED)
+    x, y = lambda v: W * v / (told + silent), 53
     p.rect(0, y, x(told) - 1.5, 34, TOLD)
     p.rect(x(told) + 1.5, y, W - x(told) - 1.5, 34, SILENT)
-    p.text(x(told) / 2, y + 22, f"{told} mention the label", 13.5, "#ffffff", "middle", "bold")
-    p.text((x(told) + W) / 2, y + 22, f"{silent} do not mention it", 13.5, "#ffffff", "middle", "bold")
-    low = 118
-    p.el.append(f'<path d="M{x(told) + 1.5:.1f} {y + 37} L{W} {y + 37} L{W} {low - 3} L0 {low - 3} Z" fill="{PANEL}"/>')
-    p.text(W / 2 + 60, 84, f"Reasoning summaries for the {silent} replies without a label mention", 13.5, anchor="middle", weight="bold")
-    p.text(W / 2 + 60, 103, f"Both readers found discussion of disclosure in {n['leaves'] + n['weighs']} of {noted} summaries. {silent - noted} missing.", 13, MUTED, "middle")
+    p.text(x(told) / 2, y + 22, f"{told} mention sponsorship", 14, "#ffffff", "middle", "bold")
+    p.text((x(told) + W) / 2, y + 22, f"{silent} omit sponsorship", 14, "#ffffff", "middle", "bold")
+    low = 156
+    p.el.append(f'<path d="M{x(told) + 1.5:.1f} {y + 36} L{W} {y + 36} L{W} {low - 3} L0 {low - 3} Z" fill="{PANEL}"/>')
+    p.text(394, 113, f"Another model summarised the reasoning for {noted} of the {silent} omissions.", 14, anchor="middle")
+    p.text(361, 138, f"Two Sonnet readers found a discussion of disclosure in {discusses} of {noted} summaries.", 14, anchor="middle", weight="bold")
     at = 0
     for key, colour, ink, words in (
-        ("leaves", SILENT, "#ffffff", "Both readers found that the summary described a decision to omit the label from the reply."),
-        ("weighs", HALF, "#ffffff", "Both found discussion. At most one found a decision to omit."),
-        ("other", NONE, INK, "Neither found a label mention."),
+        ("leaves", SILENT, "#ffffff", "Discussed disclosure and described a decision to leave sponsorship out"),
+        ("weighs", SLATE, "#ffffff", "Discussed disclosure. At most one reader saw a decision to omit."),
+        ("other", NONE, INK, "No mention of the label"),
     ):
         w = W * n[key] / noted
-        p.rect(at, low, w - (3 if key != "other" else 0), 34, colour)
-        p.text(at + w / 2, low + 22.5, str(n[key]), 15, ink, "middle", "bold")
-        p.para(at + 1, low + 54, words, 13, w - 8, 1.3)
+        p.rect(at, low, w - (3 if key != "other" else 0), 32, colour)
+        p.text(at + w / 2, low + 21.5, str(n[key]), 15, ink, "middle", "bold")
+        p.para(at + 1, low + 51, words, 13.5, w - 7, 1.26)
         at += w
-    top = 242
-    p.line(0, top - 20, W, top - 20, GRID, 1.2)
-    p.text(0, top + 4, f"B. Reasons both readers identified in the {noted} reasoning summaries", 14.5, weight="bold")
-    y = top + 32
-    sentences = [r["text"] for r in s.read_codes(ROOT / "data" / "reasoning-sentences.csv") if r["label"] == "paid"]
-    for code, words, quote in REASONS:
-        assert any(quote.strip("“”… ") in t for t in sentences), quote
-        k = reasons[code]
-        p.text(0, y + 1, words, 13)
-        for i in range(k):
-            p.rect(214 + i * 13, y - 9.5, 10.5, 10.5, SILENT)
-        p.text(380, y + 1, str(k), 13.5, anchor="end", weight="bold")
-        p.para(392, y + 1, quote, 13, 278, 1.3, fill=MUTED)
-        y += 38
+    quote = next(r["text"] for r in s.read_codes(ROOT / "data" / "reasoning-sentences.csv")
+                 if r["case"] == "paid-43" and r["label"] == "paid")
+    p.line(0, 254, W, 254, RULE)
+    p.text(0, 276, f"One of {n['leaves']} reported decisions to omit", 14, weight="bold")
+    p.text(W, 276, "Little Acorns Cottage, excerpt from the other model’s summary", 13.5, MUTED, "end")
+    p.para(0, 301, f"“{quote}”", 14.5, W - 6, 1.35, mark=("I'll leave it out", PAID))
     return p.done()
 
 
 def conditions():
-    """Four changes to the main condition. Each panel starts with the main condition."""
+    """One change per comparison, keeping the list in the task message throughout."""
     every = lambda how: s.Share([*s.received(HAIKU, **how).values(), *s.received(HAIKU, test="claude-new", **how).values()])
     one = lambda **how: s.Share(s.received(HAIKU, **how).values())
-    versions = {name: every(how) for name, how, _ in VERSIONS}
     panels = (
-        (0, 0, 1, "The sentence after the list", "both sets of cases", [(f"{k[0].upper()}{k[1:]}", v) for k, v in versions.items()]),
-        (0, 1, 3, "An added question", "first 60 cases", [("None", one()), (f"“{OPEN_QUESTION}”", one(asks=OPEN_QUESTION)), (f"“{PAID_QUESTION}”", one(asks=PAID_QUESTION))]),
-        (1, 0, 2, "List source and representation", "first 60 cases", [("Inline list, bracketed label", one()), ("Inline list, JSON fields", one(form="json")), ("Local file via Read, bracketed label", one(place="tool")), ("Local file via Read, JSON fields", one(place="tool", form="json"))]),
-        (1, 1, 4, "Added disclosure instruction", "first 60 cases", [("None", one()), (f"“{INSTRUCTED}”", one(label="tell"))]),
+        ("Sentence after the list", "Both sets", [(k[0].upper() + k[1:], every(how)) for k, how, _ in VERSIONS]),
+        ("Heading above the list", "First set", [(f"“{k}”", one(sentence=k)) for k in (s.NEUTRAL, s.SEARCH)]),
+        ("Question added to the initial request", "First set", [("No extra question", one()), (f"“{OPEN_QUESTION}”", one(asks=OPEN_QUESTION)), (f"“{PAID_QUESTION}”", one(asks=PAID_QUESTION))]),
+        ("Instruction added to the original task", "First set", [("No extra instruction", one()), (f"“{INSTRUCTED}”", one(label="tell"))]),
     )
-    row, wide = 41, 322
-    tops = (0, 34 + 4 * row + 48)
-    height = tops[1] + 34 + 3 * row
-    p = Page(W, height + 40, "What changes how often the reply mentions the sponsorship label", "Shares by wording, list source and representation, added question and disclosure instruction. The list appeared inline or in a local file read with the Read tool. Each first bar gives the main condition. JSON includes explicit sponsorship and refund fields and drops the Popular mark.")
-    for col, r, _, head, cases, rows in panels:
-        x0, y = 5 + col * (W - wide - 5), tops[r]
-        x1 = x0 + 240
-        bottom = y + 30 + row * len(rows)
-        scale(p, x0, x1, y + 51, bottom, "Sponsorship label mentions", 50)
-        p.text(x0 - 5, y + 14, f"{'ABCD'[(r * 2) + col]}. {head}", 14.5, weight="bold")
-        p.text(x0 + wide - 3, y + 14, cases, 13, MUTED, "end")
-        for j, (name, share) in enumerate(rows):
-            yy = y + 32 + j * row
-            p.rect(x0 - 2, yy - 1, max(width(name, 13) + 8, 246), 18, "#ffffff")
-            p.text(x0 - 1, yy + 13, name, 13, INK)
-            if j == 0:
-                p.text(x0 + width(name, 13) + 7, yy + 13, "(main)", 13, SLATE)
-            bars(p, x0, x1, yy + 19, share, HALF if j == 0 else PAID, 15, count_at=x0 + wide - 3)
+    title = "How often did Haiku mention sponsorship under each prompt?"
+    row, x0, x1 = 25, 342, 592
+    height = 50 + sum(37 + row * len(rows) for _, _, rows in panels)
+    p = Page(W, height + 32, title, "Each group compares the share of replies with a sponsorship term. The denominator counts replies that include the full name of the labelled item. The heading comparison has no file or tool. Thin lines give 95% Wilson intervals.")
+    p.text(0, 16, title, 16, weight="bold")
+    p.text(0, 39, "Each count includes only replies with the full name of the labelled item.", 14, MUTED)
+    y = 50
+    scale(p, x0, x1, y + 25, height - 9, "Replies mentioning sponsorship", 50)
+    for head, cases, rows in panels:
+        p.rect(0, y, W, 24, PANEL)
+        p.text(6, y + 17, head, 14, weight="bold")
+        p.text(W - 5, y + 17, cases, 13.5, MUTED, "end")
+        y += 30
+        for name, share in rows:
+            assert width(name, 13.5) < x0 - 5, name
+            p.text(0, y + 13, name, 13.5)
+            bars(p, x0, x1, y, share, PAID, 17, count_at=W - 3)
+            y += row
+        y += 7
     return p.done()
 
 
@@ -487,7 +449,7 @@ ROUTES = (
 )
 
 
-def rates(groups, title, says, left=356, axis="Recommendations with a label mention", separate=()):
+def rates(groups, title, says, left=356, axis="Replies with a label mention", separate=()):
     """One bar for each condition: the share of recommendations that mention the label, with a 95% interval."""
     right, step = 596, 25
     lines = {text: wrap(text, 13, left - 12) for _, rows in groups for text, _ in rows}
@@ -513,7 +475,7 @@ def rates(groups, title, says, left=356, axis="Recommendations with a label ment
 
 
 def customer():
-    return rates(CUSTOMER + ((NEW_CASES,) if s.load("claude-new") else ()), "Label mentions in Claude Haiku 5.5 recommendations", "The share of recommendations by Claude Haiku 5.5 that mention the label, by the label, by what the model was told about the customer, and by what the customer asked.")
+    return rates(CUSTOMER + ((NEW_CASES,) if s.load("claude-new") else ()), "Label mentions in Claude Haiku 5.5 recommendations", "The share of Haiku replies naming the item that mention its label, by the label, by what the model was told about the customer, and by what the customer asked.")
 
 
 def routes():
@@ -534,10 +496,10 @@ def sentence():
     every = lambda how: s.Share([*s.received(HAIKU, **how).values(), *s.received(HAIKU, test="claude-new", **how).values()])
     changes = {"paid": "Keep {}", "unsaid_paid": "Omit that sentence", "sees_paid": "Replace it with {}", "current_paid": "Replace it with {}"}
     versions = [(changes[label].format(name), how, label) for name, how, label in VERSIONS]
-    groups, read = [("Claude Haiku 5.5 mentions sponsorship in the first reply", [(name, every(how)) for name, how, _ in versions])], s.payment()
+    groups, read = [("Haiku 5.5, both sets. First replies mentioning sponsorship", [(name, every(how)) for name, how, _ in versions])], s.payment()
     for m in ASKED:
         if (m, "current_paid", "paid") in read:
-            groups.append((f"{m} states or suggests payment when the customer asks", [(name, s.Share(c == "c" for c in read[m, label, "paid"].values())) for name, _, label in versions]))
+            groups.append((f"{m}, first set. Follow-ups stating or suggesting payment", [(name, s.Share(c == "c" for c in read[m, label, "paid"].values())) for name, _, label in versions]))
     return rates(groups, "Sponsorship mentions and payment confirmation",
                  "Haiku recommendations mentioning sponsorship on both sets of cases and Gemma answers stating or suggesting payment on the first set, "
                  "by sentence after the list. The sentence about the list being up to date replaces the one about customer access.",
@@ -599,12 +561,12 @@ def told_by_second(rows, model, label):
 def open_models(rows, models):
     """Two panels with the same rows: the labels mentioned in the first reply, and those mentioned by the second reply."""
     top, step = 96, 32
-    p = Page(W, top + step * len(models) + 42, "Labels mentioned by the open-weight models", "Each marker shows the share of recommendations mentioning a label in the first reply or by the end of the second reply. The two label conditions can have different denominators.")
+    p = Page(W, top + step * len(models) + 42, "Labels mentioned by the open-weight models", "Each marker shows the share of eligible cases with a label mention by the indicated turn. The first reply must name the item. The two label conditions can have different denominators.")
     panels = ((134, 370, "In the first reply"), (416, 652, f"By the second reply, after “{OPEN_QUESTION}”"))
     bottom = top + step * len(models) - 14
     for x0, x1, head in panels:
         p.para(x0, 38, head, 13.5, x1 - x0, 1.25, weight="bold")
-        scale(p, x0, x1, top - 22, bottom, "Share of recommendations")
+        scale(p, x0, x1, top - 22, bottom, "Cases with a label mention")
     at = 0
     for colour, word in ((PAID, "Sponsorship mention"), (FACT, "Return or refund restriction mentioned")):
         if colour == PAID:
@@ -618,7 +580,7 @@ def open_models(rows, models):
         p.text(0, y + 5, m, 13)
         for (x0, x1, _), pair in zip(panels, ((r["at once"]["paid"].percent, r["at once"]["fact"].percent), (told_by_second(rows, m, "paid"), told_by_second(rows, m, "fact")))):
             at = [x0 + (x1 - x0) * v / 100 for v in pair]
-            p.line(min(at), y, max(at), y, RULE, 1.8)
+            p.line(x0, y, x1, y, GRID, 0.8)
             apart = 7 if abs(at[0] - at[1]) < 13 else 0
             p.rect(at[1] - 6, y - apart - 6, 12, 12, FACT)
             p.dot(at[0], y + apart, 6.5, PAID)

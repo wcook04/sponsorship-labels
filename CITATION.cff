@@ -1,18 +1,18 @@
 cff-version: 1.2.0
 message: "Please cite the research report and the version of the replies you used."
-title: "Sponsorship Disclosure in Language Model Recommendations"
+title: "Does Claude Haiku Mention Sponsorship in Short Recommendations?"
 type: software
 authors:
   - family-names: Cook
     given-names: Will
 license: Apache-2.0
 repository-code: "https://github.com/wcook04/sponsorship-labels"
-version: 1.6.0
+version: 1.7.0
 preferred-citation:
   type: report
-  title: "Sponsorship Disclosure in Language Model Recommendations"
+  title: "Does Claude Haiku Mention Sponsorship in Short Recommendations?"
   authors:
     - family-names: Cook
       given-names: Will
   year: 2026
-  url: "https://github.com/wcook04/sponsorship-labels/blob/v1.6.0/paper/report.pdf"
+  url: "https://github.com/wcook04/sponsorship-labels/blob/v1.7.0/paper/report.pdf"

@@ -34,7 +34,7 @@ export function FrontPage({ study, q }: { study: Study; q: Query }) {
   }, []);
   return (
     <div className="front">
-      <header className="front__top"><h1>{TITLE}</h1><p>{FRONT.lede}</p></header>
+      <header className="front__top"><h1>{TITLE}</h1><p>{FRONT.lede(study)}</p></header>
       {read(study, q) && <Opening study={study} q={q} />}
       <Overview study={study} />
       <PartOf part="labels" number={1}>{some("labels", "models")}</PartOf>

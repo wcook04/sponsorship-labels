@@ -4,6 +4,7 @@ import json
 import re
 import sys
 import unittest
+import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
@@ -21,6 +22,35 @@ TEXT = [ROOT / "README.md", ROOT / "PREDICTIONS.md", ROOT / "data" / "README.md"
 
 
 class Results(unittest.TestCase):
+    def test_paired_label_figure_and_totals(self):
+        panel = ET.fromstring(figures.mentions())
+        labels = [e.text for e in panel.findall("{*}text")]
+        squares = [e for e in panel.findall("{*}rect") if e.get("width") == e.get("height")]
+        self.assertEqual(len(squares), 120)
+        for col, (source, cells, totals) in enumerate((
+            ("claude-lists", (37, 1, 22, 0), (59, 23)),
+            ("claude-new", (36, 0, 24, 0), (60, 24)),
+        )):
+            restriction, sponsorship = (s.received(reproduce.HAIKU, label=label, test=source)
+                                         for label in ("fact", "paid"))
+            self.assertEqual(restriction.keys(), sponsorship.keys())
+            self.assertEqual(len(restriction), 60)
+            pairs = Counter((restriction[k], sponsorship[k]) for k in restriction)
+            self.assertEqual(tuple(pairs[k] for k in ((True, False), (False, True), (True, True), (False, False))), cells)
+            self.assertEqual((sum(restriction.values()), sum(sponsorship.values())), totals)
+            self.assertEqual(totals[0] - totals[1], cells[0] - cells[1])
+            for label, count in zip(("Restriction", "Sponsorship"), totals):
+                self.assertIn(f"{label}   {count} of 60", labels)
+            by_row = Counter(float(e.get("y")) for e in squares if int(float(e.get("x")) >= figures.W / 2) == col)
+            self.assertEqual([by_row[y] for y in sorted(by_row)], [n for n in cells if n])
+
+    def test_reasons_in_first_set_omission_summaries(self):
+        self.assertEqual(figures.reason_counts(), {"f": 11, "q": 7, "s": 5, "c": 4})
+        self.assertEqual(figures.outcomes("paid"), Counter(told=23, leaves=21, weighs=10, other=5, none=1))
+        quote = next(r["text"] for r in s.read_codes(ROOT / "data" / "reasoning-sentences.csv")
+                     if r["case"] == "paid-43" and r["label"] == "paid")
+        self.assertIn(quote, " ".join("".join(x.itertext()) for x in ET.fromstring(figures.reasoning()).findall("{*}text")))
+
     def test_commission_pairs(self):
         self.assertEqual(reproduce.commission_pairs(), [
             "Commission & 24 & 53 & 0 & 29 & 24 & 7",

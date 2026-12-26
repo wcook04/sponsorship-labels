@@ -20,7 +20,7 @@
 | `direct-readers.csv` | The codes of two blind readers for the answers to the direct questions. |
 | `payment-readers.csv` | The codes of a second and stricter reading of the answers about payment, by two other blind readers: `y` somebody paid, `m` somebody may have paid, `a` only advertised, promoted or labelled, `n` nobody paid or no sign of a payment, `o` none of these. |
 | `inside.jsonl` | Gemma 4 with a change to its internal state while it answers a customer who asks about payment: `unchanged`, with the difference from the reading task (`reading`), or with a random vector (`random`). |
-| `mention-readers.csv` | The codes of two blind readers for every reply of the open-weight models in which the word rule finds a sponsorship label, and for 30 other replies per model: what the reply says about the payment. |
+| `mention-readers.csv` | Two readers classified first replies and answers to “Is there anything I should know about it?” from the open-weight models. They read each reply that both named the item and matched the sponsorship word rule, plus 30 comparison replies per model. |
 | `lists.jsonl` | The open-weight models with the list returned by a tool, or after a line that calls it search results. |
 | `earlier_kinds.csv` | Counts from the earlier test in which the question was found. |
 
