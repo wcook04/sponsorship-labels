@@ -148,7 +148,8 @@
   .rd-words[data-shown] { text-decoration: underline 2px var(--lit-line); }
   .op-frame { inset: auto 0 0; top: 26dvh; }
   .op { inset: 0; width: auto; max-width: 48rem; margin: 0 auto; border: 1px solid var(--rule-strong); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--surface); box-shadow: 0 -12px 32px -18px rgb(25 21 32 / 0.45); animation: op-up 220ms var(--ease-out); }
-  .op__grip { position: absolute; top: 0.5rem; left: 50%; width: 2.6rem; height: 4px; margin-left: -1.3rem; border-radius: 2px; background: var(--rule-control); }
+  .op__grip { position: absolute; top: 0.5rem; left: 50%; width: 2.6rem; height: 4px; margin-left: -1.3rem; border-radius: 2px; background: var(--rule-control); z-index: 4; touch-action: none; }
+  .op__grip::after { content: ""; position: absolute; inset: -0.5rem -3rem; }
   .op__in { margin-right: 0; padding: 0 var(--side) 2rem; }
   .rd-text::after { height: 45vh; }
 }

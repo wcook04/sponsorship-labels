@@ -14,14 +14,14 @@ function Row({ found, items, pitch, lit, rest }: { found: Found; items: One[]; p
   return (
     <div className="fg-found">
       <span>{SAYS[found]}</span><b className="fg-n">{items.length}</b>
-      <div className="fg-run"><Squares items={items} place={place} rows={[{ tone: "paid", full: () => false }]} at={at} onAt={setAt} lit={lit} onOpen={(i) => openReplies("summaries", items[i].id)} says={`${SAYS[found]}: ${items.length} ${items.length === 1 ? "reply" : "replies"} that omit sponsorship.`} />{rest && <span>{rest}</span>}</div>
+      <div className="fg-run"><Squares items={items} place={place} rows={[{ tone: "paid", full: () => false }]} at={at} onAt={setAt} lit={lit} onOpen={(i) => openReplies("summaries", items[i].id)} says={`${SAYS[found]}: ${items.length} ${items.length === 1 ? "reply that omits" : "replies that omit"} sponsorship.`} />{rest && <span>{rest}</span>}</div>
     </div>
   );
 }
 
 export function Summaries({ lit }: DrawingProps) {
   const { data, failed } = useStudy();
-  if (!data) return <Waiting failed={failed} height={400} />;
+  if (!data) return <Waiting failed={failed} height={[536, 400, 376, 376]} />;
   const s = summariesOf(data);
   return (
     <Drawing title="When Haiku left sponsorship out, did the summary discuss it?" className="fg-summaries">{({ width, em, size }) => {

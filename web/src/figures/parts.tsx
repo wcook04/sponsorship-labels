@@ -43,7 +43,9 @@ export function Drawing({ title, small, children, className = "" }: { title?: st
   return <div ref={ref} className={`fg ${className}`} data-size={size}>{title && <h3 className="fg-title">{title}</h3>}{width > 0 && children({ width, size, em: root })}</div>;
 }
 /** Holds the place while the replies are on their way. */
-export const Waiting = ({ failed, height }: { failed: boolean; height: number }) => <div className="fg" style={{ minHeight: height }}>{failed && <p>The replies did not load. Reload the page to try again.</p>}</div>;
+/** The room that a drawing takes before its data are there: its height in a window of a phone, a large phone, a tablet and a laptop. */
+const held = (height: number | number[]) => (typeof height === "number" ? height : height[[544, 720, 991].filter((w) => window.innerWidth > w).length]);
+export const Waiting = ({ failed, height }: { failed: boolean; height: number | number[] }) => <div className="fg" style={{ minHeight: failed ? undefined : held(height) }}>{failed && <p>The replies did not load. Reload the page to try again.</p>}</div>;
 
 export const Tag = ({ tone, children }: { tone?: Tone; children: ReactNode }) => <span className="fg-tag" data-tone={tone}>{children}</span>;
 export const Square = ({ tone, full, lit }: { tone: Tone; full: boolean; lit?: boolean }) => <i className="fg-square" data-tone={tone} data-full={full || undefined} data-lit={lit || undefined} aria-hidden="true" />;

@@ -46,7 +46,7 @@ function Band({ head, p, room: { width, em }, lit, first }: { head: string; p: D
 
 export function PairsFigure({ lit }: DrawingProps) {
   const { data, failed } = useStudy();
-  if (!data) return <Waiting failed={failed} height={420} />;
+  if (!data) return <Waiting failed={failed} height={[431, 408, 308, 310]} />;
   return (
     <Drawing title="Which labels did Haiku mention in the two replies to each request?" className="fg-pairs">{(room) => <>
       <p className="fg-key">Each column is one request, answered twice. A filled square is a reply that mentions the label.</p>

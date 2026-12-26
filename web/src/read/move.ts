@@ -51,24 +51,28 @@ export function useMoves(root: RefObject<HTMLElement | null>, one: boolean): voi
     };
     go();
     // The typefaces and the figures change the heights as they arrive, so the place is found again each time the page grows or shrinks,
-    // until the reader scrolls, presses or types, or the window or the address changes.
-    let was = window.scrollY;
-    const settle = new ResizeObserver(() => { if (Math.abs(window.scrollY - was) > 1) return stop(); go(); was = window.scrollY; });
+    // until the reader scrolls, presses or types, or the window or the address changes. A page that is shorter for a moment scrolls
+    // by itself, so a changed scroll position alone does not end this.
+    const settle = new ResizeObserver(go);
     const ends = ["wheel", "touchstart", "pointerdown", "keydown", "resize", "place", "popstate"];
-    const stop = () => { settle.disconnect(); for (const e of ends) window.removeEventListener(e, stop, true); };
+    const stop = () => { settle.disconnect(); clearTimeout(late); for (const e of ends) window.removeEventListener(e, stop, true); }, late = window.setTimeout(() => stop(), 15000);
     for (const e of ends) window.addEventListener(e, stop, { capture: true, passive: true });
     settle.observe(root.current!);
     const leave = () => window.history.replaceState({ ...window.history.state, y: window.scrollY, spot: root.current && spotNow(root.current) }, "");
-    window.addEventListener("pagehide", leave);
-    return () => { stop(); window.removeEventListener("pagehide", leave); };
+    // A browser can load the page again without keeping what is written as it closes, so the place is kept at each rest.
+    let rest = 0;
+    const scroll = () => { clearTimeout(rest); rest = window.setTimeout(leave, 250); };
+    window.addEventListener("pagehide", leave); window.addEventListener("scroll", scroll, { passive: true });
+    return () => { stop(); clearTimeout(rest); window.removeEventListener("pagehide", leave); window.removeEventListener("scroll", scroll); };
   }, []);
   useEffect(() => {
     let was = read(window.location.hash);
     const move = (e: Event) => {
       const now = read(window.location.hash), before = was, left = state();
       was = now;
-      if (e.type === "place") { if (!now.r && !before.r && now.at) show(root.current, now.at); return; }
-      if (before.r || (now.r && left.opened)) return;
+      // Closing the replies leaves the page where it is. A link that is followed while they are open closes them and arrives.
+      if (e.type === "place") { if (!now.r && now.at && (!before.r || left.from !== undefined)) show(root.current, now.at); return; }
+      if (before.r || (now.r && left.opened && left.y === undefined)) return;
       if (left.y !== undefined) back(left);
       else if (now.r) { const c = countAt(root.current, now); if (c) window.scrollTo({ top: window.scrollY + c.getBoundingClientRect().top - window.innerHeight * (one ? 0.16 : 0.3), behavior: "instant" }); }
       else if (now.at) show(root.current, now.at);

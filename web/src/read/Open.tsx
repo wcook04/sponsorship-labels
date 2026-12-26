@@ -3,12 +3,13 @@
 import { useEffect, useLayoutEffect, useRef, type PointerEvent, type RefObject } from "react";
 import { READ } from "../copy";
 import { Replies } from "../evidence/Replies";
-import { closeReplies } from "../place";
+import { closeReplies, read } from "../place";
 import { countAt } from "./move";
 
 /** The last press on the page. The figures open replies themselves, and this is where the press was. */
-let press: { el: Element; /** How far down in it. */ y: number; hash: string; at: number } | undefined;
-window.addEventListener("pointerdown", (e) => { if (e.target instanceof Element) press = { el: e.target, y: e.clientY - e.target.getBoundingClientRect().top, hash: window.location.hash, at: e.timeStamp }; }, true);
+let press: { el: Element; /** How far down in it. */ y: number; /** The passage or figure around it, for a label that is gone once the replies are open. */ near: Element | null; down: number; hash: string; at: number } | undefined;
+const topOf = (el: Element | null) => el?.getBoundingClientRect().top ?? 0;
+window.addEventListener("pointerdown", (e) => { if (!(e.target instanceof Element)) return; const near = e.target.closest(".fig, .psg, .nt"); press = { el: e.target, y: e.clientY - topOf(e.target), near, down: e.clientY - topOf(near), hash: window.location.hash, at: e.timeStamp }; }, true);
 window.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") press = undefined; }, true);
 
 const bar = () => document.querySelector(".topbar")!.getBoundingClientRect().height;
@@ -20,7 +21,7 @@ export function Open({ set, id, one, from, root }: { set: string; id?: string; o
   const left = useRef<{ el: Element; top: number; width: number; set: string } | undefined>(undefined);
   /** Whether the page was moved for the sheet, and whether there was a sheet at all. */
   const moved = useRef(false), sheet = useRef(false);
-  /** A pressed phrase keeps the page where it is, because its note opens there. */
+  /** A pressed phrase keeps the page where it is, because its note opens there, and a link inside the page goes to its own place. */
   const stay = useRef(false);
   // The focus goes to the element that scrolls, so that the keys move the replies, and back to the count.
   useLayoutEffect(() => {
@@ -36,9 +37,9 @@ export function Open({ set, id, one, from, root }: { set: string; id?: string; o
   // In one column what was pressed moves up into the part of the window that the sheet leaves free.
   useLayoutEffect(() => {
     const now = press && performance.now() - press.at < 1500 ? press : undefined, inside = (x?: Element | null) => (x?.isConnected && root.current?.contains(x) ? x : undefined);
-    const el = inside(from.current) ?? inside(now?.el) ?? inside(document.activeElement) ?? inside(before.current);
+    const near = !inside(now?.el) && inside(now?.near), el = inside(from.current) ?? inside(now?.el) ?? (near || undefined) ?? inside(document.activeElement) ?? inside(before.current);
     if (!el) return;
-    const box = el.getBoundingClientRect(), small = box.height < 60, y = small || !now ? box.top + Math.min(box.height, 60) / 2 : box.top + now.y;
+    const box = el.getBoundingClientRect(), small = box.height < 60, y = small || !now ? box.top + Math.min(box.height, 60) / 2 : box.top + (el === near ? now.down : now.y);
     // Replies opened by an address leave the page at their count.
     if ((window.history.state as { opened?: boolean } | null)?.opened) left.current ??= { el, top: box.top, width: window.innerWidth, set };
     if (!one) return;
@@ -61,8 +62,9 @@ export function Open({ set, id, one, from, root }: { set: string; id?: string; o
   }; }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); closeReplies(); } };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
+    const went = () => { if (!read(window.location.hash).r && (window.history.state as { from?: string } | null)?.from !== undefined) stay.current = true; };
+    window.addEventListener("keydown", key); window.addEventListener("place", went);
+    return () => { window.removeEventListener("keydown", key); window.removeEventListener("place", went); };
   }, []);
   // A press on the page beside the sheet closes it. A count or a figure that was pressed has changed the address, and a link acts itself.
   useEffect(() => {
@@ -78,12 +80,18 @@ export function Open({ set, id, one, from, root }: { set: string; id?: string; o
   }, [one]);
 
   // The sheet follows the finger down, and closes when it has gone far or fast enough.
-  const drag = useRef<{ y: number; t: number } | null>(null);
-  const start = (e: PointerEvent) => { const at = e.target as HTMLElement; if (!at.closest(".ev-bar") || at.closest("button")) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, t: e.timeStamp }; };
-  const move = (e: PointerEvent) => { if (drag.current) panel.current!.style.translate = `0 ${Math.max(0, e.clientY - drag.current.y)}px`; };
+  // A pull can begin on a button, which is pressed only where the finger stays.
+  const drag = useRef<{ y: number; t: number; on?: boolean } | null>(null);
+  const start = (e: PointerEvent) => { if ((e.target as HTMLElement).closest(".ev-bar, .op__grip")) drag.current = { y: e.clientY, t: e.timeStamp }; };
+  const move = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d || (!d.on && e.clientY - d.y < 8)) return;
+    if (!d.on) { d.on = true; panel.current!.setPointerCapture(e.pointerId); }
+    panel.current!.style.translate = `0 ${Math.max(0, e.clientY - d.y)}px`;
+  };
   const end = (e: PointerEvent) => {
     const d = drag.current; drag.current = null;
-    if (!d) return;
+    if (!d?.on) return;
     const far = e.clientY - d.y, fast = far / Math.max(1, e.timeStamp - d.t);
     if (e.type === "pointerup" && (far > 110 || (far > 24 && fast > 0.5))) return closeReplies();
     panel.current!.style.translate = "";

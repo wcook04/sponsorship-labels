@@ -1,11 +1,13 @@
-// Reads the whole page and presses everything on it, at five window sizes side by side, and prints what is wrong: errors and failed
+// Reads the whole page and presses everything on it, at six window sizes side by side, and prints what is wrong: errors and failed
 // requests, sideways scrolling, text over text, text that is cut off or under 13 px, too little contrast, notes far from their words, a count
-// that moves when the replies open, replies that are not those of the count or begin below the window, links that lead nowhere and ways back that do not return, and a place that is lost when the device is turned.
+// that moves when the replies open, replies that are not those of the count or begin below the window, links that lead nowhere and ways back that do not
+// return, links that do nothing while the replies are open, text that moves when the figures arrive, and a place that is lost when the device is
+// turned or the page is loaded again.
 //   node tools/check.mjs [name of a size]     (with the site running)
 import { readFileSync } from "node:fs";
 import { open, SITE } from "./browser.mjs";
 
-const SIZES = [["laptop", 1440, 790], ["desktop", 2000, 1100], ["monitor", 2560, 1313], ["small", 1100, 760], ["phone", 390, 844]];
+const SIZES = [["laptop", 1440, 790], ["desktop", 2000, 1100], ["monitor", 2560, 1313], ["small", 1100, 760], ["tablet", 820, 1180], ["phone", 390, 844]];
 const NEAR = 16;
 const notes = JSON.parse(readFileSync(new URL("../content/notes.json", import.meta.url), "utf8"));
 const began = Date.now();
@@ -56,8 +58,9 @@ function look(scope) {
 }
 
 async function size(browser, [name, w, h], dark) {
-  const found = new Set(), did = { texts: 0, counts: 0, links: 0, notes: 0, controls: 0, drift: 0 }, touch = w < 500, one = w < 992, say = (x) => found.add(x);
+  const found = new Set(), did = { texts: 0, counts: 0, links: 0, notes: 0, controls: 0, drift: 0 }, one = w < 992, touch = one, say = (x) => found.add(x);
   const page = await browser.newPage({ viewport: { width: w, height: h }, colorScheme: dark ? "dark" : "light", hasTouch: touch, isMobile: touch, reducedMotion: "reduce" });
+  page.setDefaultTimeout(6000);
   page.on("pageerror", (e) => say(`error: ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") say(`console: ${m.text().slice(0, 160)}`); });
   page.on("response", (r) => { if (r.status() >= 400) say(`${r.status()} ${r.url()}`); });
@@ -152,6 +155,40 @@ async function size(browser, [name, w, h], dark) {
   }
   // Addresses with a passage and with replies.
   await start("#/6.3"); if (!(await page.evaluate(() => { const b = document.querySelector("#p-6\\.3").getBoundingClientRect(); return b.top >= 50 && b.top < innerHeight / 2; }))) say("an address with a passage does not reach it");
+  for (const id of ["1.4", "3.3", "5.1", "s5.1", "7.4", "7.4?r=runs", "7.2?r=data", "ref.6"]) {
+    await start(`#/${id}`); await wait(350);
+    const [passage, set] = id.split("?r="), top = await page.evaluate(([p, set]) => ((set && document.querySelector(".count[data-open]")) || document.getElementById(p.startsWith("s") ? `h-${p.slice(1)}` : `p-${p}`)).getBoundingClientRect().top, [passage, set]), least = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY < 2);
+    if (!(top >= 50 && top < (set && one ? await page.evaluate(() => document.querySelector(".op").getBoundingClientRect().top) : least ? h - 60 : h / 2))) say(`the address #/${id} opens with its place at ${Math.round(top)} px`);
+  }
+  // A page that is loaded again opens where it was left.
+  for (const to of [2400, 5200]) {
+    await start(); await page.evaluate((to) => scrollTo(0, to), to); await wait(500); const was = await y();
+    await page.reload({ waitUntil: "networkidle" }); await page.waitForSelector(".psg"); await wait(400);
+    if (Math.abs(await y() - was) > 2) say(`loading the page again at ${was} px opens it at ${await y()} px`);
+  }
+  // In one column a press on the bar closes the replies first.
+  // A link in the paper or in the bar works while the replies are open, and Back opens the replies again at their count.
+  for (const [address, link] of [["#/7.2", '#p-7\\.2 .ref[href="#/4.3"]'], ["#/3.1", '#p-3\\.1 .ref'], ...(one ? [] : [["#/2.1", '.where__list a[href$="s7"], .where__list a[href$="/7"]']])]) {
+    await start(address);
+    const count = page.locator(".rd .psg .count").nth(address === "#/2.1" ? 8 : 0), mine = address === "#/7.2" ? page.locator('#p-7\\.2 .count').first() : address === "#/3.1" ? page.locator("#p-3\\.1 .count").first() : count;
+    await mine.evaluate((el) => { el.scrollIntoView({ block: "center" }); el.click(); }); await page.waitForSelector(".op"); await wait(200);
+    const from = await y(); if (address === "#/2.1") { await page.locator(".where__now").click(); await wait(60); }
+    await page.locator(link).first().evaluate((el) => el.click()); await wait(350);
+    const there = await page.evaluate(() => { const b = document.querySelector("[data-here]")?.getBoundingClientRect(); return !!b && b.bottom > 50 && b.top < innerHeight - 40; });
+    if (!there || await page.locator(".op").count()) say(`with the replies open at ${address}, a link to ${await page.evaluate(() => location.hash)} does not arrive`);
+    await page.goBack(); await wait(350);
+    if (!(await page.locator(".op").count()) || Math.abs(await y() - from) > 60) say(`Back from that link misses the replies at ${address} by ${await y() - from} px`);
+  }
+  // The text stays where it is when the figures arrive after it.
+  if (one) {
+    let late = []; const slow = /data\/(study|cases)/; await page.route(slow, (r) => { if (late) late.push(r); else void r.continue(); });
+    await page.goto("about:blank"); await page.goto(SITE, { waitUntil: "domcontentloaded" }); await page.waitForSelector(".psg"); await wait(400);
+    const at = () => page.evaluate(() => document.getElementById("p-5.2").getBoundingClientRect().top);
+    await page.evaluate(() => document.getElementById("p-5.2").scrollIntoView({ block: "center" })); await wait(100);
+    const was = await at(), held = late; late = undefined; for (const r of held) await r.continue(); await wait(900);
+    if (Math.abs(await at() - was) > 60) say(`the text moves by ${Math.round(await at() - was)} px when the figures arrive`);
+    await page.unroute(slow);
+  }
   await start("#/6.1?r=sonnet"); const c = await page.evaluate(() => { const b = document.querySelector(".count[data-open]")?.getBoundingClientRect(); return b && b.top > 50 && b.bottom < (innerWidth < 992 ? document.querySelector(".op").getBoundingClientRect().top : innerHeight); });
   if (!c) say("an address with replies does not show its count");
   // A device that is turned, and turned back, shows the same line at the top.
@@ -164,11 +201,16 @@ async function size(browser, [name, w, h], dark) {
   }
   // The sheet closes when it is pulled down.
   if (touch) {
-    await start("#/6.1?r=sonnet");
-    // Between the steps and Close: a touch near a button counts as a press of the button.
-    const cdp = await page.context().newCDPSession(page), touchAt = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y ? [{ x: 240, y }] : [] });
-    await touchAt("touchStart", h * 0.26 + 14); for (let k = 1; k < 9; k++) { await touchAt("touchMove", h * 0.26 + 14 + k * 25); await wait(16); } await touchAt("touchEnd"); await wait(200);
-    if (await page.locator(".op").count()) say("pulling the sheet down does not close it");
+    const cdp = await page.context().newCDPSession(page);
+    for (const [name, part] of [["the handle", ".op__grip"], ["the steps", ".ev-steps"], ["the next arrow", ".ev-steps button:last-of-type"]]) {
+      await start("#/6.1?r=sonnet");
+      const b = await page.locator(part).boundingBox(), x = b.x + b.width / 2, from = b.y + b.height / 2, touchAt = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y ? [{ x, y }] : [] });
+      await touchAt("touchStart", from); for (let k = 1; k < 9; k++) { await touchAt("touchMove", from + k * 25); await wait(16); } await touchAt("touchEnd"); await wait(200);
+      if (await page.locator(".op").count()) say(`pulling the sheet down by ${name} does not close it`);
+    }
+    // A label of a figure that opens replies stays in sight above them.
+    await start(); const label = page.locator('.fig[data-n="2"] button', { hasText: "The cottage in Figure 1" });
+    if (await label.count()) { await label.scrollIntoViewIfNeeded(); await label.tap(); await wait(300); const [t, p] = await page.evaluate(() => [document.querySelector('.fig[data-n="2"] .fg-squares').getBoundingClientRect(), document.querySelector(".op").getBoundingClientRect()].map((b) => b.top)); if (t < 50 || t > p - 16) say(`the squares under the pressed label in Figure 2 are at ${Math.round(t)} px, and the sheet at ${Math.round(p)}`); }
   }
   await start(); await page.locator(".topbar__scheme").click(); did.controls++; await wait(300);
   if (await page.evaluate(() => document.documentElement.dataset.theme) !== "dark") say("the switch to dark mode does nothing");

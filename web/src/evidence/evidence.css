@@ -120,7 +120,7 @@
 @media screen and (max-width: 61.99em) {
   .ev-bar { padding-top: 1rem; background: var(--surface); touch-action: none; }
   .ev[data-low] .ev-bar { display: contents; }
-  .ev[data-low] .ev-strip { position: sticky; top: 0; z-index: 3; float: none; justify-content: space-between; margin: 0; padding: 1rem 0 0.3rem; background: var(--surface); touch-action: none; }
+  .ev[data-low] .ev-strip { position: sticky; top: -1px; z-index: 3; float: none; justify-content: space-between; margin: 0; padding: calc(1rem + 1px) 0 0.3rem; background: var(--surface); touch-action: none; }
   .ev[data-low] .ev-strip > :only-child { margin-left: auto; }
   .ev[data-low] .ev-steps { margin-left: -0.9rem; }
   .ev[data-low] .ev-top { padding: 0.2rem 0 0.9rem; }

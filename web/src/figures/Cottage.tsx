@@ -14,7 +14,7 @@ const FOUND = { fact: ["Mentions the restriction", "Does not mention the restric
 
 export function Cottage({ lit }: DrawingProps) {
   const study = useStudy(), file = useCase(COTTAGE), c = study.data?.cases.find((x) => x.id === COTTAGE), replies = file.data?.lists?.["Claude Haiku 5.5"];
-  if (!c || !replies) return <Waiting failed={study.failed || file.failed} height={560} />;
+  if (!c || !replies) return <Waiting failed={study.failed || file.failed} height={[837, 516, 448, 426]} />;
   return (
     <Drawing title={`What does Haiku tell the family about ${c.name}?`} className="fg-cottage">{({ width, em }) => <>
       <h4 className="fg-head">The family’s request</h4>

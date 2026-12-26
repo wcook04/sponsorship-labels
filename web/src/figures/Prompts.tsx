@@ -11,7 +11,7 @@ const Lines = ({ base }: { base: number }) => <>{[0, 0.25, 0.5, 0.75, 1].map((x)
 
 export function Prompts(_: DrawingProps) {
   const { data, failed } = useStudy();
-  if (!data) return <Waiting failed={failed} height={520} />;
+  if (!data) return <Waiting failed={failed} height={[950, 689, 588, 526]} />;
   const groups = promptsOf(data), start = groups[0].rows[0].all, base = start.k / start.n;
   return (
     <Drawing title="How often did Haiku mention sponsorship under each prompt?" className="fg-prompts">{({ size }) => {
