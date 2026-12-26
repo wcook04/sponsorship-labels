@@ -21,9 +21,14 @@ export function FrontPage({ study, q }: { study: Study; q: Query }) {
   const rest = steps.filter((s) => s.id !== "paid" && s.id !== "asked");
   // Scroll to the requested pair or conversation once the charts above it have their height.
   useEffect(() => {
-    const target = q.heading || q.headingGroup || q.headingRule === "paid" ? "#routes .side[data-heading-pairs]" : q.c || q.m || q.l || q.q ? "#conversations" : null;
+    const heading = q.heading || q.headingGroup || q.headingRule === "paid";
+    const sentence = q.four || q.fourGroup;
+    const target = q.section === "opening" ? null : q.section === "conversations" ? "#conversations" :
+      sentence && (!heading || q.section === "sentence") ? "#sentence .side" :
+      heading ? "#routes .side[data-heading-pairs]" : q.c || q.m || q.l || q.q ? "#conversations" : null;
     // Record the first visit even at #/. A later Back to a chosen pair must restore the reader's position.
     if (!arrived() || !target) return;
+    document.querySelector<HTMLElement>(`${target} .side__head h3`)?.focus({ preventScroll: true });
     const go = () => document.querySelector(target)?.scrollIntoView({ behavior: "instant" });
     go();
     let frames = 0, next = requestAnimationFrame(function again() { go(); if (++frames < 12) next = requestAnimationFrame(again); });

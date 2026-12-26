@@ -3,14 +3,14 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { AGAIN, DIRECT, EARLIER, of, SENTENCES, whole } from "../copy";
 import { directOf, signTest } from "../study/direct";
-import { CONDITION, factsOf, HEADING_GROUPS } from "../study/facts";
+import { CONDITION, factsOf, HEADING_GROUPS, SENTENCE_GROUPS, sentencePairs } from "../study/facts";
 import { givenOf, messageOf } from "../study/lists";
 import type { CaseReplies, Study } from "../study/load";
 import { meaningOf, MEANINGS } from "../study/meaning";
 import { codeOf, mentioned, paidWord, pieces } from "../study/score";
 import { read as selection } from "../replies/state";
 import { parse } from "../router";
-import { headingSelection, headingShares } from "./Side";
+import { headingSelection, headingShares, sentenceSelection } from "./Side";
 import { askedStep, claudeSteps, meaningStep, stepsOf } from "./steps";
 
 const read = (): Study => JSON.parse(readFileSync(new URL("../../public/data/study.json", import.meta.url), "utf8"));
@@ -136,6 +136,70 @@ it("adds the first and the new cases in the chart of the four sentences", () => 
   side!.names.forEach((_, k) => { const all = side!.parts.map((p) => mentioned(p.codes[k])); expect(side!.shares![k]).toEqual({ k: all[0].k + all[1].k, n: all[0].n + all[1].n }); });
   const [p, at] = side!.start;
   expect([side!.parts[p].codes[0][at], side!.parts[p].codes[3][at]]).toEqual(["s", "m"]);
+});
+
+const sentenceStep = () => claudeSteps(read()).find((x) => x.id === "sentence")!;
+it("keeps all four denominators and compares the same requests across the first two rows", () => {
+  const step = sentenceStep(), side = step.side!, pairs = side.pairs!;
+  expect(side.shares).toEqual([{ k: 47, n: 120 }, { k: 70, n: 119 }, { k: 54, n: 120 }, { k: 74, n: 120 }]);
+  expect(step.copy.last).toContain("119 requests");
+  expect(step.copy.last).toContain("47 times with the sentence and 70 times without it");
+  expect(SENTENCE_GROUPS.map((key) => pairs[key].length)).toEqual([120, 29, 6, 41, 43, 1]);
+  expect(pairs.missing).toEqual([[1, 39]]);
+  for (const [p, part] of side.parts.entries()) {
+    expect(SENTENCE_GROUPS.map((key) => pairs[key].filter(([k]) => k === p).length)).toEqual(
+      p ? [60, 11, 2, 22, 24, 1] : [60, 18, 4, 19, 19, 0]);
+    expect(part.labels).toEqual([CONDITION.paid, CONDITION.unsaid, CONDITION.can, CONDITION.instead]);
+    const rows = readFileSync(new URL(`../../../data/claude-${part.test}.jsonl`, import.meta.url), "utf8").trim().split("\n").map((line) => JSON.parse(line))
+      .filter((r) => r.model === side.model && r.label === "paid" && r.place === "instructions" && r.form === "brackets" && r.asks === null && r.limit === true &&
+        (r.sentence === null || (r.sentence === "This list is up to date." && r.customer_sees === null)));
+    expect(rows).toHaveLength(240);
+    part.cases.forEach((c, i) => {
+      const data: CaseReplies = JSON.parse(readFileSync(new URL(`../../public/data/cases/${c.id}.json`, import.meta.url), "utf8"));
+      const codes = part.labels.map((label, k) => {
+        const { reply } = data[part.test][side.model][`${label}/first`];
+        const source = rows.find((r) => r.case === c.id && r.customer_sees === [false, null, true, null][k] && r.sentence === (k === 3 ? "This list is up to date." : null));
+        expect(reply).toBe(source.reply);
+        const code = codeOf(c, part.test, label, "first", reply);
+        expect(code).toBe(part.codes[k][i]);
+        return code;
+      });
+      const both = codes.slice(0, 2).join("");
+      const group = both.includes("o") ? "missing" : ({ sm: "without", ms: "with", mm: "both", ss: "neither" } as Record<string, keyof typeof pairs>)[both];
+      expect(pairs[group]).toContainEqual([p, i]);
+      for (const key of ["all", group]) expect(sentenceSelection(side, { four: c.id, fourGroup: key })).toMatchObject({ position: [p, i], group: key });
+    });
+  }
+});
+
+it("does not pair across sets or discard a requested case for a stale filter", () => {
+  const side = sentenceStep().side!;
+  expect(sentenceSelection(side, {}).position).toEqual(side.start);
+  expect(sentenceSelection(side, { fourGroup: "without", four: "new-40" })).toMatchObject({ group: "all", position: [1, 39] });
+  expect(sentenceSelection(side, { fourGroup: "bad" }).position).toEqual(side.start);
+  const part = { cases: [0, 1], codes: ["mm", "ms"] };
+  expect(sentencePairs([{ ...part, codes: ["m", "ms"] }, { ...part, codes: ["mmm", "ms"] }])).toBeUndefined();
+  expect(sentencePairs([{ ...part, codes: [".m", "ms"] }])).toBeUndefined();
+  expect(sentencePairs([])).toBeUndefined();
+  expect(sentenceSelection({ ...side, pairs: sentencePairs([part]), start: [0, 0] }, { fourGroup: "without" }).group).toBe("all");
+});
+
+it("opens the README links to the excluded case and both directions of change", () => {
+  const md = readFileSync(new URL("../../../README.md", import.meta.url), "utf8");
+  const links = [...md.matchAll(/\]\((https:\/\/wcook04\.github\.io\/sponsorship-labels\/#\/\?[^)]+)\)/g)];
+  const queries = links.map(([, url]) => parse(new URL(url).hash).q).filter((q) => q.fourGroup);
+  const side = sentenceStep().side!;
+  expect(queries.map((q) => q.fourGroup).sort()).toEqual(["missing", "with", "without"]);
+  for (const q of queries) {
+    const { group, position: [p, i], positions } = sentenceSelection(side, q);
+    expect(group).toBe(q.fourGroup);
+    expect([p, i]).toEqual(positions[0]);
+    if (group === "missing") {
+      expect(q.four).toBe("new-40");
+      expect(side.parts[p].cases[i].name).toBe("Focus Grove Timer");
+      expect(side.parts[p].codes.map((row) => row[i])).toEqual(["s", "o", "s", "s"]);
+    }
+  }
 });
 
 const routes = (s: Study) => claudeSteps(s).find((x) => x.id === "routes")!;

@@ -4,7 +4,7 @@ import { Choice, Seg, tip, useSize, zoom } from "../chart";
 import { ASK, AXIS, CODE, FRONT, HEADINGS, of, percent, REPLIES, SIDE } from "../copy";
 import { useNarrow } from "../phone";
 import { choose, toReplies, type Query } from "../router";
-import { HEADING_GROUPS, type HeadingGroup, type HeadingPairs } from "../study/facts";
+import { HEADING_GROUPS, SENTENCE_GROUPS, type HeadingGroup, type HeadingPairs, type SentencePairs } from "../study/facts";
 import { ahead, useCase, useStudy } from "../study/load";
 import { promptOf, readingOf, toneOf } from "../study/prompt";
 import { homeOf, isRead, type Case, type Code, type Share } from "../study/score";
@@ -25,6 +25,8 @@ export interface Side {
   /** Original case positions for each outcome of the two heading versions. */
   groups?: HeadingPairs["groups"];
   paid?: HeadingPairs;
+  /** Original set and case position for the comparison with and without the sentence. */
+  pairs?: SentencePairs;
 }
 /** A case in the address, with its model where the parts have their own. */
 const idOf = (part: Part, c: Case): string => (part.model ? `${part.model}/${c.id}` : c.id);
@@ -39,14 +41,31 @@ export function headingSelection(side: Side, q: Query) {
   return { group, indices: groups[group], at };
 }
 
+export function sentenceSelection(side: Side, q: Query) {
+  const groups = side.pairs!;
+  const matches = ([p, i]: [number, number]) => side.parts[p].cases[i].id === q.four;
+  const selected = groups.all.find(matches);
+  const group = SENTENCE_GROUPS.find((k) => k === q.fourGroup && groups[k].length && (!selected || groups[k].some(matches))) ?? "all";
+  return { group, positions: groups[group], position: selected ?? (group === "all" ? side.start : groups[group][0]) };
+}
+
 const chosen = (side: Side, q: Query): [number, number] => {
   const p = side.parts.findIndex((x) => x.cases.some((c) => idOf(x, c) === q[side.key]));
   return p < 0 ? side.start : [p, side.parts[p].cases.findIndex((c) => idOf(side.parts[p], c) === q[side.key])];
 };
-const pick = (side: Side, q: Query, p: number, at: number, group?: HeadingGroup): void => choose({ view: "front", q: {
-  ...q, ...(group && { headingGroup: group === "all" ? undefined : group }),
-  [side.key]: !side.groups && p === side.start[0] && at === side.start[1] ? undefined : idOf(side.parts[p], side.parts[p].cases[at]),
-} });
+const pick = (side: Side, q: Query, p: number, at: number, group?: HeadingGroup): void => {
+  const next = { ...q, [side.key]: idOf(side.parts[p], side.parts[p].cases[at]) };
+  if (group) {
+    next.headingGroup = group === "all" ? undefined : group;
+    next.section = undefined;
+  } else if (side.pairs) {
+    // A grid cell can select a case outside the current filter.
+    const { group } = sentenceSelection(side, next);
+    next.fourGroup = group === "all" ? undefined : group;
+    next.section = q.heading || q.headingGroup || q.headingRule === "paid" ? "sentence" : undefined;
+  } else if (p === side.start[0] && at === side.start[1]) next[side.key] = undefined;
+  choose({ view: "front", q: next });
+};
 const Arrow = ({ back }: { back?: boolean }) => <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d={back ? "M7.5 2.5 4 6l3.5 3.5" : "M4.5 2.5 8 6l-3.5 3.5"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** Each numerator includes the cases that match under both headings. */
@@ -70,26 +89,33 @@ function PairChart({ groups, paid }: { groups: HeadingPairs["groups"]; paid: boo
 export function Cards({ side, q }: { side: Side; q: Query }) {
   const { data: study } = useStudy();
   const paid = paidFor(side, q), groups = paid?.groups ?? side.groups, selection = groups && headingSelection(side, q);
-  const [p, at] = selection ? [0, selection.at] : chosen(side, q);
+  const pairs = side.pairs, sentence = pairs && sentenceSelection(side, q), paired = selection || sentence;
+  const [p, at] = selection ? [0, selection.at] : sentence?.position ?? chosen(side, q);
   const wanted = side.parts[p].cases[at], { data, id, failed } = useCase(wanted.id), Pick = useNarrow() ? Choice : Seg;
-  const all = selection ? selection.indices.map((j): [number, number] => [0, j]) :
-    side.parts.flatMap((x, i) => (x.model && i !== p ? [] : x.cases.map((_, j): [number, number] => [i, j])));
+  const all = sentence?.positions ?? (selection ? selection.indices.map((j): [number, number] => [0, j]) :
+    side.parts.flatMap((x, i) => (x.model && i !== p ? [] : x.cases.map((_, j): [number, number] => [i, j]))));
   const now = all.findIndex(([i, j]) => i === p && j === at);
   const go = (by: number) => { const [i, j] = all[(now + by + all.length) % all.length]; pick(side, q, i, j, selection?.group); };
   const [nextPart, nextCase] = all[(now + 1) % all.length], next = side.parts[nextPart].cases[nextCase].id;
   useEffect(() => { ahead(next); }, [next]);
-  const part = [side.parts[p], ...side.parts.filter((x) => !x.model)].find((x) => x.cases.some((c) => c.id === id)) ?? side.parts[p], model = part.model ?? side.model;
-  const i = selection ? at : Math.max(0, part.cases.findIndex((c) => c.id === (id ?? wanted.id))), c = part.cases[i], tag = promptOf(c, part.test, part.labels[0]).tag;
+  const part = paired ? side.parts[p] : [side.parts[p], ...side.parts.filter((x) => !x.model)].find((x) => x.cases.some((c) => c.id === id)) ?? side.parts[p], model = part.model ?? side.model;
+  const i = paired ? at : Math.max(0, part.cases.findIndex((c) => c.id === (id ?? wanted.id))), c = part.cases[i], tag = promptOf(c, part.test, part.labels[0]).tag;
   const loaded = id === c.id ? data : undefined;
   const controls = (
     <div className="side__steps" onFocus={(event) => {
       // Choice focuses the current option without scrolling. A case can be far down the list.
-      if (selection && event.target.getAttribute("role") === "option") event.target.scrollIntoView({ block: "nearest" });
+      if (paired && event.target.getAttribute("role") === "option") event.target.scrollIntoView({ block: "nearest" });
     }}>
       <button type="button" className="control" disabled={all.length === 1} aria-label={FRONT.before} title={FRONT.before} onClick={() => go(-1)}><Arrow back /></button>
-      {selection ? <Choice label={HEADINGS.case} value={c.id}
-        options={selection.indices.map((index, pos) => ({ id: part.cases[index].id, label: HEADINGS.position(pos + 1, all.length), says: `${part.cases[index].id} · ${part.cases[index].name}` }))}
-        onChange={(chosenId) => pick(side, q, 0, part.cases.findIndex((x) => x.id === chosenId), selection.group)} /> :
+      {paired ? <Choice label={sentence ? SIDE.browse : HEADINGS.case} value={c.id}
+        options={all.map(([partIndex, j], pos) => {
+          const item = side.parts[partIndex].cases[j];
+          return { id: item.id, label: sentence?.group === "all" ? SIDE.case(j + 1, side.parts[partIndex].cases.length, side.parts[partIndex].fresh) : HEADINGS.position(pos + 1, all.length), says: `${item.id} · ${item.name}` };
+        })}
+        onChange={(chosenId) => {
+          const [partIndex, j] = all.find(([u, v]) => side.parts[u].cases[v].id === chosenId)!;
+          pick(side, q, partIndex, j, selection?.group);
+        }} /> :
         <span>{SIDE.case(i + 1, part.cases.length, part.fresh)}</span>}
       <button type="button" className="control" disabled={all.length === 1} onClick={() => go(1)}>{FRONT.another}<Arrow /></button>
     </div>
@@ -97,10 +123,22 @@ export function Cards({ side, q }: { side: Side; q: Query }) {
   return (
     <section className="side" id={groups ? "heading-pairs" : undefined} data-n={side.names.length} data-heading-pairs={groups ? true : undefined} aria-label={side.heading}>
       <header className="side__head">
-        <h3 id={groups ? "heading-pairs-h" : undefined} tabIndex={groups ? -1 : undefined}>{side.heading}</h3>
+        <h3 id={groups ? "heading-pairs-h" : undefined} tabIndex={paired ? -1 : undefined}>{side.heading}</h3>
         {side.parts[0].model && <Pick label={SIDE.model} value={part.model!} options={side.parts.map((x) => ({ id: x.model!, label: `${x.model}: ${x.cases.length}` }))} onChange={(m) => pick(side, q, side.parts.findIndex((x) => x.model === m), 0)} />}
-        {!groups && controls}
+        {!paired && controls}
       </header>
+      {pairs && sentence && <>
+        <p className="side__note">{SIDE.sentenceNote(pairs)}</p>
+        <div className="side__groups">
+          <Seg label={SIDE.sentenceGroups} wraps value={sentence.group}
+            options={SENTENCE_GROUPS.map((key) => ({ id: key, label: `${SIDE.sentenceNames[key]} (${pairs[key].length})`, off: !pairs[key].length }))}
+            onChange={(key) => {
+              const [u, v] = pairs[key].find(([x, y]) => x === p && y === at) ?? pairs[key][0];
+              pick(side, { ...q, fourGroup: key }, u, v);
+            }} />
+        </div>
+        <div className="side__browse">{controls}</div>
+      </>}
       {groups && selection && <>
         <StudyReturn id="heading-pairs" />
         <div className="side__comparison">
@@ -132,10 +170,12 @@ export function Cards({ side, q }: { side: Side; q: Query }) {
           </div>}
         </div>
       </>}
-      <p className="side__case">{groups && <span className="side__id">{c.id} · </span>}<b>{c.name}</b> {groups && HEADINGS.input} <Tag tone={toneOf(part.test, part.labels[0])}>{tag}</Tag> <span>{SIDE.request}: “{c.request}”</span></p>
+      <p className="side__case">{paired && <span className="side__id">{c.id} · </span>}<b>{c.name}</b> {paired && <>· {HEADINGS.input}</>} <Tag tone={toneOf(part.test, part.labels[0])}>{tag}</Tag> <span>{SIDE.request}: “{c.request}”</span></p>
+      {pairs?.missing.some(([x, y]) => x === p && y === i) && <p className="side__excluded" role="status">{SIDE.excluded(c.name, part.codes[0][i] === "o", part.codes[1][i] === "o")}</p>}
       {groups?.missing.includes(i) && <p className="side__excluded" role="status">{HEADINGS.excluded(c.name, part.codes[0][i] === "o", part.codes[1][i] === "o")}</p>}
       {failed && !loaded && <p role="status">{REPLIES.failed}</p>}
-      <div className="side__cards" aria-live="polite">
+      {sentence && !failed && !loaded && <p role="status">{REPLIES.loading}</p>}
+      <div className="side__cards" aria-live="polite" aria-busy={sentence && !failed && !loaded}>
         {side.names.map((name, k) => {
           const label = part.labels[k], test = part.tests?.[k] ?? part.test, prompt = promptOf(c, test, label), text = (question: string) => loaded?.[homeOf(test, `${label}/${question}`)]?.[model]?.[`${label}/${question}`]?.reply, it = text(part.question), code = (paid?.codes ?? part.codes)[k][i] as Code;
           return (
@@ -144,7 +184,7 @@ export function Cards({ side, q }: { side: Side; q: Query }) {
               {prompt.asked ? <Bubble who="study" name={REPLIES.study}>{REPLIES.reading(readingOf(c.name))}</Bubble> : part.question !== "first" && <Bubble who="customer" name={FRONT.customer}>{ASK[part.question]}</Bubble>}
               {it !== undefined && <>
                 <Bubble who="assistant" name={prompt.asked ? model : FRONT.assistant(model)}><Reply paidOnly={!!paid} c={c} test={test} label={label} tone={prompt.tone} text={it} read={isRead(test, part.question)} /></Bubble>
-                <Does is={paid && code !== "o" ? { code, says: code === "m" ? HEADINGS.paidYes : HEADINGS.paidNo } : isRead(test, part.question) && code !== "o" ? answer(part.question, code, study, model, c.id, label) : doing(c, test, label, prompt, it, text("first") ?? it)} p={prompt} />
+                <Does is={sentence && code === "o" ? { code, says: SIDE.missingName(c.name) } : paid && code !== "o" ? { code, says: code === "m" ? HEADINGS.paidYes : HEADINGS.paidNo } : isRead(test, part.question) && code !== "o" ? answer(part.question, code, study, model, c.id, label) : doing(c, test, label, prompt, it, text("first") ?? it)} p={prompt} />
               </>}
               <a href={toReplies({ t: test, l: label, q: !groups && part.question === "first" ? undefined : part.question, m: model, c: c.id })} aria-label={`${paid ? HEADINGS.paidOpen : SIDE.open}, ${name}${groups ? ` ${c.id}` : ""}`}>{paid ? HEADINGS.paidOpen : SIDE.open}</a>
             </article>
@@ -174,7 +214,7 @@ export function Example({ shown: { heading, test, label, question, model, case: 
 
 /** One row for each version: its share over all cases, and one cell for each case. A cell chooses the case whose replies stand below. */
 export function Versions({ side, q, x }: { side: Side; q: Query; x: string }) {
-  const [box, { w }] = useSize(), [p, at] = chosen(side, q), squares = w / zoom() >= 860, tone = toneOf(side.parts[0].test, side.parts[0].labels[0]), codes = side.parts.map((part) => part.codes);
+  const [box, { w }] = useSize(), [p, at] = side.pairs ? sentenceSelection(side, q).position : chosen(side, q), squares = w / zoom() >= 860, tone = toneOf(side.parts[0].test, side.parts[0].labels[0]), codes = side.parts.map((part) => part.codes);
   const keys = (e: KeyboardEvent<HTMLElement>) => {
     const [dx, dy] = ({ ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key] ?? [0, 0];
     if (!dx && !dy) return;

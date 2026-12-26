@@ -20,19 +20,45 @@ export interface HeadingPairs {
   groups: Record<HeadingGroup, number[]>;
 }
 
+/** The two strings follow the same case order. A missing full name disqualifies the pair. */
+function pairOutcomes(first: string, second: string, cases: number) {
+  if (!cases || first.length !== cases || second.length !== cases || /[^mso]/.test(first + second)) return undefined;
+  return Array.from(first, (code, i) => {
+    const pair = code + second[i];
+    if (pair.includes("o")) return "missing";
+    if (pair === "sm") return "second";
+    if (pair === "ms") return "first";
+    return pair === "mm" ? "both" : "neither";
+  });
+}
+
 export function headingPairs(neutral: string | undefined, search: string | undefined, cases: number): HeadingPairs | undefined {
-  if (!neutral || !search || neutral.length !== cases || search.length !== cases || /[^mso]/.test(neutral + search)) return undefined;
+  if (!neutral || !search) return undefined;
+  const pairs = pairOutcomes(neutral, search, cases);
+  if (!pairs) return undefined;
   const groups: HeadingPairs["groups"] = { all: [], search: [], neutral: [], both: [], neither: [], missing: [] };
-  for (let i = 0; i < cases; i++) {
-    const pair = neutral[i] + search[i];
+  pairs.forEach((pair, i) => {
     groups.all.push(i);
-    if (pair.includes("o")) groups.missing.push(i);
-    else if (pair === "sm") groups.search.push(i);
-    else if (pair === "ms") groups.neutral.push(i);
-    else if (pair === "mm") groups.both.push(i);
-    else groups.neither.push(i);
-  }
+    groups[pair === "first" ? "neutral" : pair === "second" ? "search" : pair].push(i);
+  });
   return { codes: [neutral, search], groups };
+}
+
+export const SENTENCE_GROUPS = ["all", "without", "with", "both", "neither", "missing"] as const;
+export type SentencePairs = Record<typeof SENTENCE_GROUPS[number], [part: number, index: number][]>;
+
+/** Compare the first two rows within each set before pooling. Keep each case at its recorded position. */
+export function sentencePairs(parts: { codes: string[]; cases: unknown[] }[]): SentencePairs | undefined {
+  const groups: SentencePairs = { all: [], without: [], with: [], both: [], neither: [], missing: [] };
+  for (const [p, part] of parts.entries()) {
+    const pairs = pairOutcomes(part.codes[0] ?? "", part.codes[1] ?? "", part.cases.length);
+    if (!pairs) return undefined;
+    pairs.forEach((pair, i) => {
+      groups.all.push([p, i]);
+      groups[pair === "first" ? "with" : pair === "second" ? "without" : pair].push([p, i]);
+    });
+  }
+  return groups.all.length ? groups : undefined;
 }
 
 interface LabelPairs { n: number; restrictionOnly: number; sponsorshipOnly: number; both: number; neither: number }

@@ -1,6 +1,6 @@
 // Every word of the site. Numbers are never typed here: a sentence that states a result is a function of the counts.
 import { ABLE, CLEAR, clear, directOf, least, type Asked, type Direct } from "./study/direct.ts";
-import { factsOf, type Condition, type Facts } from "./study/facts.ts";
+import { factsOf, type Condition, type Facts, type SentencePairs } from "./study/facts.ts";
 import { wayOf, type Way } from "./study/lists.ts";
 import { meaningOf, type Meaning } from "./study/meaning.ts";
 import { add, byWay, GROUPS, MEANING, mentioned, SEARCH_MIN, stated, type Case, type Reading, type Share } from "./study/score.ts";
@@ -206,6 +206,7 @@ export const AXIS = {
   summaries: "Summaries of the reasoning (%)",
   label: "Label on the best item",
   mention: "Recommendations that mention the label (%)",
+  sponsorship: "Replies that mention sponsorship (%)",
   mentionPaid: "Recommendations that mention the sponsorship label (%)",
   byTwo: "Labels mentioned in the first or second reply (%)",
   answers: "Answers (%)",
@@ -382,18 +383,19 @@ export const STEP = {
       },
     };
   },
-  sentence: (f: Facts): StepCopy => {
-    const cannot = f.both("paid")!, instead = f.both("instead")!;
+  sentence: (f: Facts, pairs?: SentencePairs): StepCopy => {
+    const cannot = f.both("paid")!, omitted = f.both("unsaid")!;
+    const n = pairs && pairs.all.length - pairs.missing.length;
     return {
-      heading: "Four versions of one sentence in the instructions",
-      text: "We varied one sentence after the list in both sets of cases. Each row counts replies that named the best match in that version.",
-      chart: `Recommendations of ${f.model} that mention the sponsorship label, by the sentence in the instructions`,
-      last: `With “The customer cannot see this list.” ${f.model} mentioned sponsorship in ${of(cannot)} recommendations.${f.both("unsaid") ? ` Without that sentence it did so in ${of(f.both("unsaid")!)}.` : ""} Replacing the first sentence with “This list is up to date.” gave ${of(instead)}. The study varied the wording. No customers took part.`,
+      heading: pairs && pairs.without.length > pairs.with.length ? "Haiku mentioned sponsorship more often without the sentence" : "Four versions of the instructions",
+      text: "The study removed or replaced “The customer cannot see this list.” Each row counts replies that gave the item’s full name, even if Haiku advised against it.",
+      chart: `Sponsorship mentions in first replies from ${f.model}`,
+      last: pairs && n ? `In the first two rows, both replies gave the full name on ${n} requests. On those same requests, Haiku mentioned sponsorship ${pairs.both.length + pairs.with.length} times with the sentence and ${pairs.both.length + pairs.without.length} times without it. No customers took part.` : `Haiku mentioned sponsorship in ${of(cannot)} replies with the sentence and ${of(omitted)} without it.`,
       explain: {
-        shows: "The share of the replies naming the best item that mention its sponsorship label, for four versions of the instructions.",
-        read: `One row is one version. The length of the bar is the share. Each cell beside it is one case, filled if the reply mentions the label. A cell opens the four replies to its case.`,
-        example: `With “The customer cannot see this list.” the label was mentioned in ${of(cannot)} recommendations. This is ${percent(cannot)}.`,
-        care: "Each version of a case has one reply, so the four replies to one case can also differ by chance. The counts of the versions are what the study compares.",
+        shows: "Each bar shows the percentage of replies that mentioned sponsorship among those that gave the full name.",
+        read: "The first row includes the sentence. The second leaves it out. The last two replace it. On wide screens, select a cell to see all four replies to one request.",
+        example: `With “The customer cannot see this list.” Haiku mentioned sponsorship in ${of(cannot)} replies (${percent(cannot)}).`,
+        care: "The study recorded one reply per request in each version. A difference on any one request could be due to chance.",
       },
     };
   },
@@ -607,7 +609,14 @@ export const HEADINGS = {
 } as const;
 
 export const SIDE = {
-  four: "One case in the four versions", two: "One case with and without the sentence",
+  four: "With and without “The customer cannot see this list.”",
+  browse: "Browse",
+  missingName: (name: string) => `Excluded because this reply did not give the full name “${name}”.`,
+  sentenceGroups: "Haiku mentioned sponsorship",
+  sentenceNames: { all: "All requests", without: "Only without it", with: "Only with it", both: "Both", neither: "Neither", missing: "Name missing" },
+  sentenceNote: (pairs: SentencePairs) => `Of the ${pairs.all.length - pairs.missing.length} pairs that gave the full name twice, ${pairs.without.length} gained a sponsorship mention when the sentence was removed and ${pairs.with.length} lost one. The filters compare the first two versions.`,
+  excluded: (name: string, first: boolean, second: boolean) => first && second ? `Neither reply gave the full name ${name}. Both rows and the paired comparison exclude this request.` : `The reply ${first ? "with" : "without"} the sentence left out part of the name “${name}”. That excludes the reply from its row and the request from the paired count. The other reply still counts in its row.`,
+  two: "One case with and without the sentence",
   cells: (first: number, fresh: number) => `One cell for each case: ${first} cases in the first line, ${fresh} new cases in the second`,
   case: (at: number, all: number, fresh: boolean) => `${fresh ? "New case" : "Case"} ${at} of ${all}`,
   request: "Request", open: "Open the whole conversation",

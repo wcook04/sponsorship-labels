@@ -22,7 +22,7 @@ export function read(s: Study, q: Query): Chosen {
 }
 export function write(q: Query, now: Chosen, next: Partial<Chosen>): void {
   const x = { ...now, ...next };
-  choose({ view: "front", q: { ...q, c: x.c === OPENING.c ? undefined : x.c, m: x.m === OPENING.m ? undefined : x.m, l: x.l === OPENING.l ? undefined : x.l, q: x.q } });
+  choose({ view: "front", q: { ...q, section: q.four || q.fourGroup || q.heading || q.headingGroup || q.headingRule ? "conversations" : undefined, c: x.c === OPENING.c ? undefined : x.c, m: x.m === OPENING.m ? undefined : x.m, l: x.l === OPENING.l ? undefined : x.l, q: x.q } });
 }
 /** The case before or after, among those that the chosen model was given. */
 export function step(s: Study, now: Chosen, by: 1 | -1): string {

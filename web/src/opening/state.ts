@@ -22,5 +22,5 @@ export function read(s: Study, q: Query): Shown | undefined {
 }
 export function write(q: Query, now: Shown, next: { way?: string; at?: number; cases?: Case[] }): void {
   const way = next.way ?? now.way.key, id = (next.cases ?? now.cases)[next.at ?? now.at].id;
-  choose({ view: "front", q: { ...q, way: way === COMPARED[0].key ? undefined : way, case: id === OPENS ? undefined : id } });
+  choose({ view: "front", q: { ...q, section: q.four || q.fourGroup || q.heading || q.headingGroup || q.headingRule || q.c || q.m || q.l || q.q ? "opening" : undefined, way: way === COMPARED[0].key ? undefined : way, case: id === OPENS ? undefined : id } });
 }

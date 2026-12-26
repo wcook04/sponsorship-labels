@@ -33,7 +33,7 @@ function compare(local: Comparison, q: Query) {
   const further = heading.closest("details");
   if (further) further.open = true;
   if (id === "heading-pairs") {
-    choose({ view: "front", q: { ...q, heading: pair?.heading, headingGroup: pair?.headingGroup, headingRule: pair?.headingRule } });
+    choose({ view: "front", q: { ...q, section: undefined, heading: pair?.heading, headingGroup: pair?.headingGroup ?? "all", headingRule: pair?.headingRule } });
   }
   remember(originId(local));
   focusResult(heading);

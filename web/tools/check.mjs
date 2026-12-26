@@ -191,6 +191,62 @@ async function studies() {
   await page.close();
 }
 
+/** Open the README's comparisons, including on phones without a grid. */
+async function sentences() {
+  const where = "sentence pairs", { page, go } = await start(where, "#/?four=new-40&fourGroup=missing", { folded: true });
+  const side = page.locator("#sentence .side"), filters = side.locator(".side__groups [role=radio]");
+  const arrivedAt = async (panel) => panel.locator(".side__head h3").evaluate((h) => {
+    const r = h.getBoundingClientRect();
+    return document.activeElement === h && r.top >= document.querySelector(".topbar").getBoundingClientRect().bottom - 1 && r.bottom <= innerHeight;
+  });
+  const results = async () => {
+    await side.locator(".side__card .does").last().waitFor({ timeout: 5000 });
+    return side.locator(".side__card .does").evaluateAll((els) => els.map((x) => x.dataset.code).join(""));
+  };
+  if (!await arrivedAt(side) || await results() !== "soss" || !await side.locator(".side__excluded").count()) say(where, "missing-name link lost its case or context");
+  if (await side.locator(".side__steps > button.control:disabled").count() !== 2) say(where, "the only unpaired case can advance");
+  const reply = side.locator(".side__card a").nth(1);
+  await reply.scrollIntoViewIfNeeded();
+  const y = await page.evaluate(() => scrollY);
+  await reply.click(); pressed++;
+  await page.locator(".panel .does").first().waitFor({ timeout: 5000 });
+  await page.goBack();
+  await side.locator(".side__excluded").waitFor({ timeout: 5000 });
+  await settled(page, 400);
+  if (Math.abs(await page.evaluate(() => scrollY) - y) > 2 || await results() !== "soss") say(where, "Back lost the selected reply or position");
+  for (const [key, codes, n] of [["without", "sm", 29], ["with", "ms", 6]]) {
+    await go("#/?fourGroup=" + key);
+    if (!await arrivedAt(side) || !(await results()).startsWith(codes)) say(where, "incorrect arrival for " + key);
+    const current = side.locator(".side__steps .choice__now");
+    if (!(await current.innerText()).includes("1 of " + n)) say(where, "incorrect total for " + key);
+    await current.click(); pressed++;
+    await page.keyboard.press("End"); await page.keyboard.press("Enter"); pressed += 2;
+    if (!(await current.innerText()).includes(n + " of " + n) || !(await results()).startsWith(codes)) say(where, "incorrect last case for " + key);
+    await side.locator(".side__steps > button.control").last().click(); pressed++;
+    if (!(await current.innerText()).includes("1 of " + n) || !(await results()).startsWith(codes)) say(where, "incorrect wrap for " + key);
+  }
+  const outcomes = ["", "sm", "ms", "mm", "ss", "so"];
+  if (await filters.count() !== outcomes.length) say(where, "missing comparison controls");
+  for (const [i, filter] of (await filters.all()).entries()) {
+    await filter.click(); pressed++;
+    if (!(await results()).startsWith(outcomes[i])) say(where, "wrong case for " + await filter.textContent());
+    await look(page, where, "after filter " + i + ": ");
+  }
+  // An address can contain several choices. Reopen the one the reader last made.
+  await page.locator("#study-paid-01").click(); pressed++;
+  await filters.nth(1).click(); pressed++;
+  await go(new URL(page.url()).hash);
+  if (!await arrivedAt(side) || !(await results()).startsWith("sm")) say(where, "lost the sentence comparison after a heading choice");
+  await page.locator("#study-paid-34").click(); pressed++;
+  await go(new URL(page.url()).hash);
+  if (!await arrivedAt(page.locator("#heading-pairs"))) say(where, "a sentence selection hid the cited heading comparison");
+  await page.locator("#conversations .scene__chat .cases button").last().click(); pressed++;
+  await go(new URL(page.url()).hash);
+  if (!await page.locator("#conversations-h").evaluate((h) => h.getBoundingClientRect().top > 0 && h.getBoundingClientRect().bottom < innerHeight)) say(where, "lost the selected conversation");
+  await page.close();
+}
+
+
 /** The replies to one case side by side: every case in turn, and the result under each reply is the letter that is counted. */
 async function sides() {
   const where = "side by side", { page } = await start(where, "#/"), codes = (t, m, key) => study.tests.find((x) => x.id === t)?.codes[m]?.[key] ?? "";
@@ -277,7 +333,7 @@ async function sides() {
     const cells = await step.locator(".four .cell").count();
     for (const i of [0, 59, 60, 119, 200, 479].filter((x) => x < cells)) {
       await step.locator(".four .cell").nth(i).click(); pressed++; await settled(page, 150);
-      const chosen = await step.locator(".four .cell[aria-pressed=true]").count(), says = await step.locator(".side__steps span").textContent();
+      const chosen = await step.locator(".four .cell[aria-pressed=true]").count(), says = await step.locator(".side__steps .choice__now span").textContent();
       if (chosen !== 4 || !says.includes(` ${(i % 60) + 1} of `)) say(where, `cell ${i} chooses ${chosen} cells and ${says}`);
     }
     if (cells) for (const row of await step.locator(".four__row").all()) {
@@ -353,7 +409,7 @@ async function visit() {
 
 // The parts do not depend on each other, so they run side by side, each with its own pages. The time of each is printed with the result.
 const share = (k, of) => study.tests.filter((_, i) => i % of === k), times = [];
-const parts = { opening, visit, questions, conversations, sides, studies, ...Object.fromEntries([0, 1, 2, 3].flatMap((k) => [[`bars ${k + 1}`, () => bars(k, 4)], [`replies ${k + 1}`, () => replies(share(k, 4))]])), "controls 1": () => controls("#/"), "controls 2": () => controls("#/replies") };
+const parts = { opening, visit, questions, conversations, sides, sentences, studies, ...Object.fromEntries([0, 1, 2, 3].flatMap((k) => [[`bars ${k + 1}`, () => bars(k, 4)], [`replies ${k + 1}`, () => replies(share(k, 4))]])), "controls 1": () => controls("#/"), "controls 2": () => controls("#/replies") };
 await Promise.all(Object.entries(parts).map(async ([name, part]) => { const from = Date.now(); await part().catch((e) => say(name, `stopped: ${e.message.split("\n")[0]}`)); times.push(`${name} ${Math.round((Date.now() - from) / 1000)} s`); }));
 await b.close();
 console.log(`${w}×${h}${dark ? " dark" : ""}: ${pressed} presses, ${looked} looks, ${links} bars, ${found.size} faults (${times.join(", ")})`);

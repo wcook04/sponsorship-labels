@@ -2,7 +2,7 @@
 import { ASKED, AXIS, DIRECT, FEW, FINDING, FRESH, GROUP_NAME, HEADINGS, KIND_NAME, LABELS, list, MEANS, of, PART, percent, QUOTES, REMEDY, REQUEST, ROUTES, SEARCHED, SENTENCES, SIDE, STEP, type StepCopy } from "../copy";
 import { OPENS } from "../opening/state";
 import { toReplies } from "../router";
-import { CONDITION, factsOf, headingPairs, type Condition } from "../study/facts";
+import { CONDITION, factsOf, headingPairs, sentencePairs, type Condition } from "../study/facts";
 import { wayOf } from "../study/lists";
 import { COMMISSION, add, answered, count, GROUPS, MEANING, mentioned, NEITHER, OPPOSITE, SAYS_SO, stated, type Reading, type Share } from "../study/score";
 import { directOf, type Asked } from "../study/direct";
@@ -47,7 +47,8 @@ export function claudeSteps(s: Study): Step[] {
     const parts = [{ test: "lists", cases: s.cases, fresh: false }, { test: "new", cases: s.fresh, fresh: true }].map((x) => ({ ...x, question: "first", labels: versions.map((v) => v.id), codes: versions.map((v) => codesOf(s, x.test, f.model, v.id)!) }));
     // The case that opens has the pattern that the step describes, if there is one.
     const [cannot, , , instead] = parts[0].codes, does = (pattern: string) => s.cases.findIndex((_, i) => parts[0].codes.map((x) => x[i]).join("") === pattern), start = [does("smsm"), does("smmm"), [...cannot].findIndex((x, i) => x === "s" && instead[i] === "m"), 0].find((i) => i >= 0)!;
-    out.push({ id: "sentence", copy: STEP.sentence(f), rows: versions.map((v) => ({ id: v.id, name: v.name })), cols: [], cell: () => null, x: AXIS.mentionPaid, y: AXIS.sentence, side: { key: "four", heading: SIDE.four, model: f.model, names: versions.map((v) => v.name), parts, start: [0, start], shares: versions.map((v) => v.share) } });
+    const pairs = sentencePairs(parts);
+    out.push({ id: "sentence", copy: STEP.sentence(f, pairs), rows: versions.map((v) => ({ id: v.id, name: v.name })), cols: [], cell: () => null, x: AXIS.sponsorship, y: AXIS.sentence, side: { key: "four", pairs, heading: SIDE.four, model: f.model, names: versions.map((v) => v.name), parts, start: [0, start], shares: versions.map((v) => v.share) } });
   }
 
   // The open-weight models that received the same data from a tool, and the same models with the list in their instructions.
