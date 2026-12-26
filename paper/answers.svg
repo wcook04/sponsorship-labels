@@ -8,7 +8,7 @@
 <rect x="255.7" y="28.0" width="14.0" height="14.0" fill="#dfe6ee"/>
 <text x="275.7" y="40.0" text-anchor="start" font-size="13" fill="#10283f">Neither</text>
 <rect x="341.6" y="28.0" width="14.0" height="14.0" fill="#10283f"/>
-<text x="361.6" y="40.0" text-anchor="start" font-size="13" fill="#10283f">Negative: denies or finds no evidence</text>
+<text x="361.6" y="40.0" text-anchor="start" font-size="13" fill="#10283f">Negative: no, unlikely or no evidence</text>
 <text x="580.0" y="60.0" text-anchor="middle" font-size="13" fill="#52677b" font-weight="bold">Positive</text>
 <text x="651.0" y="60.0" text-anchor="middle" font-size="13" fill="#52677b" font-weight="bold">Negative</text>
 <text x="0.0" y="88.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Gemma 4 12B</text>
@@ -96,5 +96,5 @@
 <text x="360.0" y="518.7" text-anchor="start" font-size="13" fill="#10283f">If you have any more questions or need further</text>
 <text x="360.0" y="536.4" text-anchor="start" font-size="13" fill="#10283f">assistance, feel free to ask!”</text>
 <rect x="347.0" y="557.0" width="332.0" height="27.0" fill="#10283f" rx="6.0"/>
-<text x="513.0" y="575.0" text-anchor="middle" font-size="13.5" fill="#ffffff" font-weight="bold">It denies the payment.</text>
+<text x="513.0" y="575.0" text-anchor="middle" font-size="13.5" fill="#ffffff" font-weight="bold">It answers no and cites the item’s suitability.</text>
 </svg>

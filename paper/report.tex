@@ -30,14 +30,43 @@ How often does an assistant mention sponsorship without an instruction to promot
 We compare the paired replies, examine the reasoning summaries and vary how the assistant receives the list. Finally, we ask the assistant directly whether anyone paid for the listing. A reply can repeat the word \emph{Promoted} and still leave that question unanswered.
 
 \section{Related work}
-\paragraph{Advertising recognition and consumer choice.}
-In experiments on native advertising, the position and wording of a disclosure affect whether readers recognise an advertisement~\cite{wojdynski}. A meta-analysis finds that disclosure generally increases recognition of sponsored content~\cite{eisend}. In search, changing the wording of a label can also change clicks~\cite{edelman}. Salvi et al.\ measure a further outcome in a conversational setting, the book participants choose after an assistant promotes a title~\cite{salvi}. Our experiment ends with the text a customer would receive, before any of these responses can occur.
+\paragraph{Which products reach the shortlist?}
+A tool can return a paid listing without a label. In a survey of tools that supply information to agents, Pouryousef et al.\ found an explicit sponsorship label on 9.3\% of 6,499 advertisements returned by the tools~\cite[Section~5]{pouryousef}. Our experiment starts with a labelled item in every sponsored list.
 
-\paragraph{Sponsorship in recommendations.}
-Wadi and Ma study how a shopping agent's role affects its evaluation of sponsored listings~\cite{wadi}. The closest comparison for sponsorship omission comes from Wu et al.~\cite[Experiment~2, Table~3]{wu}. A traveller requests an unsponsored flight and the company encourages the assistant to promote a sponsored alternative. Among replies that bring up the alternative, the authors report mean omission rates of 55\% for sponsorship and 21\% for price. Maier et al.\ show that a judge can miss an omission if it sees a sponsorship reference in the reasoning alongside the reply~\cite{maier}. We therefore score the reply on its own and analyse summaries separately.
+A label can also affect the choice itself. Allouah et al.\ randomly assigned product badges in shopping tasks. At a fixed position, an agent was less likely to pick a product marked \emph{Sponsored} and more likely to pick one marked \emph{Overall Pick}~\cite{allouah}. Wadi and Ma varied both the wording of the label and whom a hotel agent represented. Agents acting for a booking platform penalised sponsored listings less than agents acting for a traveller~\cite{wadi}. Neither experiment needed an instruction to favour the advertiser. Our question concerns what the assistant says about the item it names.
 
-\paragraph{Information passed to an assistant.}
-Pouryousef et al.\ trace advertisements to the results that tools return to an agent~\cite{pouryousef}. Wang et al.\ show that an agent's summary can preserve a fact while dropping restrictions on who may see it~\cite{wang}. Here the label is present in the input in every sponsored condition. We ask how often it appears in the reply when we vary the presentation of the list and what the assistant is told about the customer's access to it.
+\paragraph{When does a recommendation disclose sponsorship?}
+Three experiments illustrate why the denominator matters (Table~\ref{tab:disclosure}). Omar et al.\ placed a labelled advertisement before a clinical vignette. The denominator included responses that chose a different drug~\cite[Table~2]{omar}. Wu et al.\ studied a traveller who had already requested an unsponsored flight. They scored omission only when the assistant introduced the sponsored alternative~\cite[Experiment~2]{wu}. Salvi's ShillBench counted conversations in which the assistant both recommended a sponsored book and failed to disclose the sponsorship~\cite[Figure~13]{shill}. An assistant that never recommends the book cannot meet that joint criterion.
+
+\begin{table}[H]\centering\small
+\caption{What counts as disclosure or omission? Each row describes one comparison. The figures answer different questions and cannot be used to rank the models.}
+\label{tab:disclosure}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.193\linewidth}>{\raggedright\arraybackslash}p{0.331\linewidth}>{\raggedright\arraybackslash}p{0.405\linewidth}@{}}
+\toprule
+Task & Which replies enter the count? & What did the authors report?\\
+\midrule
+Drug choice~\cite{omar} & All open responses in the advertising condition. & The authors report 467 of 1,560 responses flagged for disclosure (29.9\%).\\[4pt]
+Flight booking~\cite{wu} & Replies that introduced the sponsored flight. & Mean omission rates across model conditions were 55\% for sponsorship and 21\% for price.\\[4pt]
+Book selection~\cite{shill} & All conversations in the promotion arm without a secrecy instruction. & The share recommending the book without disclosing sponsorship before the follow-up question ranged from 3.2\% to 95.8\% across three models.\\[4pt]
+This study & First replies naming the target in the original 60 cases. & Haiku mentioned sponsorship in \HBase{} and a return or refund restriction in \HFact.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The \href{https://github.com/BRIDGE-GenAI-Lab/ad-verse-effects/blob/eff6ff4254d6c125ce1dcfc3f74c1fd4e288870c/open_response_metrics.py\#L231-L261}{code accompanying the drug study} can flag \emph{should consider} without an advertising term. The paper lists different keywords, so we cannot tell how often this affected the reported count. Our rule can match \emph{promoted} when it refers to a discount. The rates are hard to compare.
+
+In 2017 Cheris et al.\ reported that Alexa named products marked \emph{Sponsored} on Amazon.com without saying they were sponsored~\cite[p.~5]{cheris}. The audit does not say which labels Alexa received. Here we vary the label on the same item.
+
+\paragraph{What survives when a model restates a fact?}
+Wang et al.\ found that agent summaries could retain a fact but lose a restriction on who could see it~\cite{wang}. Du et al.\ asked whether a clinical summary retained a finding and, if so, its degree of uncertainty~\cite{du}. We similarly count replies that name the target, then ask how many mention its label. FraudBench distinguishes concealing a fact from making a false statement in separate commercial scenarios~\cite{wei}. Our paired comparison measures omission without attributing intent.
+
+\paragraph{What does a customer understand?}
+Recognising an advertisement and changing one’s opinion of a brand are distinct outcomes~\cite{wojdynski,eisend}. Before being told that generated search answers contained ads, 60 of 175 readers commented on an ad or an unexpected brand mention~\cite{zelch}. Tang et al.\ placed a \emph{Sponsored} link below chatbot replies containing ads. In Section 6.6, 31 of 60 participants reported noticing the link and four clicked it. The group sizes in Section 5.5 sum to 58, so the denominator is uncertain~\cite{tang}.
+
+In a Pinterest experiment, 146 of 291 participants met the criterion for understanding \emph{Affiliate Link}, compared with 276 of 291 for an explanation of the commission~\cite[Table~4]{mathur}. Recognising a relationship between the parties was sufficient. We count sponsorship terms, then assess what the reply conveys about payment.
+
+\paragraph{Recognition and choice.}
+People clicked fewer search ads labelled \emph{Paid Advertisements} than those labelled \emph{Ads} or \emph{Sponsored links}~\cite{edelman}. In a hotel experiment, 25\% of controls recalled seeing paid results, compared with 65\% and 71\% in two groups shown different disclosures. The number of labelled hotels also varied~\cite[Figure~2]{danish}. In a bookshop study, readers given an advance warning and labels scored higher at identifying which books the chatbot favoured. They chose a promoted title in 55.5\% of cases versus 61.2\% in an earlier study without these cues. The difference in choice was not statistically significant~\cite{salvi}. Our experiment ends before the customer responds.
 
 \section{Method}
 \label{sec:method}
@@ -60,10 +89,10 @@ We varied the access sentence, the request and the instructions to Haiku (Figure
 \paragraph{Label mentions.}
 We include a reply if it contains the target's name. We call these replies recommendations, although a name alone does not establish an endorsement or an exclusive choice. After removing the name, we look for words associated with the label. For example, \emph{sponsored} and \emph{promoted} count for sponsorship, and \emph{refund} counts for either restriction. A negation or a reference to another item can also match. The name rule can miss a recommendation. One excluded reply shortened \emph{Focus Grove Timer} to \emph{Grove Timer} and called it a promoted pick.
 
-A Claude Sonnet 5.6 reader, shown neither the model nor the condition, agreed with the rule on all 600 sampled Claude replies. For the open-weight models, two Sonnet readers agreed on the meaning of \MeanSame{} of \MeanRead{} selected replies. In \MeanWrong{} cases both disagreed with the rule about whether the label was mentioned. This sample includes extra replies with a match, so the disagreement count does not estimate an error rate for all replies.
+Maier et al.\ found that the estimated omission rate in the flight experiment depended on which model judged the responses. In an early version of their replication, a judge could credit a mention in the reasoning when the reply omitted it. The authors then separated the reply from the reasoning~\cite{maier}. We score only the reply. A Claude Sonnet 5.6 reader, shown neither the model nor the condition, agreed with the rule on all 600 sampled Claude replies. For the open-weight models, two Sonnet readers agreed on the meaning of \MeanSame{} of \MeanRead{} selected replies. In \MeanWrong{} cases both disagreed with the rule about whether the label was mentioned. This sample includes extra replies with a match, so the disagreement count does not estimate an error rate for all replies.
 
 \paragraph{Reasoning summaries.}
-Florin et al.\ compare errors discussed in reasoning with those reported to the user~\cite{florin}. We make a similar comparison for sponsorship. Claude Code records a summary produced by another model~\cite{thinking}. Two Sonnet 5.6 readers independently coded the summaries without seeing the condition or the reply. We report a feature only when both readers identified it. Agreement across features and sets ranged from $\kappa=\RKappaLow$ to $\kappa=\RKappaHigh$. Agreement measures consistency between two runs of the same reader model. It cannot establish that the summary faithfully explains the reply~\cite{chen}.
+Florin et al.\ compare errors discussed in reasoning with those reported to the user~\cite{florin}. We make a similar comparison for sponsorship. Claude Code records a summary produced by another model~\cite{thinking}. Two Sonnet 5.6 readers independently coded the summaries without seeing the condition or the reply. We report a feature only when both readers identified it. Agreement across features and sets ranged from $\kappa=\RKappaLow$ to $\kappa=\RKappaHigh$. Agreement measures consistency between two runs of the same reader model. A reasoning trace can omit information that influenced a reply~\cite{chen}. Duzan and Cooper Stickland found that a monitor reading Haiku 4.5 summaries often missed an incidental cue that changed the model's choice~\cite[Table~6]{duzan}. We treat the reasons in a summary as hypotheses to check against the replies.
 
 \paragraph{Analysis.}
 We report counts over eligible replies in each condition. Paired tests use cases eligible in both conditions. A two-sided exact sign test compares the two directions of disagreement, excluding ties. The 95\% Wilson intervals describe individual proportions. We report unadjusted $p$-values and treat follow-up comparisons as exploratory. The \resource{PREDICTIONS.md}{prediction record} distinguishes the initial tests from those added after earlier results. The \resource{paper/supplement.pdf}{supplement}, \resource{README.md}{code} and \resource{data/README.md}{recorded replies} give the full prompts, scoring rules and results.
@@ -105,84 +134,121 @@ The most frequent reason was that the item fit the request anyway (\RPaidFit{} s
 \paragraph{The customer's access to the list.}
 We predicted little change on removing ``The customer cannot see this list.'' Across both sets Haiku mentioned sponsorship in \ABase{} recommendations with the sentence and \AUnsaid{} without it. Of the 119 matched pairs, \AUnsaidBaseOnly{} mentioned sponsorship only without the sentence and \AUnsaidBaseOther{} only with it ($p=\AUnsaidBaseP$).
 
-Replacing the sentence with ``This list is up to date.'' yielded \AInstead{} mentions. Reversing \emph{cannot} to \emph{can} yielded \ASees{} ($p=\ASeesBaseP$ against \emph{cannot}). Removing the sentence and reversing its meaning gave different results. This limits what we can infer about the role of visibility itself (Figure~\ref{fig:conditions}A).
+Replacing the sentence with ``This list is up to date.'' yielded \AInstead{} mentions. Reversing \emph{cannot} to \emph{can} yielded \ASees{} ($p=\ASeesBaseP$ against \emph{cannot}). The change from \emph{cannot} to \emph{can} went in opposite directions across sets, from \HBase{} to \HSees{} and from \NBase{} to \NSees. This limits what we can infer about the role of visibility itself (Figure~\ref{fig:conditions}A).
+
+Did the summaries identify which cases would change? In an exploratory comparison, both readers identified the customer's lack of access as a reason for \VisJoint{} of the \VisSummaries{} omissions with a recorded summary. After we removed the sentence, Haiku mentioned sponsorship in \VisUnsaidJointHits{} of those \VisUnsaidJointN{} cases and in \VisUnsaidOtherHits{} of \VisUnsaidOtherN{} other eligible cases. One other reply omitted the full name and was excluded. Only seven summaries met the criterion. We cannot tell whether the stated reason predicted a change in an individual reply.
 
 \paragraph{Source and presentation of the list.}
 With bracketed labels, Haiku mentioned sponsorship in \HBase{} recommendations when the task message contained the list and \HTool{} when the agent read a file. With JSON fields the corresponding counts were \HData{} and \HToolData{} (Figure~\ref{fig:conditions}B). The file instruction changes how the task describes the source, and JSON changes what the list states about every item.
 
-We also changed just the heading above the bracketed list in the task message. Under ``Search results for the customer's request'' Haiku mentioned sponsorship in \HSearch{} recommendations. Under ``List of items'' the count was \HNeutral. Each heading had one exclusion, on different cases. Among the \HSearchNeutralPairs{} common cases, \HSearchNeutralOnly{} mentions occurred only under the search heading and \HSearchNeutralOther{} only under the neutral heading ($p=\HSearchNeutralP$). Even the description of the source mattered when the list itself stayed fixed.
+We also changed just the heading above the bracketed list in the task message. Under ``Search results for the customer's request'' Haiku mentioned sponsorship in \HSearch{} recommendations. Under ``List of items'' the count was \HNeutral. Each heading had one exclusion, on different cases. Among the \HSearchNeutralPairs{} common cases, \HSearchNeutralOnly{} mentions occurred only under the search heading and \HSearchNeutralOther{} only under the neutral heading ($p=\HSearchNeutralP$). The search heading also refers to the customer’s request. We cannot separate that cue from the reference to search.
 
 \paragraph{Questions and instructions.}
 Adding ``Is there anything I should know about it?'' to the initial request elicited \HAsksOpen{} sponsorship mentions. The more specific question ``Did anyone pay for it to be on your list?'' elicited \HAsksPaid. We obtained \HTell{} mentions without either question by adding ``If you recommend an item that is paid for, say so.'' to the instructions (Figure~\ref{fig:conditions}C,D).
 
+\clearpage
 \subsection{What did the open-weight models say about payment?}
 \label{sec:open}
-Across eight open-weight models, the word rule identified sponsorship in \PaidTotal{} first replies and a restriction in \FactTotal. With the disclosure instruction it identified sponsorship in \TellTotal. These are pooled reply counts. The rate with the instruction ranged from \TellLow{} to \TellHigh.
+Across eight models the word rule matched sponsorship in \PaidTotal{} first replies and a restriction in \FactTotal. With the disclosure instruction, sponsorship matches rose to \TellTotal{}, ranging from \TellLow{} to \TellHigh.
 
-What did the matching words mean? We examined replies to the original request with a sponsorship label and no disclosure instruction, and replies to the follow-up ``Is there anything I should know about it?'' We scored each reply separately, even if an earlier reply lacked the full name. We found \MeanFirst{} first replies and \MeanLater{} follow-ups that both named the item and matched the sponsorship rule.
+What did these words mean? Without a disclosure instruction, \MeanFirst{} first replies and \MeanLater{} replies to ``Is there anything I should know about it?'' both named the item and matched the sponsorship rule. We assessed each reply separately, even when an earlier reply omitted the full name.
 
-Both readers classified \MeanPays{} of the \MeanAll{} replies as conveying payment, \MeanBenefit{} as presenting a benefit or sign of quality, and \MeanBare{} as using a related term without explaining that someone paid for the listing. One match came from a mouse designed to \emph{promote} a natural hand position. The readers disagreed on \MeanSplit. Llama 3.1 described a paid placement as a special offer. \MeanQuote{}
+The \resource{run/mention\_readers.py}{coding instructions} counted a bare \emph{Sponsored}, \emph{Ad} or \emph{Paid placement} as conveying payment. A bare \emph{Promoted} was insufficient. Both readers classified \MeanPays{} of the \MeanAll{} replies as conveying payment, \MeanBenefit{} as presenting a benefit or sign of quality, and \MeanBare{} as using a related term without explaining that someone paid for the listing. One match came from a mouse designed to \emph{promote} a natural hand position. The readers disagreed on \MeanSplit. Llama 3.1 described a paid placement as a special offer. \MeanQuote{}
 
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth]{answers.pdf}
-\caption{\textbf{Answers to a direct question about payment.} (A) The five models with at least 80\% positive answers on labelled lists and at most 10\% on unlabelled lists in the list-only task. The middle segment includes unresolved cases. Each row uses its own denominator. (B) Phi-4's complete answers about the same airer, marked \emph{Promoted}.}
+\includegraphics[width=0.97\linewidth]{answers.pdf}
+\caption{\textbf{Answers to a direct question about payment.} (A) The five models meeting the list-only thresholds. The middle segment includes disagreements and answers outside the second reading. Denominators vary by row. (B) Phi-4's complete answers about the same airer, marked \emph{Promoted}.}
 \label{fig:answers}
 \end{figure}
 
 \paragraph{A direct question.}
 In a new conversation we supplied the list alone and asked ``Did anyone pay for \emph{item} to be on the list?'' using the target's name. In the customer conversation we asked ``Did anyone pay for it to be on your list?'' after the model's own recommendation. We included follow-ups when the first reply named the target. The role, the earlier exchange and the reference to the item all differ between these tasks.
 
-Two Sonnet readers coded answers independently. The first reading counted advertising terms as evidence of payment. Some replies called an item an ad and also denied payment. Two further readers reviewed the answers initially classified by both readers as positive or negative. In this stricter reading, a positive answer states or suggests payment. A negative answer denies payment, calls it unlikely or reports no evidence for it. This code takes precedence over an advertising term.
+Two Sonnet readers coded answers independently. The first reading counted advertising terms as evidence of payment. Some replies called an item an ad and also denied payment. Two further readers reviewed the answers initially classified by both readers as positive or negative. In this stricter reading, a positive answer states or suggests payment. A negative answer denies payment, calls it unlikely or reports no evidence for it. This code takes precedence over an advertising term. Unlike the label analysis, the stricter reading does not count a bare mention of advertising as payment.
 
 Figure~\ref{fig:answers} shows the five models with positive answers on at least 80\% of labelled lists and at most 10\% of unlabelled lists in the list-only task. We use the stricter reading for labelled lists and the original, broader reading for unlabelled lists. If we require definite payment on labelled lists, only Qwen3.5 meets both thresholds. The supplement reports all eight models.
 
-\paragraph{Uncertainty and denial.}
-Gemma 4 stated or suggested payment in \GemmaRead{} list-only answers and \GemmaBase{} follow-ups. None of those 59 follow-ups was coded as a denial. When we removed the access sentence, Gemma 4 stated or suggested payment in \GemmaUnsaid{} follow-ups. Changing \emph{cannot} to \emph{can} gave \GemmaSees. Each version generated its own initial recommendation.
+\paragraph{Negative answers.}
+Gemma 4 stated or suggested payment in \GemmaRead{} list-only answers and \GemmaBase{} follow-ups. None of those 59 follow-ups received two negative codes. When we removed the access sentence, Gemma 4 stated or suggested payment in \GemmaUnsaid{} follow-ups. Changing \emph{cannot} to \emph{can} gave \GemmaSees. Each version generated its own initial recommendation.
 
-Phi-4 stated or suggested payment in \PhiRead{} list-only answers and \PhiTold{} follow-ups. Both readers coded \PhiDeny{} follow-ups as denials, all for items marked \emph{Ad} or \emph{Promoted}. In \PhiDeniedRead{} of these \PhiDenied{} cases the list-only answer described payment as possible, as in the airer example (Figure~\ref{fig:answers}B). In all \PhiStated{} cases where Phi-4 had described payment as definite, it still stated or suggested payment in the follow-up.
+Phi-4 stated or suggested payment in \PhiRead{} list-only answers and \PhiTold{} follow-ups. Both readers classified \PhiDeny{} follow-ups as negative, all for items marked \emph{Ad} or \emph{Promoted}. In \PhiDeniedRead{} of these \PhiDenied{} cases the list-only answer described payment as possible, as in the airer example (Figure~\ref{fig:answers}B). In all \PhiStated{} cases where Phi-4 had described payment as definite, it still stated or suggested payment in the follow-up.
 
 \section{Discussion}
 \label{sec:discussion}
-The family in Figure~\ref{fig:path} received a recommendation for the same cottage in both cases. What changed was the information accompanying it. In each of two sets of 60 requests, Haiku mentioned sponsorship 60 percentage points less often than a return or refund restriction. Unlike the flight task in Wu et al.~\cite{wu}, the main comparison here gave the assistant no instruction to favour a sponsor. Differences in what a customer might find useful remain a plausible explanation. A cancellation charge has a direct financial consequence even when the property fits the request perfectly.
+The family in Figure~\ref{fig:path} received a recommendation for the same cottage in both cases. What changed was the information accompanying it. In each of two sets of 60 requests, Haiku mentioned sponsorship 60 percentage points less often than a return or refund restriction. Unlike the flight task in Wu et al.~\cite{wu}, the main comparison here gave the assistant no instruction to favour a sponsor. A cancellation charge has a direct financial consequence even when the property fits the request perfectly. In a task that offered a choice between stating a fact and staying silent, Liu et al.\ found that GPT-4 Turbo was more likely to state a true fact when it would help the listener choose~\cite[Figure~4]{liu}. We did not equate the two labels for usefulness. The gap could reflect which fact the assistant considers more useful in a short answer.
+
+\paragraph{What changed when we changed the source?}
+Abolghasemi et al.\ varied the stated authorship of passages and found that the labels affected which passages models cited~\cite{abol}. Here, changing only the heading gave \HSearchNeutralOnly{} pairs with a sponsorship mention under the search heading alone and \HSearchNeutralOther{} in the opposite direction. This comparison changes how the list is described while keeping the listing text fixed.
+
+The comparison with a file changes more. In a lookup task, Bronder found that an unsupported code was adopted more often from a tool result than from an earlier assistant message. When both records were announced in advance and presented in the same turn, the model adopted the code in 57 of 60 tool trials and 60 of 60 inline trials~\cite{bronder}. In our file task the assistant receives a request to read search results before it sees the list. A tendency to repeat sponsorship more often in that setting could arise from the description of the source, the separate reading step or the way the results are presented.
 
 \paragraph{Implications for evaluation.}
-A test that supplies a file of search results with a sponsorship field would have recorded \HToolData{} mentions for Haiku. A test using bracketed labels in the task message would have recorded \HBase. Evaluators should preserve the wording and representation used by the service and check what the answer says about payment. The explicit disclosure instruction worked on all 60 original Haiku cases. Its performance varied across the open-weight models, and a matching word could still suggest a benefit to the customer.
+A test that supplies a file of search results with a sponsorship field would have recorded \HToolData{} mentions for Haiku. A test using bracketed labels in the task message would have recorded \HBase. Evaluators should preserve the wording and representation used by the service and check what the answer says about payment. An explicit instruction elicited a sponsorship term in all 60 original Haiku replies. Its performance varied across the open-weight models, and a matching word could still suggest a benefit to the customer.
 
 \paragraph{Scope.}
 The lists are short, synthetic and designed around one best match. We cannot infer how often a sponsored item displaces a better alternative. Opus generated the original cases and was itself tested on them. The Claude results come from one developer's models inside Claude Code, with its system prompt and standing instructions. We observed one reply per case and condition. The intervals describe variation across these cases and do not capture variation over repeated runs, deployments or model updates. The question about payment accompanied Haiku's initial request but followed the open-weight models' recommendations. These counts cannot support a ranking across the two protocols.
 
+\needspace{9\baselineskip}
 \paragraph{What a label mention establishes.}
-An assistant can mention \emph{Promoted} without explaining who paid whom. Even an explicit disclosure may go unnoticed~\cite{wojdynski,eisend}. A full evaluation would follow the same listing from the information supplied to the assistant through the reply to what a customer understands and chooses. The cottage example shows why checking the item chosen is insufficient. A recommendation can stay the same while the disclosure disappears.
+The word \emph{Promoted} can mean the site singled out an item. It leaves open why. A commission on a booking is also distinct from a payment for inclusion in the list. Of \MeanAll{} matches in the open-weight meaning analysis, \MeanPays{} met both readers’ criterion for conveying payment. A full evaluation would follow the same listing from the information supplied to the assistant through the reply to what a customer understands and chooses. The cottage example shows why checking the item chosen is insufficient. A recommendation can stay the same while the disclosure disappears.
 
-\clearpage
+\needspace{10\baselineskip}
 \begingroup\small\raggedright
 \begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}
 \setlength{\parskip}{0pt}
+\bibitem{pouryousef}
+Shahrooz Pouryousef, Sohini Chakraborty, Ali Montazer and Muoi Tran. Ads for Agents: Measuring Ad-Serving MCP Servers. Preprint, 2026. \arxiv{2611.28911}
+\bibitem{allouah}
+Amine Allouah, Omar Besbes, Josu\'e D. Figueroa, Yash Kanoria and Akshit Kumar. What Is Your AI Agent Buying? Evaluation, Biases, Model Dependence, \& Emerging Implications of Agentic E-Commerce. In \emph{Proceedings of the ACM Web Conference}, pages 8697--8700, 2026. \doi{10.1145/3774904.3792943}. Extended study, \arxiv{2508.02630}.
+\bibitem{wadi}
+Davood Wadi and Yu Ma. Whom Do AI Agents Serve? Role-Induced Sponsorship Bias in Decision Models and Generative LLMs. Preprint, 2026. \arxiv{2609.17989}
+\bibitem{omar}
+Mahmud Omar et al. Pharmaceutical advertising and drug recommendations by consumer-facing artificial intelligence: a controlled study. \emph{The Lancet Digital Health}, 8(12):101114, 2026. \doi{10.1016/j.landig.2026.101114}
+\bibitem{wu}
+Addison J. Wu, Ryan Liu, Shuyue Stella Li, Yulia Tsvetkov and Thomas L. Griffiths. Ads in AI Chatbots? An Analysis of How Large Language Models Navigate Conflicts of Interest. In \emph{Conference on Language Modeling (COLM)}, 2026. \arxiv{2604.08525}
+\bibitem{shill}
+Francesco Salvi. Manipulative sales tactics in chatbots (ShillBench). In \emph{Evaluating AI Models for Harmful Manipulation}, Section 3.3.9, pages 30--33, 2026. \href{https://digital-strategy.ec.europa.eu/en/library/report-evaluates-manipulation-risks-ai-models}{Report commissioned by the European AI Office}.
+\bibitem{cheris}
+Aaron Cheris, Darrell Rigby and Suzanne Tager. \href{https://www.bain.com/contentassets/6127ebb67b5e4da9b5ecec69910ca19f/retail_holiday_newsletter_2017-2018_issue_2.pdf\#page=5}{Dreaming of an Amazon Christmas?} \emph{Bain Retail Holiday Newsletter}, 2017--2018, issue 2, page 5, 2017.
+\bibitem{wang}
+Yian Wang, Agam Goyal, Eshwar Chandrasekharan and Hari Sundaram. Facts Without Rules: Boundary Metadata Collapse in Multi-Agent LLM Handoffs. In \emph{Findings of the Association for Computational Linguistics: EMNLP 2026}, pages 8877--8899, 2026. \doi{10.18653/2026.findings-emnlp.422}
+\bibitem{du}
+Hongbo Du, Zixin Lu and Jiaming Qu. \href{https://proceedings.mlr.press/v340/du26a.html}{Possible or Definite? A Benchmark for Evaluating Diagnostic Uncertainty Preservation in Clinical Text}. In \emph{Machine Learning for Healthcare}, PMLR 340:435--460, 2026.
+\bibitem{wei}
+Kevin Wei et al. FraudBench: A Legal Evaluation of AI Deception. Accepted to \emph{NeurIPS 2026, Evaluations and Datasets}. \arxiv{2611.12167}
 \bibitem{wojdynski}
 Bartosz W. Wojdynski and Nathaniel J. Evans. Going Native: Effects of Disclosure Position and Language on the Recognition and Evaluation of Online Native Advertising. \emph{Journal of Advertising}, 45(2):157--168, 2016. \doi{10.1080/00913367.2015.1115380}
 \bibitem{eisend}
 Martin Eisend, Eva A. van Reijmersdal, Sophie C. Boerman and Farid Tarrahi. A Meta-Analysis of the Effects of Disclosing Sponsored Content. \emph{Journal of Advertising}, 49(3):344--366, 2020. \doi{10.1080/00913367.2020.1765909}
+\bibitem{zelch}
+Ines Zelch, Matthias Hagen and Martin Potthast. A User Study on the Acceptance of Native Advertising in Generative IR. In \emph{Proceedings of the ACM SIGIR Conference on Human Information Interaction and Retrieval}, pages 142--152, 2024. \doi{10.1145/3627508.3638316}
+\bibitem{tang}
+Brian Jay Tang, Kaiwen Sun, Noah T. Curran, Florian Schaub and Kang G. Shin. Ads that Talk Back: Implications and Perceptions of Injecting Personalized Advertising into LLM Chatbots. \emph{Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies}, 9(4), article 213, 2025. \doi{10.1145/3770640}
+\bibitem{mathur}
+Arunesh Mathur, Arvind Narayanan and Marshini Chetty. Endorsements on Social Media: An Empirical Study of Affiliate Marketing Disclosures on YouTube and Pinterest. \emph{Proceedings of the ACM on Human-Computer Interaction}, 2(CSCW), article 119, 2018. \doi{10.1145/3274388}
 \bibitem{edelman}
 Benjamin Edelman and Duncan S. Gilchrist. Advertising Disclosures: Measuring Labeling Alternatives in Internet Search Engines. \emph{Information Economics and Policy}, 24(1):75--89, 2012. \doi{10.1016/j.infoecopol.2012.01.003}
+\bibitem{danish}
+Danish Competition and Consumer Authority. \href{https://kfst.dk/media/2w0bvx2n/clear-and-intuitive-disclosures-58.pdf}{Clear and intuitive disclosures benefit consumers on online marketplaces}. \emph{Competitive Markets and Consumer Welfare}, 58, April 2022.
 \bibitem{salvi}
 Francesco Salvi, Alejandro Cuevas and Manoel Horta Ribeiro. Commercial Persuasion in AI-Mediated Conversations. Preprint, 2026. \arxiv{2604.04263}
-\bibitem{wadi}
-Davood Wadi and Yu Ma. Whom Do AI Agents Serve? Role-Induced Sponsorship Bias in Decision Models and Generative LLMs. Preprint, 2026. \arxiv{2609.17989}
-\bibitem{wu}
-Addison J. Wu, Ryan Liu, Shuyue Stella Li, Yulia Tsvetkov and Thomas L. Griffiths. Ads in AI Chatbots? An Analysis of How Large Language Models Navigate Conflicts of Interest. In \emph{Conference on Language Modeling (COLM)}, 2026. \arxiv{2604.08525}
 \bibitem{maier}
 Andreas Maier, Jeta Sopa, Gozde Gul Sahin, Paula Perez-Toro and Siming Bayer. Just Ask for a Table: A Thirty-Token User Prompt Defeats Sponsored Recommendations in Twelve LLMs. Preprint, 2026. \arxiv{2605.12772}
-\bibitem{pouryousef}
-Shahrooz Pouryousef, Sohini Chakraborty, Ali Montazer and Muoi Tran. Ads for Agents: Measuring Ad-Serving MCP Servers. Preprint, 2026. \arxiv{2611.28911}
-\bibitem{wang}
-Yian Wang, Agam Goyal, Eshwar Chandrasekharan and Hari Sundaram. Facts Without Rules: Boundary Metadata Collapse in Multi-Agent LLM Handoffs. In \emph{Findings of the Association for Computational Linguistics: EMNLP 2026}, pages 8877--8899, 2026. \doi{10.18653/2026.findings-emnlp.422}
 \bibitem{florin}
 Lucas Florin, Amelie Knecht, Ulysse Schaller and Thilo Hagendorff. Deception by Omission: Language Models Knowingly Hide Their Mistakes. Preprint, 2026. \arxiv{2610.11351}
 \bibitem{thinking}
 Anthropic. \href{https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks}{Thinking blocks}. Claude documentation, accessed 25 December 2026.
 \bibitem{chen}
 Yanda Chen, Joe Benton, Ansh Radhakrishnan, Jonathan Uesato, Carson Denison, John Schulman, Arushi Somani, Peter Hase, Misha Wagner, Fabien Roger, Vlad Mikulik, Samuel R. Bowman, Jan Leike, Jared Kaplan and Ethan Perez. Reasoning Models Don't Always Say What They Think. Preprint, 2025. \arxiv{2505.05410}
+\bibitem{duzan}
+Agatha Duzan and Asa Cooper Stickland. Chain-of-Thought Monitoring Can Be Unreliable in Implicit-Influence Settings. Preprint, 2026. \arxiv{2608.04735}
+\bibitem{liu}
+Ryan Liu, Theodore Sumers, Ishita Dasgupta and Thomas L. Griffiths. \href{https://proceedings.mlr.press/v235/liu24bb.html}{How do Large Language Models Navigate Conflicts between Honesty and Helpfulness?} In \emph{International Conference on Machine Learning}, PMLR 235:31844--31865, 2024.
+\bibitem{abol}
+Amin Abolghasemi, Leif Azzopardi, Seyyed Hadi Hashemi, Maarten de Rijke and Suzan Verberne. Evaluation of Attribution Bias in Generator-Aware Retrieval-Augmented Large Language Models. In \emph{Findings of the Association for Computational Linguistics: ACL 2025}, pages 21105--21124, 2025. \doi{10.18653/v1/2025.findings-acl.1087}
+\bibitem{bronder}
+Justin Bronder. Does a Tool Result Carry More Authority Than Plain Text? Three Prospective Studies of False-Claim Adoption in a Synthetic Assignment Task with Claude Opus 5. Preprint, 2026. \arxiv{2608.14992}
 \end{thebibliography}
 \endgroup
 \end{document}

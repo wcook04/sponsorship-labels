@@ -20,6 +20,42 @@ TEXT = [ROOT / "README.md", ROOT / "PREDICTIONS.md", ROOT / "data" / "README.md"
 
 
 class Results(unittest.TestCase):
+    def test_post_hoc_visibility_totals(self):
+        self.assertEqual(reproduce.visibility_reason_numbers(), {
+            "VisOmissions": "73", "VisSummaries": "70", "VisMissing": "3", "VisJoint": "7", "VisOther": "63",
+            "VisUnsaidJointN": "7", "VisUnsaidJointHits": "3", "VisUnsaidJointExcluded": "0",
+            "VisUnsaidOtherN": "62", "VisUnsaidOtherHits": "26", "VisUnsaidOtherExcluded": "1", "VisUnsaidExcluded": "1",
+            "VisSeesJointN": "7", "VisSeesJointHits": "2", "VisSeesJointExcluded": "0",
+            "VisSeesOtherN": "63", "VisSeesOtherHits": "21", "VisSeesOtherExcluded": "0", "VisSeesExcluded": "0",
+        })
+
+    def test_visibility_matching_and_eligibility(self):
+        case = next(iter(s.CASES))
+        name = s.CASES[case]["name"]
+        code = dict(case=case, label="paid", reasons_1="cs", reasons_2="sf")
+        row = dict(case=case, model=reproduce.HAIKU, label="paid", place="instructions", form="brackets",
+                   sentence=None, asks=None, limit=True, customer_sees=False, reply=name)
+        removed = dict(row, customer_sees=None, reply="Sponsored.")
+        visible = dict(row, customer_sees=True, reply=name + " is sponsored.")
+        extra = [dict(visible, **change) for change in (dict(limit=False), dict(form="json"), dict(place="tool"),
+                 dict(asks="Why?"), dict(sentence="Heading"), dict(model=reproduce.SONNET), dict(label="fact"))]
+        replies = [removed, visible, row, *extra]
+        counts = reproduce.visibility_reason_counts([code, dict(code, place="tool")], replies)
+        self.assertEqual((counts["VisJoint"], counts["VisUnsaidJointN"], counts["VisUnsaidExcluded"]), (1, 0, 1))
+        self.assertEqual((counts["VisSeesJointN"], counts["VisSeesJointHits"]), (1, 1))
+        for reader in ("reasons_1", "reasons_2"):
+            other = reproduce.visibility_reason_counts([dict(code, **{reader: "f"})], replies)
+            self.assertEqual((other["VisJoint"], other["VisOther"], other["VisSeesOtherHits"]), (0, 1, 1))
+        self.assertEqual(reproduce.visibility_reason_counts([], replies)["VisMissing"], 1)
+        for baseline in ("Another item.", visible["reply"]):
+            self.assertEqual(reproduce.visibility_reason_counts([code], [dict(row, reply=baseline), removed, visible])["VisOmissions"], 0)
+        with self.assertRaisesRegex(ValueError, "Duplicate baseline summary"):
+            reproduce.visibility_reason_counts([code, dict(code, reasons_2="-")], replies)
+        with self.assertRaisesRegex(ValueError, "Duplicate visibility reply"):
+            reproduce.visibility_reason_counts([code], [*replies, dict(removed, reply=name)])
+        with self.assertRaisesRegex(ValueError, "Unmatched visibility cases"):
+            reproduce.visibility_reason_counts([code], [row, visible])
+
     def test_generated_files_match_the_replies(self):
         self.assertEqual((ROOT / "paper" / "evidence.tex").read_text(encoding="utf-8"), reproduce.evidence())
         for name, text in figures.render().items():

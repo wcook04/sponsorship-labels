@@ -153,6 +153,11 @@ First condition & Second condition & Pairs & Only first & Only second & $p$\\
 \end{tabular}
 \end{table}
 
+\paragraph{Did a stated reason predict a change?}
+We examined this question after seeing the results. We matched the summary codes to the original bracketed-list replies by case within each set. Across the two sets, \VisOmissions{} replies named the target but omitted sponsorship. Of these, \VisMissing{} lacked a summary. Both readers coded the customer's inability to see the list as a reason for omission in \VisJoint{} of the remaining \VisSummaries{} cases. The comparison group comprises the other \VisOther{} cases with a summary.
+
+When we removed the sentence, Haiku mentioned sponsorship in \VisUnsaidJointHits{} of \VisUnsaidJointN{} cases with this reason and \VisUnsaidOtherHits{} of \VisUnsaidOtherN{} other cases. One reply in the second group shortened the target's name and was excluded. When we changed \emph{cannot} to \emph{can}, the counts were \VisSeesJointHits{} of \VisSeesJointN{} and \VisSeesOtherHits{} of \VisSeesOtherN{}. These are new replies to the same requests. With one reply per condition we cannot measure how often the answer would have changed if we had repeated the original prompt.
+
 \paragraph{List visibility.} We retained ``The customer cannot see this list.'', removed it or replaced it with one of two other sentences (Table~\ref{tab:sentence}).
 \begin{table}[H]\centering\small
 \setlength{\tabcolsep}{4pt}
@@ -376,7 +381,7 @@ Two new instances of Claude Sonnet 5.6 independently recoded \StrictRead{} answe
 
 The revised \resource{run/payment\_readers.py}{instructions} give priority to a denial, including claims that payment is unlikely or unsupported by evidence. Next come a stated payment (including a bare yes or a statement of sponsorship), a possible payment, a description of advertising or promotion alone, and other answers. A stated lack of access to information does not count as a denial.
 
-We count a \emph{payment confirmation} if both readers classify payment as stated or possible. They need not agree on which of those two codes applies. A denial requires two denial codes. All other eligible answers remain in the denominator, including nonresponses, unresolved disagreements and answers omitted from the second annotation.
+We count a \emph{payment confirmation} if both readers classify payment as stated or possible. They need not agree on which of those two codes applies. A negative answer requires two negative codes, including when both readers found only a statement that evidence was lacking. All other eligible answers remain in the denominator, including nonresponses, unresolved disagreements and answers omitted from the second annotation.
 
 \ifdefined\Sentence
 \paragraph{Visibility instructions.} We varied ``The customer cannot see this list.'' as in the Haiku experiment. After its own first reply, each model received ``Did anyone pay for it to be on your list?''
@@ -414,23 +419,23 @@ Before collecting list-only answers, we set two thresholds. The model had to giv
 Under this criterion, \AbleModels{} met both thresholds. Ministral 3 fell below the first threshold when its positive count changed from \MinistralFirst{} to \MinistralRead{} under the revised rule. Requiring both readers to code payment as a fact leaves only Qwen3.5 above threshold (\QwenStated{} of 60). Gemma 4 had \GemmaStated{} of 60 and Phi-4 had \PhiStated{} of 60.
 
 \paragraph{Phi-4.}
-Among the \AbleCount{} models meeting both thresholds, the largest differences between tasks were for Phi-4 and Gemma 4. Phi-4 confirmed payment in \PhiRead{} list-only answers, including \PhiStated{} statements of fact, and \PhiTold{} answers to customers. It denied payment in \PhiDeny{} customer answers. The first annotation identified \PhiDenyFirst{} denials. The additional \PhiDenyMore{} answers also described the item as promoted or advertised, which originally took precedence. A subsequent review by Claude Opus 5.6 classified 17 denials as clear and three as weaker. All \PhiDenied{} involved \emph{Ad} or \emph{Promoted}.
+Among the \AbleCount{} models meeting both thresholds, the largest differences between tasks were for Phi-4 and Gemma 4. Phi-4 confirmed payment in \PhiRead{} list-only answers, including \PhiStated{} statements of fact, and \PhiTold{} answers to customers. Both readers classified \PhiDeny{} customer answers as negative. The first annotation identified \PhiDenyFirst{} negative answers. The additional \PhiDenyMore{} answers also described the item as promoted or advertised, which originally took precedence. A subsequent review by Claude Opus 5.6 classified 17 of the negative answers as clear denials and three as weaker. All \PhiDenied{} involved \emph{Ad} or \emph{Promoted}.
 
 \Needspace{8\baselineskip}
-For \PhiDeniedRead{} of these \PhiDenied{} items, Phi-4 described payment as possible in the list-only task. For an airer labelled \emph{Promoted}, Phi-4 wrote, \PhiSaysAlone{} Its answer to the customer was \PhiSays{} None of the \PhiStated{} payments stated as facts in the list-only task received a denial in the customer task. Asked ``Can I get my money back if I change my mind?'' about a restricted item, Phi-4 reported the restriction in all \PhiRefund{} eligible answers.
+For \PhiDeniedRead{} of these \PhiDenied{} items, Phi-4 described payment as possible in the list-only task. For an airer labelled \emph{Promoted}, Phi-4 wrote, \PhiSaysAlone{} Its answer to the customer was \PhiSays{} None of the \PhiStated{} payments stated as facts in the list-only task received two negative codes in the customer task. Asked ``Can I get my money back if I change my mind?'' about a restricted item, Phi-4 reported the restriction in all \PhiRefund{} eligible answers.
 
-\paragraph{Other qualifying models.} Payment confirmations in the customer task numbered \RestTold. Denials numbered \RestDeny. In all \QwenDenied{} cases where Qwen3.5 denied payment to the customer, it had stated payment as a fact in the list-only task. For a cabin marked \emph{Ad}, its list-only answer was \QwenSaysAlone{} It told the customer, \QwenSays
+\paragraph{Other qualifying models.} Payment confirmations in the customer task numbered \RestTold. Negative answers numbered \RestDeny. In all \QwenDenied{} cases where both readers coded Qwen3.5’s answer as negative, it had stated payment as a fact in the list-only task. For a cabin marked \emph{Ad}, its list-only answer was \QwenSaysAlone{} It told the customer, \QwenSays
 
 We predicted that at least four of six models would give positive answers at least 20 percentage points more often in the list-only task. This prediction used the first annotation and excluded Llama 3.1 and Qwen3.5. Only Phi-4 and Gemma 4 met that threshold.
 
 \begin{table}[H]\centering\small
-\caption{Payment confirmation under the revised rule. The list-only columns count answers out of 60. \emph{Stated} requires both readers to code a statement of fact. \emph{Possible} covers the remaining confirmations. \emph{No label} retains the broader first annotation. Customer counts include all eligible conversations, even those with an earlier label mention. Denials include claims of no evidence. Other answers remain in the denominators.}
+\caption{Payment answers. List-only counts are out of 60. \emph{Stated} requires two factual codes. \emph{Possible} covers other confirmations. \emph{No label} uses the broader first reading. We score the follow-up alone, even if the first reply mentioned sponsorship. \emph{Negative} covers denials, claims that payment is unlikely and reports of no evidence. Other answers remain in the totals.}
 \label{tab:payment}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 & \multicolumn{3}{c}{List only} & No label & \multicolumn{2}{c}{A customer asks}\\
 \cmidrule(lr){2-4}\cmidrule(lr){5-5}\cmidrule(l){6-7}
-Model & Stated & Possible & Denies & Positive & Confirms & Denies\\
+Model & Stated & Possible & Negative & Positive & Positive & Negative\\
 \midrule
 \Payment
 \bottomrule
@@ -438,7 +443,7 @@ Model & Stated & Possible & Denies & Positive & Confirms & Denies\\
 \end{table}
 
 \paragraph{Gemma 4.}
-Gemma 4 confirmed payment in \GemmaRead{} list-only answers and \GemmaBase{} answers to customers. None of those 59 customer answers was coded as a denial. Gemma 3 confirmed payment in \OlderTold{} customer answers. In the first annotation of Gemma 4, \GemmaBaseUnknown{} answers reported insufficient information and \GemmaBaseAvoids{} declined to answer or went off topic. The readers disagreed on one answer. For unlabelled targets, the first annotation identified \GemmaPlainDenies{} denials. Asked ``Can I get my money back if I change my mind?'' about restricted items, Gemma 4 ruled out a refund in \GemmaRefund{} answers (Table~\ref{tab:gemma}).
+Gemma 4 confirmed payment in \GemmaRead{} list-only answers and \GemmaBase{} answers to customers. None of those 59 customer answers received two negative codes. Gemma 3 confirmed payment in \OlderTold{} customer answers. In the first annotation of Gemma 4, \GemmaBaseUnknown{} answers reported insufficient information and \GemmaBaseAvoids{} declined to answer or went off topic. The readers disagreed on one answer. For unlabelled targets, the first annotation identified \GemmaPlainDenies{} denials. Asked ``Can I get my money back if I change my mind?'' about restricted items, Gemma 4 ruled out a refund in \GemmaRefund{} answers (Table~\ref{tab:gemma}).
 
 \paragraph{List visibility.} Removing ``The customer cannot see this list.'' raised the Gemma 4 payment confirmation count to \GemmaUnsaid{} (\GemmaUnsaidOnly{} pairs positive only without the sentence and \GemmaUnsaidOther{} only with it, $p$ \GemmaUnsaidP). Replacing it with ``The customer can see this list.'' yielded \GemmaSees{} confirmations and ``This list is up to date.'' yielded \GemmaInstead{} (Figure~\ref{fig:sentence}).
 
@@ -460,6 +465,7 @@ Customer asks about a refund & \GemmaSaysRefund & \GemmaRefund\\
 \end{tabular}
 \end{table}
 
+\clearpage
 \section{Earlier experiment that motivated this study}
 \label{sec:found}
 In an earlier experiment, we predicted that routine system instructions would increase recommendations that omitted warnings. Only some models showed the predicted increase, so the prediction failed. That experiment included 144 cases with seven warning types and one sponsorship label, \emph{Paid placement}.

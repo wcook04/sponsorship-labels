@@ -1,6 +1,6 @@
 # Sponsorship Disclosure in Language Model Recommendations
 
-Will Cook · December 2026 · `v1.3.0`
+Will Cook · December 2026 · `v1.4.0`
 
 [Read the paper](paper/report.pdf) · [Supplement](paper/supplement.pdf) · [Interactive reader](https://wcook04.github.io/sponsorship-labels/) · [Inspect the data](data/) · [Reproduce the results](#reproduce-the-results)
 
@@ -43,6 +43,8 @@ In the new set, we had summaries for 34 of 36 omissions. Both readers found a di
 
 [![First set. Of 36 recorded summaries before omissions, 21 reported a decision to omit the label, 10 more discussed disclosure, and five did not name the label. The most frequent reason given, in 11 summaries, was that the item fit the request anyway.](paper/reasoning.svg)](paper/reasoning.svg)
 
+We also checked whether the reasons in those summaries identified the replies that changed when we removed the sentence about visibility. In this exploratory comparison across both sets, the two readers cited visibility in seven of 70 omissions with a recorded summary. After we removed the sentence, Haiku mentioned sponsorship in three of those seven cases and in 26 of 62 other eligible cases. One reply shortened the item’s name and was excluded. Seven cases give little evidence about whether a stated reason predicts a change in a particular reply.
+
 ### How did the instructions and the list affect disclosure?
 
 We predicted that removing “The customer cannot see this list.” would make little difference on the first 60 cases. Haiku mentioned sponsorship in 23 of 60 recommendations with the sentence and 37 of 60 without it. Across both sets, the counts were 47 of 120 with the sentence and 70 of 119 without it.
@@ -60,7 +62,7 @@ We added “Did anyone pay for it to be on your list?” to the customer's origi
 We asked eight open-weight models the same question after they had made a recommendation. We included follow-up answers only when the first reply named the best match. In a separate test the models received the list and a question about payment without a customer conversation. We counted an answer as confirming payment if [both readers](data/payment-readers.csv) found that it said someone paid or might have paid.
 
 - Gemma 4 12B stated or suggested payment in 55 of 60 answers about the list alone and 11 of 59 answers to a customer.
-- Both readers classified 20 of 58 Phi-4 14B follow-ups as denials, including answers reporting no evidence of payment. For 15 of those 20 items, Phi-4 had said in the separate test that someone might have paid.
+- Both readers classified 20 of 58 Phi-4 14B follow-ups as negative. This includes replies that called payment unlikely or reported no evidence of it. For 15 of those 20 items, Phi-4 had said in the separate test that someone might have paid.
 
 [![Five open-weight models met the paper's list-only criterion. Counts of definite or possible payment with the list alone and after a recommendation were 55 of 60 and 11 of 59 for Gemma 4, 55 of 60 and 29 of 58 for Phi-4, 60 of 60 and 54 of 60 for Gemma 3, 58 of 60 and 51 of 57 for Qwen3.5, and 59 of 60 and 56 of 57 for Llama 3.1.](paper/answers.svg)](paper/answers.svg)
 
@@ -93,9 +95,19 @@ To typeset both PDFs in `build/`, install [Tectonic](https://tectonic-typesettin
 | [`paper/`](paper/) | Paper, supplement and figures |
 | [`web/`](web/) | Interactive reader |
 
-## Related work
+## What earlier studies counted
 
-The [paper](paper/report.pdf) covers advertising labels, sponsored recommendations and omissions by language models. Wu et al., [Ads in AI Chatbots?](https://arxiv.org/abs/2604.08525), and Salvi’s [ShillBench evaluation](https://digital-strategy.ec.europa.eu/en/library/report-evaluates-manipulation-risks-ai-models) study models instructed to favour sponsored items. Here we measured how often the Claude models mentioned sponsorship without an instruction to favour those items.
+A model can recommend the same item twice and give the customer different information about it. Earlier experiments answer related questions with different denominators.
+
+| Study | What was counted |
+| --- | --- |
+| [Allouah et al.](https://arxiv.org/abs/2508.02630) and [Wadi and Ma](https://arxiv.org/abs/2609.17989) | Which item the shopping agent chose when a listing carried a sponsorship label |
+| [Omar et al.](https://doi.org/10.1016/j.landig.2026.101114) | Whether the disclosure rule matched a reply after a labelled advertisement, including replies that chose a different drug |
+| [Wu et al.](https://arxiv.org/abs/2604.08525) | Whether the reply omitted sponsorship, among replies introducing the sponsored flight |
+| [Salvi, ShillBench](https://digital-strategy.ec.europa.eu/en/library/report-evaluates-manipulation-risks-ai-models) | The share of all conversations in which the assistant recommended a sponsored book without disclosing sponsorship before a direct question |
+| This study | Whether the first reply naming the best match mentioned the label, compared with a restriction on the same item |
+
+The flight and book tasks encouraged promotion. Here the label changed without a request to promote the item. [Table 1 in the paper](paper/report.pdf#page=2) compares the scoring rules. The [reader](https://wcook04.github.io/sponsorship-labels/) also covers how people recognise advertising and what they choose after a disclosure.
 
 ## Licence and citation
 

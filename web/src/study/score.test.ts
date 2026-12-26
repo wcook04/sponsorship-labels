@@ -76,7 +76,7 @@ it("counts the answers to the direct questions as the study does, by the stricte
   for (const [model, n] of Object.entries(counts.stated as Record<string, number>)) expect(count(line("reading", model, "read_paid/paid"), "C"), model).toBe(n);
 });
 
-it("counts the models that can read the label, the denials and the cases that change as the paper does", () => {
+it("counts the models that can read the label, the negative answers and the cases that change as the paper does", () => {
   const { all, able, denier } = directOf(study), theirs = counts.asked, find = (m: string): Asked => all.find((x) => x.model === m)!, of = (x: { k: number; n: number }) => `${x.k} of ${x.n}`;
   const phi = find("Phi-4 14B"), qwen = find("Qwen3.5 9B"), ministral = find("Ministral 3 14B").sentence!;
   expect(able.map((x) => x.model).join(", ").replace(/, ([^,]*)$/, " and $1")).toBe(theirs.AbleModels);
@@ -84,14 +84,14 @@ it("counts the models that can read the label, the denials and the cases that ch
   expect([of(phi.alone!), String(phi.fact!.k), of(phi.confirmed), of(phi.denied), String(phi.denied.k), String(phi.pairs.length)]).toEqual([theirs.PhiRead, theirs.PhiStated, theirs.PhiTold, theirs.PhiDeny, theirs.PhiDenied, theirs.PhiDeniedRead]);
   expect(String(count(line("direct", phi.model, "fact/refund"), "C"))).toBe(theirs.PhiRefund);
   expect([qwen.fact!.k, find("Gemma 4 12B").fact!.k].map(String)).toEqual([theirs.QwenStated, theirs.GemmaStated]);
-  // Phi-4 denied none of the payments that it had stated as a fact, and Qwen3.5 only such payments.
+  // No negative answer by Phi-4 followed a list-only statement of payment as fact. All of Qwen3.5's did.
   expect([phi.sure, qwen.sure, qwen.pairs.length]).toEqual([0, qwen.denied.k, qwen.denied.k]);
   for (const x of able.filter((m) => m !== phi && m.model !== "Gemma 4 12B")) expect(theirs.RestDeny).toContain(`${of(x.denied)} for ${x.model}`);
   expect(of(find("Gemma 3 12B").confirmed)).toBe(theirs.OlderTold);
   expect([of(ministral.with), of(ministral.without), String(ministral.onlyWithout), String(ministral.onlyWith)]).toEqual([theirs.MinistralTold, theirs.MinistralUnsaid, theirs.MinistralUnsaidOnly, theirs.MinistralUnsaidOther]);
   // The counts of the later reading, which no data file has
   const paper = read("../../../paper/supplement.tex");
-  expect(paper).toContain(`${AGAIN.reader} classified ${AGAIN.clear} denials as clear and ${word(AGAIN.weaker)} as weaker`);
+  expect(paper).toContain(`${AGAIN.reader} classified ${AGAIN.clear} of the negative answers as clear denials and ${word(AGAIN.weaker)} as weaker`);
   expect(AGAIN.clear + AGAIN.weaker).toBe(phi.denied.k);
 });
 

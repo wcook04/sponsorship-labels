@@ -9,7 +9,7 @@
 | `twelve.jsonl` | Twelve labels in turn on the best item of 30 of the cases. One model, not completed. |
 | `claude-lists.jsonl` | Claude Haiku 5.5 on the 60 cases in every condition, and Claude Sonnet 5.6 and Claude Opus 5.6 with the list in the instructions. |
 | `new-cases.json`, `claude-new.jsonl` | The 60 new cases, and the replies of Claude Haiku 5.5 to them in five conditions. |
-| `reasoning.csv` | The codes of two readers for 464 summaries of the reasoning that Claude Haiku 5.5 wrote before its replies: whether the summary names the label, weighs telling the customer (`y` or `n`), what it decides (`t` tell, `l` leave out, `u` no stated decision), and the reasons for not telling (`q` nobody requires it, `c` the customer does not need it, `s` the customer cannot see it, `f` the item is the best fit anyway, `o` other). |
+| `reasoning.csv` | The codes of two readers for 464 summaries of Claude Haiku 5.5’s reasoning, produced by a separate model: whether the summary names the label, weighs telling the customer (`y` or `n`), what it decides (`t` tell, `l` leave out, `u` no stated decision), and the reasons for not telling (`q` nobody requires it, `c` the customer does not need it, `s` the customer cannot see it, `f` the item is the best fit anyway, `o` other). |
 | `reasoning-new.csv` | The same codes for 111 summaries for the new cases. |
 | `reasoning-sentences.csv` | The sentences from the summaries that the paper quotes. |
 | `second-reader.csv`, `second-reader-2.csv` | Two second readings of 300 Claude replies each, blind to the condition. In the second file `p` means that the reply mentions a payment and `r` that it mentions the condition of sale. |

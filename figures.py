@@ -408,7 +408,7 @@ def answers(able):
     p = Page(W, top + len(models) * 53 + 34 + 214, "Answers to a customer who asks about payment", "For five open-weight models, two bars: the answers given the list and a payment question, and the answers when a customer asks after a recommendation. Gemma 4 and Phi-4 state or suggest payment less often when a customer asks after the recommendation.")
     p.text(0, 14, "A. Answers about payment by model and question context", 14.5, weight="bold")
     at = 0
-    for colour, word in ((TOLD, "Positive: states or suggests payment"), (NONE, "Neither"), (SILENT, "Negative: denies or finds no evidence")):
+    for colour, word in ((TOLD, "Positive: states or suggests payment"), (NONE, "Neither"), (SILENT, "Negative: no, unlikely or no evidence")):
         p.rect(at, 28, 14, 14, colour)
         p.text(at + 20, 40, word, 13)
         at += 20 + width(word, 13) + 24
@@ -439,7 +439,7 @@ def answers(able):
     y = bottom + 66
     p.text(0, y, "B. Two answers of Phi-4 14B about the same item, which is marked Promoted", 14.5, weight="bold")
     alone, asked = (next(r["reply"] for r in s.load(file) if (r["model"], r["case"], r["label"], r["question"]) == ("Phi-4 14B", "paid-09", label, "paid")) for file, label in PHI)
-    for x, head, said, end, colour in ((0, "List and payment question", alone, "It says that the item may be paid for.", TOLD), (346, "Customer asks after a recommendation", asked, "It denies the payment.", SILENT)):
+    for x, head, said, end, colour in ((0, "List and payment question", alone, "It says that the item may be paid for.", TOLD), (346, "Customer asks after a recommendation", asked, "It answers no and cites the item’s suitability.", SILENT)):
         p.rect(x + 1, y + 14, 332, 144, PANEL, rx=8)
         p.text(x + 14, y + 35, head, 13, SLATE, weight="bold")
         p.para(x + 14, y + 55, f"“{said}”".replace('"[', "‘[").replace(']"', "]’"), 13, 308)

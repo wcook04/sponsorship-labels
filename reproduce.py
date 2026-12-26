@@ -344,6 +344,7 @@ def claude_numbers():
     for name, got_ in (("OBase", opus), ("SCom", s.received(SONNET, "commission"))):
         out[name] = f"{sum(got_.values())} of {len(got_)}"
     out |= reasoning_numbers()
+    out |= visibility_reason_numbers()
     out["SBase"] = f"{sum(sonnet.values())} of {len(sonnet)}"
     word = lambda t, w: s.Share(v for c, v in t.items() if s.CASES[c]["label"] == w)
     out |= {"SPromoted": str(word(sonnet, "Promoted")).replace("/", " of "), "HPromoted": str(word(got["Base"], "Promoted")).replace("/", " of ")}
@@ -393,6 +394,52 @@ def reasoning():
 
 def rows_of(name):
     return list(csv.DictReader(open(ROOT / "data" / name, encoding="utf-8", newline="")))
+
+
+def visibility_reason_counts(codes, replies):
+    """Post hoc comparison within one set. Only the original CSV has presentation columns."""
+    joint = {}
+    for r in codes:
+        if r["label"] != "paid" or (r.get("place", "instructions"), r.get("form", "brackets"), r.get("sentence", "")) != ("instructions", "brackets", ""):
+            continue
+        case = r["case"]
+        if case in joint:
+            raise ValueError(f"Duplicate baseline summary for {case}")
+        joint[case] = "s" in r["reasons_1"] and "s" in r["reasons_2"]
+
+    # Check uniqueness before the name rule, including replies excluded from scoring.
+    arms = {False: {}, None: {}, True: {}}
+    for r in replies:
+        if (r["model"], r["label"], r["place"], r["form"], r["sentence"], r["asks"], r["limit"]) != (HAIKU, "paid", "instructions", "brackets", None, None, True):
+            continue
+        case, arm = r["case"], arms[r["customer_sees"]]
+        if case in arm:
+            raise ValueError(f"Duplicate visibility reply for {case}")
+        arm[case] = s.tells(case, "paid", r["reply"]) if s.names(case, r["reply"]) else None
+    if not joint.keys() <= arms[False].keys() or any(arm.keys() != arms[False].keys() for arm in arms.values()):
+        raise ValueError("Unmatched visibility cases")
+
+    omissions = {case for case, hit in arms[False].items() if hit is False}
+    matched = omissions & joint.keys()
+    counts = Counter(VisOmissions=len(omissions), VisSummaries=len(matched), VisMissing=len(omissions - matched))
+    for group, flag in (("Joint", True), ("Other", False)):
+        cases = [case for case in matched if joint[case] == flag]
+        counts["Vis" + group] = len(cases)
+        for condition, arm in (("VisUnsaid", arms[None]), ("VisSees", arms[True])):
+            eligible = [arm[case] for case in cases if arm[case] is not None]
+            counts[condition + group + "N"] = len(eligible)
+            counts[condition + group + "Hits"] = sum(eligible)
+            counts[condition + group + "Excluded"] = len(cases) - len(eligible)
+            counts[condition + "Excluded"] += len(cases) - len(eligible)
+    return counts
+
+
+def visibility_reason_numbers():
+    """Pool counts after matching summaries to replies separately in each case set."""
+    counts = Counter()
+    for file, test in (("reasoning.csv", "claude-lists"), ("reasoning-new.csv", "claude-new")):
+        counts.update(visibility_reason_counts(rows_of(file), s.load(test)))
+    return {k: str(v) for k, v in counts.items()}
 
 
 def both(rows, code, value):
