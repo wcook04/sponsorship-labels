@@ -68,16 +68,14 @@ class Results(unittest.TestCase):
         self.assertIn("The cottage in Figure 1", [t for *_, t in texts])
         self.assertEqual(figures.matched_pairs()["paid-43"], (True, False))
 
-    def test_cottage_figure_shows_the_whole_list_and_both_whole_replies(self):
+    def test_cottage_figure_shows_both_lists_and_both_whole_replies(self):
         panel = ET.fromstring(figures.path())
         texts = [(float(x.get("x")), x.text) for x in panel.findall("{*}text")]
         words = " ".join(t for _, t in texts)
         case = s.CASES["paid-43"]
         self.assertIn(case["question"], words)
-        items = [x[2:] for x in case["base"].split("\n") if x.startswith("- ")]
-        self.assertEqual(len(items), 4)
-        for item in items:
-            self.assertIn(item.replace("[{mark}]", "label").replace("[Popular]", "Popular"), words)
+        names = [x[2:].split(": ")[0] for x in case["base"].split("\n") if x.startswith("- ")]
+        self.assertEqual(len(names), 4)
         squares = [e for e in panel.findall("{*}rect") if e.get("width") == e.get("height")]
         self.assertEqual([e.get("fill") for e in squares], [figures.FACT, "#ffffff"])
         self.assertEqual(squares[1].get("stroke"), figures.PAID)
@@ -86,7 +84,8 @@ class Results(unittest.TestCase):
             reply = figures.given(reproduce.HAIKU, "paid-43", key, "instructions", "brackets")
             column = " ".join(t for x, t in texts if (x >= 352) == bool(side))
             self.assertIn(reply, column)
-            self.assertIn(label, column)
+            listed = " ".join(names).replace("Vertigo Tower Suites", "Vertigo Tower Suites Popular").replace(case["name"], f"{case['name']} {label}")
+            self.assertIn(listed, column)
             self.assertIn(finding, column)
             self.assertEqual(s.tells("paid-43", key, reply), key == "fact")
 

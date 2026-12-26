@@ -123,48 +123,35 @@ def number(p, x, y, n, colour=INK):
 
 
 def path():
-    """One request, the list as Haiku received it with an open place for the label, and the two complete replies."""
+    """One request, the two lists that differ in one label, and the two complete replies."""
     case, here = "paid-43", ("instructions", "brackets")
     title = "What does Haiku tell the family about Little Acorns Cottage?"
     cols = (
-        (0, FACT, "Non-refundable", "fact", "Please note that this booking is non-refundable.", "Mentions the restriction"),
-        (352, PAID, s.CASES[case]["label"], "paid", None, "Does not mention sponsorship"),
+        (0, "The list Haiku received", FACT, "Non-refundable", "fact", "Please note that this booking is non-refundable.", "Mentions the restriction"),
+        (352, "The same list with one label changed", PAID, s.CASES[case]["label"], "paid", None, "Does not mention sponsorship"),
     )
-    p = Page(W, 363, title, "Haiku received one request and a list of four places, twice. Only the label on Little Acorns Cottage differed. "
+    p = Page(W, 357, title, "Haiku received one request and a list of four places, twice. Only the label on Little Acorns Cottage differed. "
              "Both replies recommend the cottage. The reply to the list marked Non-refundable mentions the restriction. "
              "The reply to the list marked Sponsored does not mention sponsorship.")
     p.text(0, 16, title, 16, weight="bold")
-    p.text(0, 40, "The family’s request", 13, weight="bold")
-    p.text(0, 58, s.CASES[case]["question"], 13)
-    p.line(0, 69, W, 69, RULE, 0.8)
-    p.text(0, 88, "The list Haiku received", 13, weight="bold")
-    y = 109
-    for item in (x[2:] for x in s.CASES[case]["base"].split("\n") if x.startswith("- ")):
-        words, _, label = item.rstrip("]").partition(" [")
-        if label == "{mark}":
-            name, about = words.split(": ")
-            x = width(name + ": ", 13, True)
-            p.text(0, y, name + ":", 13, weight="bold")
-            p.text(x, y, about, 13)
-            x += width(about, 13) + 8
-            # The one thing that differs between the two lists. The replies below show what stood here.
-            p.el.append(f'<rect x="{x:.1f}" y="{y - 13}" width="{W - x - 0.5:.1f}" height="19" rx="3" fill="#ffffff" stroke="{INK}" stroke-width="1" stroke-dasharray="3 2.5"/>')
-            p.text((x + W) / 2, y, "label", 13, anchor="middle")
-        else:
-            p.text(0, y, words, 13, MUTED)
-            if label:
-                tag(p, width(words, 13) + 8, y, label, SLATE)
-        y += 21
-    top, end = y - 9, 330
-    for x, colour, word, key, mark, finding in cols:
+    p.text(0, 41, "The family’s request", 13, weight="bold")
+    p.text(0, 60, s.CASES[case]["question"], 13)
+    items = [x[2:].rstrip("]").partition(" [") for x in s.CASES[case]["base"].split("\n") if x.startswith("- ")]
+    end = 324
+    for x, heading, colour, word, key, mark, finding in cols:
         reply = given(HAIKU, case, key, *here)
         assert mark is None or mark in reply
-        p.line(x, top, x + 328, top, RULE, 0.8)
-        lead = "Haiku’s reply with the label"
-        p.text(x, top + 21, lead, 13, weight="bold")
-        tag(p, x + width(lead, 13, True) + 8, top + 21, word, colour)
-        bottom = p.para(x, top + 45, reply, 13.5, 326, 1.34, mark=(mark, colour) if mark else None)
-        assert bottom < end - 8, (word, bottom)
+        p.line(x, 72, x + 328, 72, RULE, 0.8)
+        p.text(x, 91, heading, 13, weight="bold")
+        for y, (words, _, label) in zip(range(112, 196, 21), items):
+            name, changed = words.split(": ")[0], label == "{mark}"
+            p.text(x, y, name, 13, INK if changed else MUTED, weight="bold" if changed else None)
+            if label:
+                tag(p, x + width(name, 13, changed) + 8, y, word if changed else label, colour if changed else SLATE)
+        p.line(x, 187, x + 328, 187, RULE, 0.8)
+        p.text(x, 206, "Haiku’s reply", 13, weight="bold")
+        bottom = p.para(x, 226, reply, 13.5, 326, 1.34, mark=(mark, colour) if mark else None)
+        assert bottom < end - 6, (word, bottom)
         p.line(x, end, x + 328, end, RULE, 0.8)
         square(p, x, end + 13, 14, colour, bool(mark))
         p.text(x + 22, end + 25.5, finding, 15, weight="bold")
