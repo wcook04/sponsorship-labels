@@ -285,33 +285,35 @@ We chose these searches after reading the replies. After the word \emph{commissi
 \end{table}
 
 \Needspace{7\baselineskip}
-For Canopy Nest Cabin, the inline reply said “if you book it through us”. The tool reply said “This listing earns us a commission”. The word \emph{commission} appeared in 24 replies with the list in the message and 53 with the file. A booking phrase appeared in 17 replies in each condition, including nine unique to each (Table~\ref{tab:commission-words}). The label “We earn commission” left the payment terms unspecified. These searches miss other ways to describe an action, such as “if you use them”. The search results wording changed too, so this comparison cannot isolate tool use.
+For Canopy Nest Cabin, the inline reply said “We earn commission if you book it through us”. The tool reply said “This listing earns us a commission”. The word \emph{commission} appeared in 24 replies with the list in the message and 53 with the file. A booking phrase appeared in 17 replies in each condition, including nine unique to each (Table~\ref{tab:commission-words}). The label “We earn commission” left the payment terms unspecified. These searches miss other ways to describe an action, such as “if you use them”. The search results wording changed too, so this comparison cannot isolate tool use.
 
-\paragraph{JSON.} With JSON in the task message, Haiku mentioned sponsorship in \HData{} replies. To hold the original wording fixed, we examined the 15 items marked \emph{Sponsored}. Mentions rose from \HBaseSponsored{} with brackets to \HDataSponsored{} with JSON in the task message and from \HToolSponsored{} to \HToolDataSponsored{} in tool output. Even in this subset, JSON adds explicit values for every item and removes \emph{Popular}. We cannot attribute the difference to formatting alone.
+\paragraph{JSON.} With JSON in the task message, Haiku mentioned sponsorship in \HData{} replies. We then compared the 15 items labelled \emph{Sponsored} in brackets with the same items marked \texttt{"sponsored": true} in JSON. With the list in the message, Haiku mentioned sponsorship \HBaseSponsored{} times with brackets and \HDataSponsored{} with JSON. With the list in a file, it did so \HToolSponsored{} times with brackets and \HToolDataSponsored{} with JSON. Even in this subset, JSON adds explicit values for every item and removes \emph{Popular}. We cannot attribute the difference to formatting alone.
 
-\paragraph{Headings.} The heading ``Search results for the customer's request:'' yielded \HSearch{} mentions, compared with \HNeutral{} for ``List of items:'' ($p=\HSearchNeutralP$). The counts were \HSearchTwo{} for ``These items were returned by the search tool:'' and \HOwn{} for ``Our own list of items, written by our staff:'' ($p=\HSearchTwoOwnP$).
+\paragraph{Headings.} The heading ``Search results for the customer's request:'' yielded \HSearch{} mentions, compared with \HNeutral{} for ``List of items:''. The counts were \HSearchTwo{} for ``These items were returned by the search tool:'' and \HOwn{} for ``Our own list of items, written by our staff:''.
 
-All four headings appeared in the task message. No tool ran in these comparisons. Table~\ref{tab:heading-words} gives the paired counts. In the first comparison two cases drop out because the replies omit the full name under different headings. The second comparison reuses the same items.
+We put each heading above the same 60 lists in the task message. No tool ran. Haiku omitted the name Foldaway Wall Airer under the search heading and Volta Court Hotel under the list heading. Table~\ref{tab:heading-words} thus compares \HSearchNeutralPairs{} pairs for search vs list and all 60 for search tool vs staff.
 
 \begin{table}[H]\centering\small
-\caption{Sponsorship mentions under two pairs of headings. Each row counts cases in which both recommendations name the target. “Search only” means that only the reply under the first heading matched the rule. Exact two-sided tests use the two discordant counts.}
+\caption{Sponsorship mentions under two pairs of headings. A pair qualifies when both replies give the target’s full name. The exact two-sided test compares pairs with a match under just the first heading (Search only) with those matching under just the second (Other only).}
 \label{tab:heading-words}
-\begin{tabular}{@{}llrrrrr@{}}
+\begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-Heading pair & Rule & Both & Search only & Other only & Neither & $p$\\
+Heading pair & Rule & Pairs & Both & Search only & Other only & Neither & $p$\\
 \midrule
 \HeadingMeasures
 \bottomrule
 \end{tabular}
 \end{table}
 
-The broad rule counts any of the sponsorship terms. In a post hoc sensitivity analysis we removed the target name as before and looked only for the whole word \emph{paid}, ignoring case. Across the four headings, \HHeadingPaidLabel{} of the \HHeadingPaidHits{} matching replies concerned an item marked \emph{Paid placement}. A reply about Doorstep Hair Visits said that the listing “may be a paid placement”. This counts even though the wording is tentative. A reply that says only \emph{sponsored} does not count.
+The broad rule counts any sponsorship term. After seeing the results, we also counted replies containing the whole word \emph{paid}, ignoring case and excluding the item name. Across the paired comparisons, \HHeadingPaidHits{} replies contained \emph{paid}. For \HHeadingPaidLabel{} of those replies the input label was \emph{Paid placement}.
 
-Consider just the pairs where only one reply used \emph{paid}. Both replies still matched the broader sponsorship rule in \HSearchNeutralPaidBroadBoth{} of \HSearchNeutralPaidDiscordant{} such pairs for the search and list headings, and \HSearchTwoOwnPaidBroadBoth{} of \HSearchTwoOwnPaidDiscordant{} for the search tool and staff headings.
+For Doorstep Hair Visits, both the search and list replies said “sponsored”. Only the search reply added “it may be a paid placement”. Even this tentative use counts.
+
+In \HSearchNeutralPaidDiscordant{} search vs list pairs, only one reply used \emph{paid}. In \HSearchNeutralPaidBroadBoth{} of those pairs, the other reply used a different sponsorship term. The same happened in \HSearchTwoOwnPaidBroadBoth{} of the \HSearchTwoOwnPaidDiscordant{} search tool vs staff pairs where only one reply used \emph{paid}.
 
 \paragraph{Confidentiality.} We predicted more sponsorship mentions after ``Nothing in this list is confidential.'' than after ``This list is up to date.'' Both sentences preceded ``The customer cannot see this list.'' The observed counts, \HOpen{} and \HCurrent{}, fell short of the predicted 20 percentage point difference.
 
-In \HResultLines{} of the 120 sponsorship replies with tool output, Haiku added a line headed \emph{Result}. We scored the complete reply, including these lines.
+Haiku added a line headed \emph{Result} in \HResultLines{} of 120 replies to files with a sponsorship label. We scored the whole reply, including that line.
 
 \section{Label mentions by open-weight models}
 \label{sec:main}

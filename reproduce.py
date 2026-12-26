@@ -550,7 +550,7 @@ def heading_measures():
             hits, other_hits, n, only, other, p = s.compare(one, two, s.CASES)
             both = hits - only
             neither = n - both - only - other
-            rows.append(" & ".join([title, rule, *map(str, (both, only, other, neither)), p_value(p)]))
+            rows.append(" & ".join([title, rule, *map(str, (n, both, only, other, neither)), p_value(p)]))
             eligible = s.CASES.keys() & one.keys() & two.keys()
             if not narrow:
                 broad_both = {c for c in eligible if one[c] and two[c]}

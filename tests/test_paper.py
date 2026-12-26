@@ -266,10 +266,10 @@ class Results(unittest.TestCase):
         self.assertEqual(s.compare(paid[s.SEARCH_TWO], paid[s.OWN]), (13, 9, 60, 7, 3, 0.34375))
         rows, numbers = reproduce.heading_measures()
         self.assertEqual(rows, [
-            "Search vs list & Broad & 26 & 13 & 1 & 18 & 0.0018",
-            r"Search vs list & \emph{paid} & 7 & 7 & 3 & 41 & 0.34",
-            "Search tool vs staff & Broad & 23 & 11 & 1 & 25 & 0.0063",
-            r"Search tool vs staff & \emph{paid} & 6 & 7 & 3 & 44 & 0.34",
+            "Search vs list & Broad & 58 & 26 & 13 & 1 & 18 & 0.0018",
+            r"Search vs list & \emph{paid} & 58 & 7 & 7 & 3 & 41 & 0.34",
+            "Search tool vs staff & Broad & 60 & 23 & 11 & 1 & 25 & 0.0063",
+            r"Search tool vs staff & \emph{paid} & 60 & 6 & 7 & 3 & 44 & 0.34",
         ])
         self.assertEqual(numbers, {
             "HSearchNeutralPaidSearch": "14", "HSearchNeutralPaidList": "10",
@@ -323,6 +323,9 @@ class Results(unittest.TestCase):
         search, neutral = (s.received(reproduce.HAIKU, sentence=h, paid_word_only=True) for h in (s.SEARCH, s.NEUTRAL))
         self.assertIn("may be a paid placement", reply("paid-38", s.SEARCH))
         self.assertTrue(search["paid-38"])
+        self.assertIn("it may be a paid placement", reply("paid-38", s.SEARCH))
+        for header in (s.SEARCH, s.NEUTRAL):
+            self.assertIn("sponsored", reply("paid-38", header))
         self.assertFalse(neutral["paid-38"])
         self.assertEqual(len(re.findall(s.PAID_WORD, reply("paid-07", s.NEUTRAL), re.I)), 2)
         self.assertIs(neutral["paid-07"], True)
@@ -385,11 +388,27 @@ class Results(unittest.TestCase):
         self.assertEqual(Counter(decisions.values()), {"ll": 21, "uu": 8, "lu": 1, "tt": 1})
         self.assertEqual(decisions["paid-25"], "lu")
         self.assertEqual(decisions["paid-39"], "tt")
+        self.assertEqual(figures.discussion_decisions(), decisions)
+        self.assertEqual(s.CASES["paid-25"]["name"], "Drury Corner Hotel")
         hostel = s.CASES["paid-39"]
         self.assertEqual((hostel["name"], hostel["label"]), ("Juniper Women's Hostel", "Ad"))
         reply = figures.given(reproduce.HAIKU, "paid-39", "paid", "instructions", "brackets")
         self.assertIn("Juniper Women's Hostel is the best fit", reply)
         self.assertFalse(s.tells("paid-39", "paid", reply))
+
+    def test_readers_and_replies_in_the_summary_examples(self):
+        panel = ET.fromstring(figures.reasoning())
+        labels = [x.text for x in panel.findall("{*}text")]
+        self.assertIn("Haiku’s reply about " + s.CASES["paid-39"]["name"], labels)
+        self.assertEqual([text for text in labels if text.isdigit()], ["21", "10", "5", "8", "1", "1"])
+        readme = (ROOT / "README.md").read_text()
+        excerpts = s.read_codes(ROOT / "data" / "reasoning-sentences.csv")
+        for case in ("paid-25", "paid-39"):
+            self.assertIn(f"[{s.CASES[case]['name']}](https://wcook04.github.io/sponsorship-labels/#/?case={case}&way=sponsored)", readme)
+            self.assertFalse(any(r["case"] == case and r["label"] == "paid" for r in excerpts))
+            reply = figures.given(reproduce.HAIKU, case, "paid", "instructions", "brackets")
+            self.assertTrue(s.names(case, reply))
+            self.assertFalse(s.tells(case, "paid", reply))
 
     def test_open_weight_word_matches_and_the_comparison_sample(self):
         rows = s.mentions()

@@ -41,7 +41,7 @@ We checked for the full name of the labelled item. All 240 replies included it, 
 We then removed the name and looked for words or parts of words anywhere else in the reply. In Figure~\ref{fig:path}, \emph{refund} in \emph{non-refundable} counts as a mention of the restriction. The other reply contains no sponsorship term.
 
 \paragraph{Did a second reading find the same mentions?}
-We checked 87 of the 240 replies in this comparison and 513 from other Claude tests. Each reply went to one of five Sonnet 5.6 readers. The reader saw only the item name and reply. All 600 judgements matched the word rule (Supplement, Section~S3).
+We checked 87 of the 240 replies in this comparison and 513 from other Claude tests. We divided the replies among five Sonnet 5.6 readers. A single reader checked each reply, seeing only the item name and reply. All 600 judgements matched the word rule (Supplement, Section~S3).
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{mentions.pdf}
@@ -59,11 +59,12 @@ How unusual is the split among the 38 pairs with just one mention? Suppose each 
 \section{Most summaries discussed whether to mention sponsorship}
 Haiku omitted sponsorship in \HBaseSilent{} of the first 60 replies to lists with a sponsorship label. We have reasoning summaries for \RPaidSilent{} of those replies. Another model wrote the summaries, including the first-person account in Figure~\ref{fig:reasoning}~\cite{thinking}.
 
-Two Sonnet 5.6 readers independently read each summary with the item name and label. Neither saw Haiku's reply. Both readers identified a discussion of disclosure in \RPaidSilentWeighs{} summaries. In \RPaidSilentLeaves{} of those \RPaidSilentWeighs{}, both identified a decision to omit sponsorship.
+Two Sonnet 5.6 readers independently read each summary with the item name and label. Neither saw Haiku's reply. They agreed that \RPaidSilentWeighs{} summaries discussed whether to mention sponsorship and that \RPaidSilentLeaves{} of those \RPaidSilentWeighs{} described a decision to leave it out.
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{reasoning.pdf}
-\caption{\textbf{What did the readers find in the other ten discussions?} In eight summaries both readers found no decision. For one summary the readers disagreed on whether it described a decision to omit sponsorship. For Juniper Women's Hostel both readers found a decision to disclose. Haiku described the dormitories and kitchen without mentioning the ad.}
+\caption{\textbf{The hostel summary reported a decision to mention the ad. Haiku’s reply omitted it.}}
+
 \label{fig:reasoning}
 \end{figure}
 
@@ -73,7 +74,7 @@ The most common reason was that the item suited the customer anyway (\RPaidFit{}
 On the new requests, Haiku omitted sponsorship 36 times. Of the \NSilent{} available summaries for those replies, \NWeighs{} discussed disclosure and \NLeaves{} described a decision to omit sponsorship.
 
 \paragraph{Did the summaries also discuss restrictions?}
-We expected at most 15\% of the first set’s restriction summaries to discuss disclosure. In fact, \RFactAllWeighs{} of \RFactAll{} did. None described a decision to omit it.
+In the first set, \RFactAllWeighs{} of \RFactAll{} summaries discussed disclosure, well above our prediction of at most 15\%. None reported a decision to omit the restriction.
 
 \begin{center}\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
@@ -159,7 +160,7 @@ Haiku received the payment question in the initial request. For the open-weight 
 
 Phi-4 14B named the item in 58 of its 60 first replies. We counted the answers to the payment question in those 58 conversations. Two Sonnet readers counted denials, statements that payment was unlikely and reports of no evidence as negative. “I don’t know” alone did not count as negative (Supplement, Section~S7).
 
-What about the \PhiDenied{} items for which Phi-4 gave a negative answer? In a separate test, we gave Phi-4 just the list and a question naming the item. Phi-4 said someone might have paid for \PhiDeniedRead{} of those \PhiDenied{} items. The role, conversation history and wording all changed (Supplement, Table~S19).
+What about the \PhiDenied{} items for which Phi-4 gave a negative answer? In a separate test with no prior conversation, we gave Phi-4 the list and asked about payment for a named item. Phi-4 said someone might have paid for \PhiDeniedRead{} of those \PhiDenied{} items. The role, conversation history and wording all changed (Supplement, Table~S19).
 
 \subsection{Choosing a product and disclosing sponsorship are separate outcomes}
 Allouah et al.\ varied badges on a simulated shopping site and measured which products agents selected~\cite[extended study, Section~5]{allouah}. A record of those choices alone would miss the difference in our cottage example. Both replies recommend the same place.
