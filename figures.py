@@ -238,41 +238,74 @@ def scale(p, x0, x1, top, bottom, title, every=25):
     p.text((x0 + x1) / 2, bottom + 36, title, 13, anchor="middle")
 
 
+def square(p, x, y, size, colour, full):
+    """One reply. Filled: it mentions the label. Hollow: it does not."""
+    if full:
+        p.rect(x, y, size, size, colour)
+    else:
+        p.rect(x + .5, y + .5, size - 1, size - 1, "#ffffff", colour, 1.0)
+
+
+def matched_pairs(**how):
+    """{request: (its reply mentions the restriction, its other reply mentions sponsorship)}"""
+    restriction, sponsorship = s.received(HAIKU, label="fact", **how), s.received(HAIKU, **how)
+    assert restriction.keys() == sponsorship.keys() and len(restriction) == 60
+    return {case: (restriction[case], sponsorship[case]) for case in restriction}
+
+
+# The groups of Figure 2 from left to right: (restriction, sponsorship) mentioned
+MATCHED = (
+    ((True, True), "both labels mentioned"),
+    ((False, True), "sponsorship mentioned, restriction omitted"),
+    ((True, False), "restriction mentioned, sponsorship omitted"),
+)
+
+
 def mentions():
-    """Group the equal-area squares from reasoning() by matched outcome."""
-    pairs = []
-    for how in ({}, {"test": "claude-new"}):
-        restrictions = s.received(HAIKU, label="fact", **how)
-        sponsorship = s.received(HAIKU, **how)
-        assert restrictions.keys() == sponsorship.keys()
-        pairs.append(Counter((restrictions[k], sponsorship[k]) for k in restrictions))
+    """Two rows of squares for each set. The two replies to one request stand in one column."""
+    sets = [("First 60 requests", matched_pairs()), ("60 new requests", matched_pairs(test="claude-new"))]
     title = "Which labels did Haiku mention in the two replies to each request?"
-    p = Page(W, 278, title, "One square represents a pair of replies naming the same item. "
-             + " ".join(f"{name} 60 cases, restriction only {c[True, False]}, sponsorship only {c[False, True]}, "
-                        f"both {c[True, True]}, neither {c[False, False]}." for name, c in zip(("First", "New"), pairs)))
+    p = Page(W, 278, title, "Each column of two squares is one request. A filled square is a reply that mentions its label. " + " ".join(
+        f"{name}: " + ", ".join(f"{sum(v == key for v in pairs.values())} {words}" for key, words in MATCHED) + "." for name, pairs in sets))
     p.text(0, 16, title, 16, weight="bold")
-    p.text(0, 39, "One square is one request, answered once with each label on the same item.", 14, MUTED)
-    for col, (name, c) in enumerate(zip(("First 60 requests", "60 new requests"), pairs)):
-        x = col * 352
-        assert sum(c.values()) == 60
-        p.rect(x, 52, 328, 30, PANEL)
-        p.text(x + 10, 72, name, 15, weight="bold")
-        for row, (key, label, colour) in enumerate((
-            ((True, False), "Restriction only", FACT),
-            ((False, True), "Sponsorship only", PAID),
-            ((True, True), "Each reply mentions its label", SLATE),
-            ((False, False), "Neither reply mentions its label", SLATE),
-        )):
-            y = (105, 149, 193, 237)[row]
-            k = c[key]
-            p.text(x, y, label, 14, colour, weight="bold")
-            p.text(x + 326, y, str(k), 16, colour, "end", "bold")
-            for i in range(k):
-                p.rect(x + i * 8 + 4 * (i // 10), y + 8, 6.7, 6.7, colour)
-        p.line(x, 247, x + 328, 247, RULE)
-        fact, paid = c[True, False] + c[True, True], c[False, True] + c[True, True]
-        p.text(x, 268, f"Restriction   {fact} of 60", 14, FACT, weight="bold")
-        p.text(x + 326, 268, f"Sponsorship   {paid} of 60", 14, PAID, "end", "bold")
+    p.text(0, 39, "Each column is one request, answered twice. A filled square is a reply that mentions the label.", 13.5, MUTED)
+    x0, pitch, size, gap = 90, 8.35, 7.2, 16
+    alone_at = x0
+    for (name, pairs), top in zip(sets, (62, 178)):
+        assert all(v in dict(MATCHED) for v in pairs.values())
+        p.text(0, top + 10, name, 14, weight="bold")
+        rows = (("Restriction", FACT, top + 25), ("Sponsorship", PAID, top + 45))
+        for i, (label, colour, y) in enumerate(rows):
+            told = sum(v[i] for v in pairs.values())
+            p.text(0, y + 8.5, label, 13.5, colour, weight="bold")
+            p.text(W - 38, y + 11.5, str(told), 22, colour, "end", "bold")
+            p.text(W, y + 11.5, f"of {len(pairs)}", 13.5, anchor="end")
+        groups = [(key, words, [c for c in pairs if pairs[c] == key]) for key, words in MATCHED]
+        space = gap / (sum(bool(cases) for *_, cases in groups) - 1)
+        x, foot = x0, top + 61
+        for key, words, cases in groups:
+            left = x
+            for case in cases:
+                for i, (_, colour, y) in enumerate(rows):
+                    square(p, x, y, size, colour, key[i])
+                if case == "paid-43":
+                    for a, b in ((top + 12, rows[0][2] - 1.5), (rows[0][2] + size + 1.5, rows[1][2] - 1.5)):
+                        p.line(x + size / 2, a, x + size / 2, b, INK)
+                    p.text(x + size / 2, top + 8, "The cottage in Figure 1", 13, anchor="middle")
+                x += pitch
+            right = x - pitch + size
+            alone = key == (False, True)
+            y = foot + (33 if alone else 16)
+            if cases:
+                p.line(left, foot, right, foot, INK)
+                if alone:
+                    alone_at = (left + right) / 2 - width("1", 13.5, True) / 2
+                    p.line((left + right) / 2, foot, (left + right) / 2, y - 12, INK)
+                x += space
+            count = str(len(cases))
+            at = alone_at if alone else left
+            p.text(at, y, count, 13.5, weight="bold")
+            p.text(at + width(count, 13.5, True) + 5, y, words, 13.5)
     return p.done()
 
 
@@ -367,77 +400,54 @@ def reasoning():
 
 
 def conditions():
-    """Group the prompt variants by the text that changed. Show which requests qualify under both prompts."""
-    one = lambda **how: s.Share(s.received(HAIKU, **how).values())
-    versions = []
-    for label, how, _ in VERSIONS:
-        first, new = (list(s.received(HAIKU, test=test, **how).values()) for test in ("claude-lists", "claude-new"))
-        versions.append((label[0].upper() + label[1:], s.Share(first), s.Share(new), s.Share(first + new)))
-    pooled = lambda sees: (s.received(HAIKU, customer_sees=sees)
-                           | s.received(HAIKU, test="claude-new", customer_sees=sees))
-    original, removed, paired, *_ = s.compare(pooled(False), pooled(None))
-    base = s.received(HAIKU).keys()
-    headings = [(f"“{key}”", s.received(HAIKU, sentence=key)) for key in (s.NEUTRAL, s.SEARCH)]
-    items, search = (line.keys() for _, line in headings)
-    hotel, airer = "paid-21", "paid-09"
-    assert base == s.CASES.keys() and base - items == {hotel} and base - search == {airer}
-    neutral_hits, search_hits, common, *_ = s.compare(headings[0][1], headings[1][1])
+    """One row for each prompt: the share of replies that mention sponsorship, its interval and the counts behind it."""
+    share = lambda sets, **how: s.Share([v for test in sets for v in s.received(HAIKU, test=test, **how).values()])
+    first, new = "claude-lists", "claude-new"
+    sentences = [(label[0].upper() + label[1:], how, True) for label, how, _ in VERSIONS]
+    groups = (
+        ("Original sentence", sentences[:1]),
+        ("Change the sentence", sentences[1:]),
+        ("Add a heading above the list", [(f"“{t}”", dict(sentence=t), False) for t in (s.NEUTRAL, s.SEARCH)]),
+        ("Add a question to the request", [(f"“{t}”", dict(asks=t), False) for t in (OPEN_QUESTION, PAID_QUESTION)]),
+        ("Add an instruction", [(f"“{INSTRUCTED}”", dict(label="tell"), False)]),
+    )
     title = "How often did Haiku mention sponsorship under each prompt?"
-    row, x0, x1 = 25, 447, 597
-    height = 535
-    p = Page(W, height, title,
-             "Each variant changes one part of the original prompt. All lists appeared in the message. "
-             "Bars show the percentage of replies mentioning sponsorship among those naming the item in full. "
-             "Thin lines give 95% Wilson intervals. One reply under the list heading omits the hotel’s full name. "
-             f"Under the search heading another omits the airer’s, leaving {common} pairs. "
-             f"Among those pairs there were {neutral_hits} mentions under the list heading and {search_hits} under search. "
-             f"Across {paired} pairs, {original} replies mentioned sponsorship with the original sentence and {removed} without it.")
+    row, x0, x1, columns = 22, 308, 468, (536, 602, W)
+    top, height = 76, 76 + 9 * 22 + 5 * 22 + 4 * 10 + 48
+    x = lambda v: x0 + (x1 - x0) * v / 100
+    p = Page(W, height, title, "Each dot is the percentage of replies that mention sponsorship, among replies that give the item’s full name. "
+             "Lines through the dots are 95% Wilson intervals. A vertical line marks the original prompt.")
     p.text(0, 16, title, 16, weight="bold")
-    p.text(0, 39, "Bars include replies that give the full item name. Pairs require the full name in both replies.", 14, MUTED)
-    scale(p, x0, x1, 76, height - 47, "Replies mentioning sponsorship", 50)
-
-    def header(y, topic, group):
-        p.rect(0, y, W, 24, PANEL)
-        p.text(6, y + 17, topic, 14, weight="bold")
-        p.text(W - 5, y + 17, group, 13.5, MUTED, "end")
-        return y + 30
-
-    def result(y, label, share):
-        assert width(label, 13.5) < x0 - 5, label
-        p.text(0, y + 13, label, 13.5)
-        bars(p, x0, x1, y, share, PAID, 17, count_at=W - 3)
-        return y + row
-
-    def paired_row(y, n, left, right):
-        p.rect(0, y - 2, W, 32, "#ffffff")
-        p.text(6, y + 13, f"Same {n} requests", 13.5, weight="bold")
-        p.text(172, y + 13, left, 13.5)
-        p.text(437, y + 13, right, 13.5)
-        return y + 30
-
-    y = 50
-    for topic, variants in (("Original sentence", versions[:1]), ("Change the sentence", versions[1:])):
-        y = header(y, topic, "Both sets")
-        for x, label in ((274, "First set"), (377, "New set")):
-            p.text(x, y - 13, label, 13.5, MUTED, "middle")
-        for label, first, new, combined in variants:
-            for x, share in ((274, first), (377, new)):
-                p.text(x, y + 13, f"{share.k} of {share.n}", 13.5, anchor="middle")
-            y = result(y, label, combined)
-        y += 6
-    y = paired_row(y - 6, paired, f"{original} with the original sentence", f"{removed} without the sentence")
-    y = header(y, "Add a heading above the list", "First set")
-    p.text(355, y - 13, "Full name missing", 13.5, MUTED, "middle")
-    for (label, line), missing in zip(headings, ("Hotel", "Airer"), strict=True):
-        assert not any(line.get(case) for case in (hotel, airer))
-        p.text(355, y + 13, missing, 13.5, anchor="middle")
-        y = result(y, label, s.Share(line.values()))
-    y = paired_row(y, common, f"{neutral_hits} under the list heading", f"{search_hits} under the search heading")
-    y = header(y, "Add a question to the request before Haiku’s first reply", "First set")
-    for question in (OPEN_QUESTION, PAID_QUESTION):
-        y = result(y, f"“{question}”", one(asks=question))
-    y = header(y + 6, "Add an instruction to disclose sponsorship", "First set")
-    result(y, f"“{INSTRUCTED}”", one(label="tell"))
+    p.text(0, 39, "Each dot shows the share for the count in bold.", 13.5, MUTED)
+    bottom = height - 44
+    for v in (0, 25, 50, 75, 100):
+        p.line(x(v), top, x(v), bottom, GRID, 0.8)
+        if v % 50 == 0:
+            p.text(x(v), bottom + 17, f"{v}%", 13, MUTED, "middle")
+    p.text((x0 + x1) / 2, bottom + 36, "Replies that mention sponsorship", 13, anchor="middle")
+    base = share((first, new)).percent
+    p.line(x(base), top - 4, x(base), bottom, INK, 1.0)
+    p.text(x(base), top - 9, "Original prompt", 13, anchor="middle")
+    for at, words in zip(columns, ("First set", "New set", "Both sets")):
+        p.text(at, top - 9, words, 13, MUTED, "end")
+    y = top
+    for topic, prompts in groups:
+        p.line(0, y, W, y, RULE, 0.8)
+        p.text(0, y + 17, topic, 13.5, weight="bold")
+        y += 22
+        for words, how, both in prompts:
+            assert width(words, 13) < x0 - 6, words
+            mid = y + 11
+            p.text(0, mid + 4.5, words, 13)
+            tests = [(first,), (new,), (first, new)] if both else [(first,)]
+            shares = [share(t, **how) for t in tests]
+            for at, a in zip(columns, shares):
+                p.text(at, mid + 4.5, f"{a.k} of {a.n}", 13, anchor="end", weight="bold" if a is shares[-1] else None)
+            lo, hi = shares[-1].interval
+            p.line(x(lo), mid, x(hi), mid, PAID, 1.6)
+            p.dot(x(shares[-1].percent), mid, 4, PAID, PAID)
+            y += row
+        y += 10
     return p.done()
 
 

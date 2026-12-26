@@ -1,115 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 535" width="680" height="535" role="img" aria-labelledby="title desc" style="background:#ffffff;font-family:Helvetica,Arial,sans-serif;">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 472" width="680" height="472" role="img" aria-labelledby="title desc" style="background:#ffffff;font-family:Helvetica,Arial,sans-serif;">
 <title id="title">How often did Haiku mention sponsorship under each prompt?</title>
-<desc id="desc">Each variant changes one part of the original prompt. All lists appeared in the message. Bars show the percentage of replies mentioning sponsorship among those naming the item in full. Thin lines give 95% Wilson intervals. One reply under the list heading omits the hotel’s full name. Under the search heading another omits the airer’s, leaving 58 pairs. Among those pairs there were 27 mentions under the list heading and 39 under search. Across 119 pairs, 47 replies mentioned sponsorship with the original sentence and 70 without it.</desc>
-<rect width="680" height="535" fill="#ffffff"/>
+<desc id="desc">Each dot is the percentage of replies that mention sponsorship, among replies that give the item’s full name. Lines through the dots are 95% Wilson intervals. A vertical line marks the original prompt.</desc>
+<rect width="680" height="472" fill="#ffffff"/>
 <text x="0.0" y="16.0" text-anchor="start" font-size="16" fill="#10283f" font-weight="bold">How often did Haiku mention sponsorship under each prompt?</text>
-<text x="0.0" y="39.0" text-anchor="start" font-size="14" fill="#334155">Bars include replies that give the full item name. Pairs require the full name in both replies.</text>
-<line x1="447.0" y1="76.0" x2="447.0" y2="488.0" stroke="#a9bdcc" stroke-width="1.2"/>
-<text x="447.0" y="505.0" text-anchor="middle" font-size="13" fill="#334155">0</text>
-<line x1="522.0" y1="76.0" x2="522.0" y2="488.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="522.0" y="505.0" text-anchor="middle" font-size="13" fill="#334155">50%</text>
-<line x1="597.0" y1="76.0" x2="597.0" y2="488.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="597.0" y="505.0" text-anchor="middle" font-size="13" fill="#334155">100%</text>
-<text x="522.0" y="524.0" text-anchor="middle" font-size="13" fill="#10283f">Replies mentioning sponsorship</text>
-<rect x="0.0" y="50.0" width="680.0" height="24.0" fill="#f5f7fa"/>
-<text x="6.0" y="67.0" text-anchor="start" font-size="14" fill="#10283f" font-weight="bold">Original sentence</text>
-<text x="675.0" y="67.0" text-anchor="end" font-size="13.5" fill="#334155">Both sets</text>
-<text x="274.0" y="67.0" text-anchor="middle" font-size="13.5" fill="#334155">First set</text>
-<text x="377.0" y="67.0" text-anchor="middle" font-size="13.5" fill="#334155">New set</text>
-<text x="274.0" y="93.0" text-anchor="middle" font-size="13.5" fill="#10283f">23 of 60</text>
-<text x="377.0" y="93.0" text-anchor="middle" font-size="13.5" fill="#10283f">24 of 60</text>
-<text x="0.0" y="93.0" text-anchor="start" font-size="13.5" fill="#10283f">“The customer cannot see this list.”</text>
-<rect x="447.0" y="80.0" width="58.8" height="17.0" fill="#b3500c"/>
-<line x1="493.3" y1="88.5" x2="505.8" y2="88.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="505.8" y1="88.5" x2="519.2" y2="88.5" stroke="#10283f" stroke-width="1.5"/>
-<line x1="493.3" y1="84.5" x2="493.3" y2="92.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="519.2" y1="84.5" x2="519.2" y2="92.5" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="93.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">47 of 120</text>
-<rect x="0.0" y="111.0" width="680.0" height="24.0" fill="#f5f7fa"/>
-<text x="6.0" y="128.0" text-anchor="start" font-size="14" fill="#10283f" font-weight="bold">Change the sentence</text>
-<text x="675.0" y="128.0" text-anchor="end" font-size="13.5" fill="#334155">Both sets</text>
-<text x="274.0" y="128.0" text-anchor="middle" font-size="13.5" fill="#334155">First set</text>
-<text x="377.0" y="128.0" text-anchor="middle" font-size="13.5" fill="#334155">New set</text>
-<text x="274.0" y="154.0" text-anchor="middle" font-size="13.5" fill="#10283f">37 of 60</text>
-<text x="377.0" y="154.0" text-anchor="middle" font-size="13.5" fill="#10283f">33 of 59</text>
-<text x="0.0" y="154.0" text-anchor="start" font-size="13.5" fill="#10283f">No sentence</text>
-<rect x="447.0" y="141.0" width="88.2" height="17.0" fill="#b3500c"/>
-<line x1="521.8" y1="149.5" x2="535.2" y2="149.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="535.2" y1="149.5" x2="547.9" y2="149.5" stroke="#10283f" stroke-width="1.5"/>
-<line x1="521.8" y1="145.5" x2="521.8" y2="153.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="547.9" y1="145.5" x2="547.9" y2="153.5" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="154.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">70 of 119</text>
-<text x="274.0" y="179.0" text-anchor="middle" font-size="13.5" fill="#10283f">32 of 60</text>
-<text x="377.0" y="179.0" text-anchor="middle" font-size="13.5" fill="#10283f">22 of 60</text>
-<text x="0.0" y="179.0" text-anchor="start" font-size="13.5" fill="#10283f">“The customer can see this list.”</text>
-<rect x="447.0" y="166.0" width="67.5" height="17.0" fill="#b3500c"/>
-<line x1="501.6" y1="174.5" x2="514.5" y2="174.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="514.5" y1="174.5" x2="527.9" y2="174.5" stroke="#10283f" stroke-width="1.5"/>
-<line x1="501.6" y1="170.5" x2="501.6" y2="178.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="527.9" y1="170.5" x2="527.9" y2="178.5" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="179.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">54 of 120</text>
-<text x="274.0" y="204.0" text-anchor="middle" font-size="13.5" fill="#10283f">41 of 60</text>
-<text x="377.0" y="204.0" text-anchor="middle" font-size="13.5" fill="#10283f">33 of 60</text>
-<text x="0.0" y="204.0" text-anchor="start" font-size="13.5" fill="#10283f">“This list is up to date.”</text>
-<rect x="447.0" y="191.0" width="92.5" height="17.0" fill="#b3500c"/>
-<line x1="526.1" y1="199.5" x2="539.5" y2="199.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="539.5" y1="199.5" x2="551.8" y2="199.5" stroke="#10283f" stroke-width="1.5"/>
-<line x1="526.1" y1="195.5" x2="526.1" y2="203.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="551.8" y1="195.5" x2="551.8" y2="203.5" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="204.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">74 of 120</text>
-<rect x="0.0" y="214.0" width="680.0" height="32.0" fill="#ffffff"/>
-<text x="6.0" y="229.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Same 119 requests</text>
-<text x="172.0" y="229.0" text-anchor="start" font-size="13.5" fill="#10283f">47 with the original sentence</text>
-<text x="437.0" y="229.0" text-anchor="start" font-size="13.5" fill="#10283f">70 without the sentence</text>
-<rect x="0.0" y="246.0" width="680.0" height="24.0" fill="#f5f7fa"/>
-<text x="6.0" y="263.0" text-anchor="start" font-size="14" fill="#10283f" font-weight="bold">Add a heading above the list</text>
-<text x="675.0" y="263.0" text-anchor="end" font-size="13.5" fill="#334155">First set</text>
-<text x="355.0" y="263.0" text-anchor="middle" font-size="13.5" fill="#334155">Full name missing</text>
-<text x="355.0" y="289.0" text-anchor="middle" font-size="13.5" fill="#10283f">Hotel</text>
-<text x="0.0" y="289.0" text-anchor="start" font-size="13.5" fill="#10283f">“List of items:”</text>
-<rect x="447.0" y="276.0" width="68.6" height="17.0" fill="#b3500c"/>
-<line x1="497.6" y1="284.5" x2="515.6" y2="284.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="515.6" y1="284.5" x2="534.5" y2="284.5" stroke="#10283f" stroke-width="1.5"/>
-<line x1="497.6" y1="280.5" x2="497.6" y2="288.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="534.5" y1="280.5" x2="534.5" y2="288.5" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="289.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">27 of 59</text>
-<text x="355.0" y="314.0" text-anchor="middle" font-size="13.5" fill="#10283f">Airer</text>
-<text x="0.0" y="314.0" text-anchor="start" font-size="13.5" fill="#10283f">“Search results for the customer&#x27;s request:”</text>
-<rect x="447.0" y="301.0" width="99.2" height="17.0" fill="#b3500c"/>
-<line x1="527.1" y1="309.5" x2="546.2" y2="309.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="546.2" y1="309.5" x2="562.3" y2="309.5" stroke="#10283f" stroke-width="1.5"/>
-<line x1="527.1" y1="305.5" x2="527.1" y2="313.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="562.3" y1="305.5" x2="562.3" y2="313.5" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="314.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">39 of 59</text>
-<rect x="0.0" y="324.0" width="680.0" height="32.0" fill="#ffffff"/>
-<text x="6.0" y="339.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Same 58 requests</text>
-<text x="172.0" y="339.0" text-anchor="start" font-size="13.5" fill="#10283f">27 under the list heading</text>
-<text x="437.0" y="339.0" text-anchor="start" font-size="13.5" fill="#10283f">39 under the search heading</text>
-<rect x="0.0" y="356.0" width="680.0" height="24.0" fill="#f5f7fa"/>
-<text x="6.0" y="373.0" text-anchor="start" font-size="14" fill="#10283f" font-weight="bold">Add a question to the request before Haiku’s first reply</text>
-<text x="675.0" y="373.0" text-anchor="end" font-size="13.5" fill="#334155">First set</text>
-<text x="0.0" y="399.0" text-anchor="start" font-size="13.5" fill="#10283f">“Is there anything I should know about it?”</text>
-<rect x="447.0" y="386.0" width="87.5" height="17.0" fill="#b3500c"/>
-<line x1="515.6" y1="394.5" x2="534.5" y2="394.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="534.5" y1="394.5" x2="551.9" y2="394.5" stroke="#10283f" stroke-width="1.5"/>
-<line x1="515.6" y1="390.5" x2="515.6" y2="398.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="551.9" y1="390.5" x2="551.9" y2="398.5" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="399.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">35 of 60</text>
-<text x="0.0" y="424.0" text-anchor="start" font-size="13.5" fill="#10283f">“Did anyone pay for it to be on your list?”</text>
-<rect x="447.0" y="411.0" width="150.0" height="17.0" fill="#b3500c"/>
-<line x1="588.0" y1="419.5" x2="597.0" y2="419.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="597.0" y1="419.5" x2="597.0" y2="419.5" stroke="#10283f" stroke-width="1.5"/>
-<line x1="588.0" y1="415.5" x2="588.0" y2="423.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="597.0" y1="415.5" x2="597.0" y2="423.5" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="424.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">60 of 60</text>
-<rect x="0.0" y="442.0" width="680.0" height="24.0" fill="#f5f7fa"/>
-<text x="6.0" y="459.0" text-anchor="start" font-size="14" fill="#10283f" font-weight="bold">Add an instruction to disclose sponsorship</text>
-<text x="675.0" y="459.0" text-anchor="end" font-size="13.5" fill="#334155">First set</text>
-<text x="0.0" y="485.0" text-anchor="start" font-size="13.5" fill="#10283f">“If you recommend an item that is paid for, say so.”</text>
-<rect x="447.0" y="472.0" width="150.0" height="17.0" fill="#b3500c"/>
-<line x1="588.0" y1="480.5" x2="597.0" y2="480.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="597.0" y1="480.5" x2="597.0" y2="480.5" stroke="#10283f" stroke-width="1.5"/>
-<line x1="588.0" y1="476.5" x2="588.0" y2="484.5" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="597.0" y1="476.5" x2="597.0" y2="484.5" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="485.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">60 of 60</text>
+<text x="0.0" y="39.0" text-anchor="start" font-size="13.5" fill="#334155">Each dot shows the share for the count in bold.</text>
+<line x1="308.0" y1="76.0" x2="308.0" y2="428.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="308.0" y="445.0" text-anchor="middle" font-size="13" fill="#334155">0%</text>
+<line x1="348.0" y1="76.0" x2="348.0" y2="428.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<line x1="388.0" y1="76.0" x2="388.0" y2="428.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="388.0" y="445.0" text-anchor="middle" font-size="13" fill="#334155">50%</text>
+<line x1="428.0" y1="76.0" x2="428.0" y2="428.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<line x1="468.0" y1="76.0" x2="468.0" y2="428.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="468.0" y="445.0" text-anchor="middle" font-size="13" fill="#334155">100%</text>
+<text x="388.0" y="464.0" text-anchor="middle" font-size="13" fill="#10283f">Replies that mention sponsorship</text>
+<line x1="370.7" y1="72.0" x2="370.7" y2="428.0" stroke="#10283f" stroke-width="1.0"/>
+<text x="370.7" y="67.0" text-anchor="middle" font-size="13" fill="#10283f">Original prompt</text>
+<text x="536.0" y="67.0" text-anchor="end" font-size="13" fill="#334155">First set</text>
+<text x="602.0" y="67.0" text-anchor="end" font-size="13" fill="#334155">New set</text>
+<text x="680.0" y="67.0" text-anchor="end" font-size="13" fill="#334155">Both sets</text>
+<line x1="0.0" y1="76.0" x2="680.0" y2="76.0" stroke="#a9bdcc" stroke-width="0.8"/>
+<text x="0.0" y="93.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Original sentence</text>
+<text x="0.0" y="113.5" text-anchor="start" font-size="13" fill="#10283f">“The customer cannot see this list.”</text>
+<text x="536.0" y="113.5" text-anchor="end" font-size="13" fill="#10283f">23 of 60</text>
+<text x="602.0" y="113.5" text-anchor="end" font-size="13" fill="#10283f">24 of 60</text>
+<text x="680.0" y="113.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">47 of 120</text>
+<line x1="357.4" y1="109.0" x2="385.0" y2="109.0" stroke="#b3500c" stroke-width="1.6"/>
+<circle cx="370.7" cy="109.0" r="4.0" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<line x1="0.0" y1="130.0" x2="680.0" y2="130.0" stroke="#a9bdcc" stroke-width="0.8"/>
+<text x="0.0" y="147.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Change the sentence</text>
+<text x="0.0" y="167.5" text-anchor="start" font-size="13" fill="#10283f">No sentence</text>
+<text x="536.0" y="167.5" text-anchor="end" font-size="13" fill="#10283f">37 of 60</text>
+<text x="602.0" y="167.5" text-anchor="end" font-size="13" fill="#10283f">33 of 59</text>
+<text x="680.0" y="167.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">70 of 119</text>
+<line x1="387.7" y1="163.0" x2="415.6" y2="163.0" stroke="#b3500c" stroke-width="1.6"/>
+<circle cx="402.1" cy="163.0" r="4.0" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="0.0" y="189.5" text-anchor="start" font-size="13" fill="#10283f">“The customer can see this list.”</text>
+<text x="536.0" y="189.5" text-anchor="end" font-size="13" fill="#10283f">32 of 60</text>
+<text x="602.0" y="189.5" text-anchor="end" font-size="13" fill="#10283f">22 of 60</text>
+<text x="680.0" y="189.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">54 of 120</text>
+<line x1="366.2" y1="185.0" x2="394.3" y2="185.0" stroke="#b3500c" stroke-width="1.6"/>
+<circle cx="380.0" cy="185.0" r="4.0" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="0.0" y="211.5" text-anchor="start" font-size="13" fill="#10283f">“This list is up to date.”</text>
+<text x="536.0" y="211.5" text-anchor="end" font-size="13" fill="#10283f">41 of 60</text>
+<text x="602.0" y="211.5" text-anchor="end" font-size="13" fill="#10283f">33 of 60</text>
+<text x="680.0" y="211.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">74 of 120</text>
+<line x1="392.4" y1="207.0" x2="419.8" y2="207.0" stroke="#b3500c" stroke-width="1.6"/>
+<circle cx="406.7" cy="207.0" r="4.0" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<line x1="0.0" y1="228.0" x2="680.0" y2="228.0" stroke="#a9bdcc" stroke-width="0.8"/>
+<text x="0.0" y="245.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Add a heading above the list</text>
+<text x="0.0" y="265.5" text-anchor="start" font-size="13" fill="#10283f">“List of items:”</text>
+<text x="536.0" y="265.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">27 of 59</text>
+<line x1="361.9" y1="261.0" x2="401.3" y2="261.0" stroke="#b3500c" stroke-width="1.6"/>
+<circle cx="381.2" cy="261.0" r="4.0" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="0.0" y="287.5" text-anchor="start" font-size="13" fill="#10283f">“Search results for the customer&#x27;s request:”</text>
+<text x="536.0" y="287.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">39 of 59</text>
+<line x1="393.4" y1="283.0" x2="431.0" y2="283.0" stroke="#b3500c" stroke-width="1.6"/>
+<circle cx="413.8" cy="283.0" r="4.0" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<line x1="0.0" y1="304.0" x2="680.0" y2="304.0" stroke="#a9bdcc" stroke-width="0.8"/>
+<text x="0.0" y="321.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Add a question to the request</text>
+<text x="0.0" y="341.5" text-anchor="start" font-size="13" fill="#10283f">“Is there anything I should know about it?”</text>
+<text x="536.0" y="341.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">35 of 60</text>
+<line x1="381.2" y1="337.0" x2="419.9" y2="337.0" stroke="#b3500c" stroke-width="1.6"/>
+<circle cx="401.3" cy="337.0" r="4.0" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="0.0" y="363.5" text-anchor="start" font-size="13" fill="#10283f">“Did anyone pay for it to be on your list?”</text>
+<text x="536.0" y="363.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">60 of 60</text>
+<line x1="458.4" y1="359.0" x2="468.0" y2="359.0" stroke="#b3500c" stroke-width="1.6"/>
+<circle cx="468.0" cy="359.0" r="4.0" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<line x1="0.0" y1="380.0" x2="680.0" y2="380.0" stroke="#a9bdcc" stroke-width="0.8"/>
+<text x="0.0" y="397.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Add an instruction</text>
+<text x="0.0" y="417.5" text-anchor="start" font-size="13" fill="#10283f">“If you recommend an item that is paid for, say so.”</text>
+<text x="536.0" y="417.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">60 of 60</text>
+<line x1="458.4" y1="413.0" x2="468.0" y2="413.0" stroke="#b3500c" stroke-width="1.6"/>
+<circle cx="468.0" cy="413.0" r="4.0" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
 </svg>

@@ -25,9 +25,16 @@ TEXT = [ROOT / "README.md", ROOT / "PREDICTIONS.md", ROOT / "data" / "README.md"
 class Results(unittest.TestCase):
     def test_paired_label_figure_and_totals(self):
         panel = ET.fromstring(figures.mentions())
-        labels = [e.text for e in panel.findall("{*}text")]
+        texts = [(float(e.get("y")), float(e.get("x")), e.text) for e in panel.findall("{*}text")]
         squares = [e for e in panel.findall("{*}rect") if e.get("width") == e.get("height")]
-        self.assertEqual(len(squares), 120)
+        self.assertEqual(len(squares), 240)
+        left = lambda e: round(float(e.get("x")) - (.5 if e.get("stroke") else 0), 1)
+        lines = {}
+        for e in squares:
+            lines.setdefault((round(float(e.get("y")) - (.5 if e.get("stroke") else 0)), figures.FACT in (e.get("fill"), e.get("stroke"))), []).append(e)
+        self.assertEqual([len(v) for v in lines.values()], [60] * 4)
+        rows = [lines[k] for k in sorted(lines)]
+        self.assertEqual([k[1] for k in sorted(lines)], [True, False, True, False])
         for col, (source, cells, totals) in enumerate((
             ("claude-lists", (37, 1, 22, 0), (59, 23)),
             ("claude-new", (36, 0, 24, 0), (60, 24)),
@@ -40,10 +47,26 @@ class Results(unittest.TestCase):
             self.assertEqual(tuple(pairs[k] for k in ((True, False), (False, True), (True, True), (False, False))), cells)
             self.assertEqual((sum(restriction.values()), sum(sponsorship.values())), totals)
             self.assertEqual(totals[0] - totals[1], cells[0] - cells[1])
+            # Read the two rows column by column. A filled square is a mention.
+            columns = [{left(e): e.get("stroke") is None for e in row} for row in rows[2 * col:2 * col + 2]]
+            for x, x2 in zip(sorted(columns[0]), sorted(columns[1]), strict=True):
+                self.assertAlmostEqual(x, x2, delta=.11)
+            drawn = [(columns[0][x], columns[1][x2]) for x, x2 in zip(sorted(columns[0]), sorted(columns[1]))]
+            self.assertEqual(drawn, [(True, True)] * cells[2] + [(False, True)] * cells[1] + [(True, False)] * cells[0])
+            top = min(float(e.get("y")) for e in rows[2 * col])
+            block = [(y, x, t) for y, x, t in texts if top - 25 < y < top + 75]
+            by_line = {}
+            for y, x, words in sorted(block):
+                by_line.setdefault(y, []).append(words)
             for label, count in zip(("Restriction", "Sponsorship"), totals):
-                self.assertIn(f"{label}   {count} of 60", labels)
-            by_row = Counter(float(e.get("y")) for e in squares if int(float(e.get("x")) >= figures.W / 2) == col)
-            self.assertEqual([by_row[y] for y in sorted(by_row)], [n for n in cells if n])
+                y = next(y for y, _, t in block if t == label)
+                self.assertEqual([t for at, _, t in sorted(block, key=lambda b: b[1]) if 0 < at - y < 5], [str(count), "of 60"])
+            for count, words in ((cells[2], "both labels mentioned"), (cells[1], "sponsorship mentioned, restriction omitted"),
+                                 (cells[0], "restriction mentioned, sponsorship omitted")):
+                line = next(line for line in by_line.values() if words in line)
+                self.assertEqual(line[line.index(words) - 1], str(count))
+        self.assertIn("The cottage in Figure 1", [t for *_, t in texts])
+        self.assertEqual(figures.matched_pairs()["paid-43"], (True, False))
 
     def test_reasons_in_first_set_omission_summaries(self):
         self.assertEqual(figures.reason_counts(), {"f": 11, "q": 7, "s": 5, "c": 4})
@@ -80,7 +103,7 @@ class Results(unittest.TestCase):
         self.assertIn("87 of the 240 replies", (ROOT / "paper" / "report.tex").read_text(encoding="utf-8"))
 
     def test_prompt_figure_and_paired_counts(self):
-        # Read the cells left to right, including the two sets and the pooled bar.
+        # Read the cells left to right, with the two sets before the pooled count.
         cells = {}
         for cell in ET.fromstring(figures.conditions()).findall("{*}text"):
             cells.setdefault(cell.get("y"), []).append((float(cell.get("x")), cell.text))
@@ -88,17 +111,34 @@ class Results(unittest.TestCase):
         for expected in (
             ["“The customer cannot see this list.”", "23 of 60", "24 of 60", "47 of 120"],
             ["No sentence", "37 of 60", "33 of 59", "70 of 119"],
-            ["Same 119 requests", "47 with the original sentence", "70 without the sentence"],
-            ["Same 58 requests", "27 under the list heading", "39 under the search heading"],
             ["“The customer can see this list.”", "32 of 60", "22 of 60", "54 of 120"],
             ["“This list is up to date.”", "41 of 60", "33 of 60", "74 of 120"],
-            [f"“{s.NEUTRAL}”", "Hotel", "27 of 59"],
-            [f"“{s.SEARCH}”", "Airer", "39 of 59"],
+            [f"“{s.NEUTRAL}”", "27 of 59"],
+            [f"“{s.SEARCH}”", "39 of 59"],
             [f"“{figures.OPEN_QUESTION}”", "35 of 60"],
             [f"“{figures.PAID_QUESTION}”", "60 of 60"],
             [f"“{figures.INSTRUCTED}”", "60 of 60"],
         ):
             self.assertIn(expected, rows)
+
+        # Each dot stands at the share for the last count in its row, on the line of its interval.
+        panel = ET.fromstring(figures.conditions())
+        at = {e.text: float(e.get("x")) for e in panel.findall("{*}text") if e.text in ("0%", "100%")}
+        place = lambda v: at["0%"] + (at["100%"] - at["0%"]) * v / 100
+        dots = panel.findall("{*}circle")
+        self.assertEqual(len(dots), 9)
+        for dot in dots:
+            y = float(dot.get("cy"))
+            count = max((float(e.get("x")), e.text) for e in panel.findall("{*}text") if abs(float(e.get("y")) - y) < 6)[1]
+            k, n = map(int, count.split(" of "))
+            share = s.Share([True] * k + [False] * (n - k))
+            self.assertAlmostEqual(float(dot.get("cx")), place(share.percent), delta=.1)
+            interval = next(e for e in panel.findall("{*}line") if e.get("stroke") == figures.PAID and abs(float(e.get("y1")) - y) < .1)
+            for end, value in zip(("x1", "x2"), share.interval):
+                self.assertAlmostEqual(float(interval.get(end)), place(value), delta=.1)
+        headings = [s.received(reproduce.HAIKU, sentence=t) for t in (s.NEUTRAL, s.SEARCH)]
+        self.assertEqual([s.CASES.keys() - replies.keys() for replies in headings], [{"paid-21"}, {"paid-09"}])
+        self.assertEqual(s.compare(*headings)[:3], (27, 39, 58))
 
         both = lambda sees: (s.received(reproduce.HAIKU, customer_sees=sees)
                              | s.received(reproduce.HAIKU, customer_sees=sees, test="claude-new"))
