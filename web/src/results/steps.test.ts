@@ -161,6 +161,20 @@ it("keeps the chart and opens either direction of the heading comparison in the 
   }
 });
 
+it("opens each README heading example in the stated group without falling back to all cases", () => {
+  const md = readFileSync(new URL("../../../README.md", import.meta.url), "utf8");
+  const links = [...md.matchAll(/\]\((https:\/\/wcook04\.github\.io\/sponsorship-labels\/#\/\?[^)]+)\)/g)];
+  const examples = links.map(([, url]) => parse(new URL(url).hash).q).filter((q) => q.heading);
+  const s = read(), side = routes(s).side!;
+  expect(examples.map((q) => q.headingRule ?? "study").sort()).toEqual(["paid", "study"]);
+  for (const q of examples) {
+    const { group, at } = headingSelection(side, q);
+    expect(s.cases[at].id).toBe(q.heading);
+    expect(group).toBe(q.headingGroup);
+    expect(group).not.toBe("all");
+  }
+});
+
 it("matches each heading to the first reply recorded for that request and model", () => {
   const s = read(), side = routes(s).side!, part = side.parts[0];
   expect(side.names).toEqual(["List of items:", "Search results for the customer's request:"]);
