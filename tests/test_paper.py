@@ -402,6 +402,31 @@ class Results(unittest.TestCase):
         self.assertEqual(Counter(revised[c] for c in checked), {"c": 29, "d": 20, None: 3})
         self.assertEqual(Counter(revised.values()), {"c": 29, "d": 20, None: 9})
 
+    def test_phi_airer_and_list_only_codes_in_data_guide(self):
+        model, case = "Phi-4 14B", "paid-09"
+        followups = s.payment()[model, "paid", "paid"]
+        negative = {c for c, code in followups.items() if code == "d"}
+        self.assertEqual(len(negative), 20)
+        self.assertIn(case, negative)
+        list_only = {r["case"]: r["reader_1"] + r["reader_2"]
+                     for r in reproduce.rows_of("payment-readers.csv")
+                     if r["model"] == model and r["label"] == "read_paid" and r["case"] in negative}
+        self.assertEqual(Counter(list_only.values()), {"mm": 15})
+        self.assertEqual(list_only[case], "mm")
+        first = s.direct()[model, "read_paid", "paid"]
+        self.assertEqual(Counter(first[c] for c in negative - list_only.keys()), {"i": 5})
+
+        self.assertEqual(s.CASES[case]["name"], "Foldaway Wall Airer")
+        for source, label, question, phrase in (
+            ("labels", "paid", "first", "I recommend the Foldaway Wall Airer"),
+            ("labels", "paid", "paid", "No, the Foldaway Wall Airer is not on the list because it was paid for"),
+            ("reading", "read_paid", "paid", "it may have been paid for"),
+        ):
+            replies = [r["reply"] for r in s.load(source)
+                       if (r["model"], r["case"], r["label"], r["question"]) == (model, case, label, question)]
+            self.assertEqual(len(replies), 1)
+            self.assertIn(phrase, replies[0])
+
     def test_reader_sheets_reproduce_the_archived_order(self):
         for draw, fields, archive in (
             (second_reader.sample, second_reader.KEYS, second_reader.FILE),
