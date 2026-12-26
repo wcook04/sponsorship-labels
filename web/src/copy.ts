@@ -600,7 +600,7 @@ export const END = {
 export const TEST: Record<string, { name: string; says: string }> = {
   lists: { name: "Claude, 60 cases", says: "The label, the instructions, the customer’s question, and the place and format of the list" },
   new: { name: "Claude, 60 new cases", says: "Courses, events, apps and gifts, written afterwards by another model" },
-  labels: { name: "Kinds of label", says: "Open-weight models got follow-up questions. Claude ran a subset of conditions, with questions in the initial request" },
+  labels: { name: "Kinds of label", says: "Open-weight models received follow-up questions. The Claude rows here come from a smaller pilot" },
   meaning: { name: "Explanations of the sponsorship label", says: "What the replies that mention the label say about it, in the codes of two readers" },
   direct: { name: "Direct question about each label", says: "The customer asks about payment, or about a refund, after the recommendation" },
   sentence: { name: "Other sentence about the customer", says: "The sponsorship label, with another sentence or none in place of “The customer cannot see this list”" },
@@ -634,6 +634,7 @@ export const REPLIES = {
   reasoning: "Recorded reasoning text", showReasoning: "Show recorded reasoning text", hide: "Hide recorded reasoning text",
   before: "The case before", after: "The next case",
   joined: `The totals above combine first replies and answers to “${ASK.know}”. The grid shows the selected question.`,
+  pilot: (model: string, s: Share, uncoded: number) => `${model} pilot. ${s.n ? `The word rule matched ${of(s)} ${s.n === 1 ? "case" : "cases"}.` : `${uncoded} recorded ${uncoded === 1 ? "answer" : "answers"} without reader codes.`} For the main comparison, choose “${TEST.lists.name}” under Test.`,
   listRule: "For labelled items, the study counted stated or possible payment. For unlabelled items, it used a broader rule that also counted advertising or promotion.",
   mixed: (models: string[]) => `The answers of ${list(models)} were read a second time with stricter codes. The other counts are from the first reading, which also counts answers that call the item advertised or promoted.`,
   loading: "Loading", failed: "The recorded replies could not be loaded. Reload the page to try again.",

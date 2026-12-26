@@ -8,7 +8,7 @@ import { promptOf } from "./prompt";
 import { describe, expect, it } from "vitest";
 import counts from "./counts.json";
 import type { Study } from "./load";
-import { AGAIN, summaryText, word } from "../copy";
+import { AGAIN, REPLIES, summaryText, TEST, word } from "../copy";
 import { directOf, type Asked } from "./direct";
 import { CONDITION } from "./facts";
 import { seesOf, wayId } from "./lists";
@@ -175,4 +175,18 @@ it("distinguishes disagreement about a decision from agreement that a summary gi
   expect(summaryText("W", "uu")).toContain("Neither saw a decision");
   expect(summaryText("N", "nn")).toContain("Neither Sonnet reader");
   expect(summaryText("N", "nl")).toContain("The other saw no discussion");
+});
+
+it("distinguishes the pilot replies in Kinds of label from the main Claude comparison", () => {
+  const model = "Claude Haiku 5.5";
+  expect(TEST.labels.says).toContain("pilot");
+  const pilot = REPLIES.pilot(model, mentioned(line("labels", model, "paid/know"), true), 0);
+  expect(pilot).toContain("5 of 9");
+  expect(pilot).toContain(`“${TEST.lists.name}” under Test`);
+  const uncoded = count(line("labels", model, "paid/paid"), "a");
+  expect(uncoded).toBe(4);
+  expect(REPLIES.pilot(model, { k: 0, n: 0 }, uncoded)).toContain("4 recorded answers without reader codes");
+  expect(mentioned(line("labels", model, "paid/first"))).toEqual({ k: 6, n: 24 });
+  expect(mentioned(line("labels", model, "paid/know"))).toEqual({ k: 5, n: 9 });
+  expect(mentioned(line("lists", model, `${CONDITION.paid}/first`))).toEqual({ k: 23, n: 60 });
 });

@@ -41,6 +41,7 @@ export function RepliesPage({ study, q }: { study: Study; q: Query }) {
         </div>
         <p className="replies__says" aria-live="polite">{open.length < all.length && !mixed ? FINDING.open : ""}{says}</p>
         {meaning && <p className="replies__note">{REPLIES.joined}</p>}
+        {v.test.id === "labels" && study.claude.includes(v.model) && <p className="replies__note">{REPLIES.pilot(v.model, share(codes(v.model)), count(codes(v.model), "a"))}</p>}
         {v.test.id === "reading" && <p className="replies__note">{REPLIES.listRule}</p>}
         {mixed && <p className="replies__note">{REPLIES.mixed(strict)}</p>}
         <Grid v={v} share={(m) => share(codes(m))} does={does} onPick={(model, at) => write(study, v, { model, at })} />
