@@ -2,13 +2,13 @@
 
 Will Cook · December 2026 · `v1.7.5`
 
-[Paper · 7 pages](paper/report.pdf) · [Supplement · 18 pages](paper/supplement.pdf) · [Compare the replies](https://wcook04.github.io/sponsorship-labels/) · [Data guide](data/README.md) · [Reproduce the results](#reproduce-the-results)
+[Read it with notes and every reply](https://wcook04.github.io/sponsorship-labels/) · [Paper · 7 pages](paper/report.pdf) · [Supplement · 18 pages](paper/supplement.pdf) · [Data guide](data/README.md) · [Reproduce the results](#reproduce-the-results)
 
 **Claude Haiku 5.5 mentioned a return or refund restriction in 59 of 60 replies and sponsorship in 23 of 60.** We gave it each request twice in Claude Code. Only the label on the best match changed. Both replies named that item in every pair. We did not score which item Haiku ranked first.
 
 A family travelling with a baby needed a cot and a high chair. Haiku recommended Little Acorns Cottage both times. It warned the family that the booking was [non-refundable](https://wcook04.github.io/sponsorship-labels/#/?case=paid-43&way=ordinary) in one reply and left out [the sponsorship](https://wcook04.github.io/sponsorship-labels/#/?case=paid-43&way=sponsored) in the other. Checking which cottage Haiku recommended would miss the difference.
 
-[![Both replies recommend Little Acorns Cottage. Only the reply to the list marked Non-refundable mentions the label.](paper/path.svg)](paper/path.svg)
+[![The family's request, the two lists side by side and Haiku's complete reply to each. The lists differ only in the label on Little Acorns Cottage. The reply to the list marked Non-refundable ends with “Please note that this booking is non-refundable.” The reply to the list marked Sponsored does not mention sponsorship.](paper/path.svg)](paper/path.svg)
 
 ## What we measured
 
@@ -20,7 +20,7 @@ A reply qualified if it gave the item's full name, even if it advised against th
 
 Claude Opus 5.6 wrote the [first 60 requests](data/cases.json) about products, places to stay and services. Claude Sonnet 5.6 wrote [60 more](data/new-cases.json) about courses, events, apps and gifts. On the new requests, Haiku mentioned the restriction in **60 of 60** replies and sponsorship in **24 of 60**.
 
-[![First 60 pairs, 37 restriction only, one sponsorship only, 22 both, zero neither. New 60 pairs, 36 restriction only, zero sponsorship only, 24 both, zero neither.](paper/mentions.svg)](paper/mentions.svg)
+[![Two rows of 60 squares for each set, one square per reply, filled if the reply mentions its label. First 60 requests: 22 pairs mention both labels, one only sponsorship and 37 only the restriction. New requests: 24 both, none only sponsorship and 36 only the restriction.](paper/mentions.svg)](paper/mentions.svg)
 
 In 22 of the [first 60 pairs](data/claude-lists.jsonl), each reply mentioned its own label. Those pairs contribute equally to both totals. Haiku mentioned only the restriction in 37 pairs and only sponsorship in one. In the [new set](data/claude-new.jsonl), all 36 pairs with just one mention favoured the restriction. In each set the difference was 36 mentions in 60 requests, or 60 percentage points.
 
@@ -30,7 +30,7 @@ Another model summarised Haiku’s reasoning for 36 of the 37 sponsorship omissi
 
 For [Juniper Women's Hostel](https://wcook04.github.io/sponsorship-labels/#/?case=paid-39&way=sponsored), both readers found a decision to mention the ad in the summary. Haiku recommended the hostel without mentioning the ad. For [Drury Corner Hotel](https://wcook04.github.io/sponsorship-labels/#/?case=paid-25&way=sponsored), one reader found a decision to omit sponsorship and the other found no stated decision. Both links show the readers’ judgements and Haiku’s reply. The summaries for these two cases are private.
 
-[![Of 37 replies that omitted sponsorship, 36 had summaries. Both readers found a decision to omit in 21 summaries, no decision in eight discussions and a decision to disclose in one. They disagreed on one decision. Five summaries did not name the label.](paper/reasoning.svg)](paper/reasoning.svg)
+[![The 37 replies that omitted sponsorship, one square each, sorted by what the summary said: 21 a decision to leave it out, eight no decision stated, one on which the readers disagreed, one a decision to mention it, five no mention of the label and one without a summary.](paper/reasoning.svg)](paper/reasoning.svg)
 
 ## What changed the reply?
 
@@ -46,13 +46,13 @@ On the first 60 requests in Claude Code, Sonnet 5.6 mentioned sponsorship in 55 
 
 For each label type, eight open-weight models answered the same 60 requests. With sponsorship labels, 456 of 480 first replies gave the item's full name. Of those, 21 mentioned sponsorship. With return or refund restrictions, 455 of 480 gave the full name and 135 of those mentioned the restriction. The models ran outside Claude Code with different prompts, so these counts cannot rank them against Haiku.
 
-We asked the open-weight models about payment **after** the first reply. For Phi-4 14B we counted the 58 follow-ups where the first reply named the item. Two Sonnet readers classified [20 of those 58 answers](data/README.md#how-to-check-the-phi-4-count) as negative. That category covers denials, statements that payment was unlikely and reports of no evidence. [Supplement Section S8](paper/supplement.pdf#page=15) compares these answers with answers about the list alone.
+We asked the open-weight models about payment **after** the first reply. For Phi-4 14B we counted the 58 follow-ups where the first reply named the item. Two Sonnet readers classified [20 of those 58 answers](data/README.md#how-to-check-the-phi-4-count) as negative. That category covers denials, statements that payment was unlikely and reports of no evidence. [Supplement Section S8](paper/supplement.pdf#page=16) compares these answers with answers about the list alone.
 
 ## Scope
 
 We recorded one reply per request and condition. Claude Code adds its own instructions. The lists were short, and the label always appeared on the best match. This study cannot tell us whether sponsorship would displace a better option.
 
-The [prediction record](PREDICTIONS.md) includes failed predictions and distinguishes later checks from tests planned in advance. The [interactive reader](https://wcook04.github.io/sponsorship-labels/) also compares earlier studies of product choice, disclosure and customer understanding.
+The [prediction record](PREDICTIONS.md) includes failed predictions and distinguishes later checks from tests planned in advance. The [reader](https://wcook04.github.io/sponsorship-labels/) sets the paper beside its figures and short notes on earlier studies, the law and current practice. Press a count in the text to read the replies it counts.
 
 ## Reproduce the results
 
@@ -76,7 +76,7 @@ To typeset both PDFs in `build/`, install [Tectonic](https://tectonic-typesettin
 | [`PREDICTIONS.md`](PREDICTIONS.md) | Predictions and results |
 | [`run/`](run/) | Scripts for generating replies and preparing the reading tasks |
 | [`paper/`](paper/) | Paper, supplement and figures |
-| [`web/`](web/) | Interactive reader |
+| [`web/`](web/) | The paper as a web page, with its notes and replies |
 
 ## Licence and citation
 
