@@ -39,3 +39,12 @@ it("takes readers from related studies to the corresponding recorded comparisons
   ]);
   for (const [, id] of links) expect(ids.filter((v) => v === id)).toHaveLength(1);
 });
+
+it("keeps recognition, payment and calls attached to different sources", () => {
+  const evidence = STUDIES.groups.flatMap((g) => g.all).filter((x) => x.question);
+  expect(evidence.map((x) => [x.question, x.to])).toEqual([
+    ["Did readers recognise the ad?", "https://doi.org/10.1080/00913367.2015.1115380"],
+    ["Did readers infer payment?", "https://doi.org/10.1080/02650487.2019.1575108"],
+    ["Did customers call?", "https://doi.org/10.1093/restud/rdz053"],
+  ]);
+});

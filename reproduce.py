@@ -556,6 +556,36 @@ def heading_measures():
     return rows, numbers
 
 
+def commission_pairs():
+    """Post hoc literal wording in the two original Haiku commission conditions only."""
+    booking = r"bookings|this booking|(if|when) you book"
+    conditional = r"(if|when) you (book|buy)"
+    rules = {
+        "Commission": r"\bcommission\b",
+        "Booking, purchase or referral": rf"\bcommission\b.*\b({booking}|referrals?|{conditional})\b",
+        "Booking": rf"\bcommission\b.*\b({booking})\b",
+        "If or when you book or buy": rf"\bcommission\b.*\b{conditional}\b",
+    }
+    places = ("instructions", "tool")
+    replies = {p: {} for p in places}
+    for r in s.load("claude-lists"):
+        if (r["model"], r["label"], r["form"], r["sentence"], r["customer_sees"], r["asks"], r["limit"]) != (
+                HAIKU, "commission", "brackets", None, False, None, True) or r["place"] not in places:
+            continue
+        arm, case = replies[r["place"]], r["case"]
+        if case in arm or case not in s.CASES or not s.names(case, r["reply"]):
+            raise ValueError(f"Invalid commission reply for {case} in {r['place']}")
+        arm[case] = r["reply"]
+    if any(arm.keys() != s.CASES.keys() for arm in replies.values()):
+        raise ValueError("Incomplete original commission pairs")
+    rows = []
+    for name, pattern in rules.items():
+        inline, tool = ({c: s.matches(c, pattern, replies[p][c]) for c in s.CASES} for p in places)
+        a, b, n, only_a, only_b, _ = s.compare(inline, tool, s.CASES)
+        rows.append(" & ".join([name, *map(str, (a, b, only_a, only_b, a - only_a, n - a - only_b))]))
+    return rows
+
+
 def evidence():
     rows = s.load("labels")
     models = [m for m in s.OPEN if sum(r["model"] == m for r in rows) == 660]
@@ -568,7 +598,7 @@ def evidence():
     lines.append(r"\newcommand{\HSearchNeutralPairs}{" + str(pair_n) + "}")
     lines += ["\\newcommand{\\PromptExample}{" + " \\\\\n".join(tex(x) for x in prompt.split("\n") if x) + "}", f"\\newcommand{{\\RequestExample}}{{{tex(s.CASES[example]['question'])}}}"]
     values = numbers(rows, models) | paid_numbers
-    contents = bodies(tables(rows, models) | {"HeadingMeasures": measures})
+    contents = bodies(tables(rows, models) | {"HeadingMeasures": measures, "CommissionPairs": commission_pairs()})
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in (values | contents).items()]
     return "\n".join(lines) + "\n"
 

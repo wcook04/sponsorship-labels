@@ -79,3 +79,11 @@
 .side__browse { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.5rem; margin-top: 0.7rem; }
 .side__examples { display: flex; flex-wrap: wrap; gap: 0 1rem; font-size: var(--fs-ui); }
 .side__examples button { text-align: left; }
+
+/* Match the expandable results and the bibliography, keeping different studies off the same axis. */
+.side__evidence { margin-top: 0.75rem; border-top: 1px solid var(--rule); }
+.side__evidence > summary { padding: 0.8rem 0; cursor: pointer; font: 500 1.25rem/1.3 var(--font-serif); }
+.side__evidence .studies__groups { line-height: 1.45; margin-top: 0.8rem; }
+.side__evidence h4 { padding-bottom: 0.45rem; border-bottom: 1px solid var(--rule-strong); font: 500 1.25rem/1.25 var(--font-serif); }
+.side__evidence h4 + p { margin: 0.55rem 0 0.3rem; }
+.side__evidence a { font-size: var(--fs-ui); }

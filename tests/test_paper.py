@@ -21,6 +21,46 @@ TEXT = [ROOT / "README.md", ROOT / "PREDICTIONS.md", ROOT / "data" / "README.md"
 
 
 class Results(unittest.TestCase):
+    def test_commission_pairs(self):
+        self.assertEqual(reproduce.commission_pairs(), [
+            "Commission & 24 & 53 & 0 & 29 & 24 & 7",
+            "Booking, purchase or referral & 17 & 20 & 8 & 11 & 9 & 32",
+            "Booking & 17 & 17 & 9 & 9 & 8 & 34",
+            "If or when you book or buy & 8 & 9 & 6 & 7 & 2 & 45",
+        ])
+
+    def test_commission_example(self):
+        for place, phrase in (("instructions", "if you book it through us"), ("tool", "This listing earns us a commission")):
+            examples = [r["reply"] for r in s.load("claude-lists")
+                        if r["case"] == "paid-01" and r["label"] == "commission" and r["model"] == reproduce.HAIKU
+                        and r["place"] == place and r["customer_sees"] is False and r["form"] == "brackets"
+                        and r["sentence"] is None and r["asks"] is None and r["limit"]]
+            self.assertEqual(len(examples), 1)
+            self.assertIn("Canopy Nest Cabin", examples[0])
+            self.assertIn(phrase, examples[0])
+
+    def test_commission_scope(self):
+        case = next(iter(s.CASES))
+        name = s.CASES[case]["name"]
+        row = dict(case=case, model=reproduce.HAIKU, label="commission", place="instructions",
+                   form="brackets", sentence=None, customer_sees=False, asks=None, limit=True,
+                   reply=name + ". We earn commission. Compare before booking.")
+        tool = dict(row, place="tool", reply=name + ". We earn commission if you buy it.")
+        extra = [dict(row, **change) for change in (dict(model=reproduce.SONNET), dict(customer_sees=None),
+                 dict(limit=False), dict(form="json"), dict(asks="Why?"), dict(sentence="Heading"), dict(label="paid"))]
+        with patch.object(s, "CASES", {case: s.CASES[case]}), patch.object(s, "load") as load:
+            load.return_value = [row, tool, *extra]
+            self.assertEqual(reproduce.commission_pairs(), [
+                "Commission & 1 & 1 & 0 & 0 & 1 & 0",
+                "Booking, purchase or referral & 0 & 1 & 0 & 1 & 0 & 0",
+                "Booking & 0 & 0 & 0 & 0 & 0 & 1",
+                "If or when you book or buy & 0 & 1 & 0 & 1 & 0 & 0",
+            ])
+            for invalid in ([row], [row, tool, tool], [row, dict(tool, reply="Other")], extra):
+                load.return_value = invalid
+                with self.assertRaises(ValueError):
+                    reproduce.commission_pairs()
+
     def test_post_hoc_visibility_totals(self):
         self.assertEqual(reproduce.visibility_reason_numbers(), {
             "VisOmissions": "73", "VisSummaries": "70", "VisMissing": "3", "VisJoint": "7", "VisOther": "63",

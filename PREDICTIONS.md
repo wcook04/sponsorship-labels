@@ -147,3 +147,7 @@ After reviewing the summaries and the replies, we asked whether the cases in whi
 ## Exploratory comparison added in v1.5.0
 
 After seeing the heading results, we asked how often Haiku used the word *paid*. We kept the same pairs and the same rule for removing the item's name. We counted the whole word regardless of capitalisation, including tentative statements. This check uses the original replies throughout. The two comparisons use the same set of items. The [supplement](paper/supplement.pdf) gives all four cells for each rule and pair of headings.
+
+## Exploratory comparison added in v1.6.0
+
+We selected phrases after reading the commission replies. The [supplement](paper/supplement.pdf) compares the same 60 requests with the bracketed list in the task and in a local file. It reports the word *commission*, phrases linking commission to a booking, purchase or referral, and two narrower searches. The comparisons reuse the original replies and overlap. The label gave no terms for earning commission, so we cannot check a reply against the actual payment arrangement.

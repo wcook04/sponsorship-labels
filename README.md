@@ -1,6 +1,6 @@
 # Sponsorship Disclosure in Language Model Recommendations
 
-Will Cook · December 2026 · `v1.5.0`
+Will Cook · December 2026 · `v1.6.0`
 
 [Read the paper](paper/report.pdf) · [Supplement](paper/supplement.pdf) · [Interactive reader](https://wcook04.github.io/sponsorship-labels/) · [Inspect the data](data/) · [Reproduce the results](#reproduce-the-results)
 

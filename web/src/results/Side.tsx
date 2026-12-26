@@ -10,7 +10,7 @@ import { promptOf, readingOf, toneOf } from "../study/prompt";
 import { homeOf, isRead, type Case, type Code, type Share } from "../study/score";
 import { answer, Bubble, Does, doing, Mark, Reply, Tag } from "../talk/parts";
 import { Bars } from "./Bars";
-import { StudyReturn } from "./Studies";
+import { CustomerEvidence, StudyReturn } from "./Studies";
 import "./side.css";
 
 /** Cases of one test, with the label and the letters of every version. */
@@ -150,6 +150,7 @@ export function Cards({ side, q }: { side: Side; q: Query }) {
           );
         })}
       </div>
+      {groups && <CustomerEvidence />}
     </section>
   );
 }

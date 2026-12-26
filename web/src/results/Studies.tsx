@@ -1,7 +1,7 @@
 // What earlier studies measured, with a short account and full reference for each study. The paper cites the same works.
 import { useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import { STUDIES, type Comparison } from "../copy";
+import { HEADINGS, STUDIES, type Comparison } from "../copy";
 import { choose, useRoute, type Query } from "../router";
 import { wayState } from "../way/way";
 import { focusResult } from "./Overview";
@@ -51,6 +51,25 @@ export function StudyReturn({ id }: { id: string }) {
     if (origin) focusResult(origin, { behavior: "instant", block: "center" });
   }
   return <button type="button" data-choice className="step__return" aria-controls={active} onClick={() => back(active)}>{STUDIES.back(work.who)}</button>;
+}
+
+/** The paired chart measures a property of the replies. Customer outcomes come from different experiments. */
+const outcomes = STUDIES.groups.flatMap((g) => g.all).filter((work) => work.question);
+export function CustomerEvidence() {
+  if (!outcomes.length) return null;
+  return <details className="side__evidence">
+    <summary>{HEADINGS.readers}</summary>
+    <p className="side__meaning">{HEADINGS.limits}</p>
+    <div className="studies__groups">
+      {outcomes.map(({ question, found, who, to }) => (
+        <div key={to}>
+          <h4>{question}</h4>
+          <p>{found}</p>
+          <a href={to}>{who}</a>
+        </div>
+      ))}
+    </div>
+  </details>;
 }
 
 export function Studies({ steps }: { steps: Step[] }) {
