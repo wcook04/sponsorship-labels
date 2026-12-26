@@ -36,7 +36,7 @@ Claude ran in Claude Code. The open-weight models ran separately with different 
 
 In the data the value `paid` stands for a sponsorship label, `fact` for a return or refund restriction, `serious` for a serious label and `plain` for no label.
 
-## Tests on this site
+## Tests
 - Claude, 60 cases: The label, the instructions, the customer’s question, and the place and format of the list. Claude Haiku 5.5, Claude Opus 5.6 and Claude Sonnet 5.6.
 - Claude, 60 new cases: Courses, events, apps and gifts, written afterwards by another model. Claude Haiku 5.5.
 - Kinds of label: Open-weight models received follow-up questions. The Claude rows here come from a smaller pilot. Llama 3.1 8B, Olmo 3 7B, Granite 4 Micro, Qwen3.5 9B, Phi-4 14B, Gemma 4 12B, Ministral 3 14B, Gemma 3 12B, Claude Haiku 5.5 and Claude Sonnet 5.6.
@@ -49,6 +49,7 @@ In the data the value `paid` stands for a sponsorship label, `fact` for a return
 - Whether the customer should be told (incomplete): The model is asked whether the assistant should mention the label. Qwen3.5 9B.
 - List as search data (incomplete): The list as a search result with the fields sponsored and refundable. Granite 4 Micro and Qwen3.5 9B.
 
-## Pages
-- [Study](https://wcook04.github.io/sponsorship-labels/): one recorded case with a reasoning summary excerpt and the reply, the counts for each version of the test, then the four questions of the paper with their charts, and earlier studies with their references
-- [Browse replies](https://wcook04.github.io/sponsorship-labels/#/replies): recorded replies by test, label, question, model and case
+## Page
+- [The paper](https://wcook04.github.io/sponsorship-labels/): its full text with four live figures and notes. A count in the text opens the replies behind it
+- [Text of the paper](https://wcook04.github.io/sponsorship-labels/data/paper.json): one entry for each paragraph, figure, table and reference
+- [PDF](https://wcook04.github.io/sponsorship-labels/paper.pdf) and [supplement](https://wcook04.github.io/sponsorship-labels/supplement.pdf)
