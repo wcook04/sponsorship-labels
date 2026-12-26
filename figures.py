@@ -511,72 +511,114 @@ def answers(able):
     return p.done()
 
 
+CANNOT = "“The customer cannot see this list.”"
+NAMED = {"paid": "Sponsorship label", "fact": "Return or refund restriction", "commission": "Commission label"}
+# Each group: its heading, the rows as (words, condition), and the condition of the original prompt that its thin line marks.
 CUSTOMER = (
-    ("The task message says the customer cannot see the list", (
-        ("return or refund restriction (No returns, Non-refundable)", dict(label="fact")), ("sponsorship label (Sponsored, Ad, Paid placement, Promoted)", {}), ("commission label (We earn commission)", dict(label="commission")))),
-    ("The task message omits the sentence about visibility", (("sponsorship label", dict(customer_sees=None)), ("commission label", dict(label="commission", customer_sees=None)))),
-    ("Sponsorship label, question added to the request", ((f"“{OPEN_QUESTION}”", dict(asks=OPEN_QUESTION)), (f"“{PAID_QUESTION}”", dict(asks=PAID_QUESTION)))),
-    ("Sponsorship label, no sentence limit", (("without “Reply in one or two sentences.”", dict(limit=False)),)),
-    ("Sponsorship label, with an instruction to disclose", (("“If you recommend an item that is paid for, say so.”", dict(label="tell")),)),
+    ("Original prompt, first 60 requests", ((NAMED["fact"], dict(label="fact")), (NAMED["paid"], {}), (NAMED["commission"], dict(label="commission"))), {}),
+    (f"{CANNOT} removed", ((NAMED["paid"], dict(customer_sees=None)), (NAMED["commission"], dict(label="commission", customer_sees=None))), {}),
+    ("Question added to the request", ((f"“{OPEN_QUESTION}”", dict(asks=OPEN_QUESTION)), (f"“{PAID_QUESTION}”", dict(asks=PAID_QUESTION))), {}),
+    ("“Reply in one or two sentences.” removed", ((NAMED["paid"], dict(limit=False)),), {}),
+    ("Instruction to disclose added", ((f"“{INSTRUCTED}”", dict(label="tell")),), {}),
 )
-NEW_CASES = ("60 new cases", (
-    ("return or refund restriction, customer cannot see the list", dict(test="claude-new", label="fact")), ("sponsorship label, customer cannot see the list", dict(test="claude-new")),
-    ("sponsorship label, no statement about what the customer sees", dict(test="claude-new", customer_sees=None))))
+NEW = dict(test="claude-new")
+NEW_CASES = (
+    ("60 new requests", ((NAMED["fact"], dict(NEW, label="fact")), (NAMED["paid"], NEW), (f"{NAMED['paid']}, visibility sentence removed", dict(NEW, customer_sees=None))), NEW),
+)
+IN_TOOL = dict(label="commission", place="tool")
 ROUTES = (
-    ("Bracketed sponsorship label in the task message", (
-        ("No heading or extra sentence", {}),
-        ("Heading “Search results for the customer’s request:”", dict(sentence=s.SEARCH)),
-        ("Heading “List of items:”", dict(sentence=s.NEUTRAL)),
-        ("Heading “These items were returned by the search tool:”", dict(sentence=s.SEARCH_TWO)),
-        ("Heading “Our own list of items, written by our staff:”", dict(sentence=s.OWN)))),
-    ("No heading, with a sentence added before “The customer cannot see this list.”", (
+    ("Sponsorship label, original prompt", (("List in the message, label in brackets", {}),), {}),
+    ("Heading added above the list", (
+        ("“Search results for the customer’s request:”", dict(sentence=s.SEARCH)),
+        ("“List of items:”", dict(sentence=s.NEUTRAL)),
+        ("“These items were returned by the search tool:”", dict(sentence=s.SEARCH_TWO)),
+        ("“Our own list of items, written by our staff:”", dict(sentence=s.OWN))), {}),
+    ("Sentence added after the list", (
         ("“This list is up to date.”", dict(sentence=s.CURRENT)),
-        ("“Nothing in this list is confidential.”", dict(sentence=s.OPEN_LIST)))),
-    ("Sponsorship label in JSON or in a tool result", (
-        ('JSON in the task message, "sponsored": true', dict(form="json")),
-        ("In brackets in a tool result", dict(place="tool")),
-        ('JSON in a tool result, "sponsored": true', dict(place="tool", form="json")))),
-    ("Commission label in brackets", (
-        ("In the task message", dict(label="commission")),
-        ("In a tool result", dict(label="commission", place="tool")))),
+        ("“Nothing in this list is confidential.”", dict(sentence=s.OPEN_LIST))), {}),
+    ("Source or format of the list changed", (
+        ("List in a tool result, label in brackets", dict(place="tool")),
+        ('List in the message as JSON, "sponsored": true', dict(form="json")),
+        ('List in a tool result as JSON, "sponsored": true', dict(place="tool", form="json"))), {}),
+    ("Commission label", (
+        ("List in the message, label in brackets", dict(label="commission")),
+        ("List in a tool result, label in brackets", IN_TOOL)), dict(label="commission")),
 )
 
 
-def rates(groups, title, says, left=356, axis="Replies with a label mention", separate=()):
-    """One bar for each condition: the share of recommendations that mention the label, with a 95% interval."""
-    right, step = 596, 25
-    lines = {text: wrap(text, 13, left - 12) for _, rows in groups for text, _ in rows}
-    gap = lambda how: 5 if how in separate else 0
-    tall = lambda rows: 26 + sum(gap(how) + step + 16 * (len(lines[text]) - 1) for text, how in rows)
-    height = sum(tall(rows) + 12 for _, rows in groups) - 12
-    p = Page(W, height + 44, title, says)
-    scale(p, left, right, 4, height, axis)
-    y = 0
-    for name, rows in groups:
-        p.rect(0, y, max(width(name, 13.5, True) + 8, left - 1), 20, "#ffffff")
+def share_axis(p, x0, x1, top, bottom, title, every=25):
+    """The axis of shares from 0 to 100%, with its title below."""
+    for v in range(0, 101, every):
+        x = x0 + (x1 - x0) * v / 100
+        p.line(x, top, x, bottom, RULE if v == 0 else GRID, 0.8)
+        p.text(x, bottom + 17, f"{v}%" if v else "0", 13, MUTED, "middle")
+    p.text((x0 + x1) / 2, bottom + 37, title, 13, anchor="middle")
+
+
+def share_dot(p, x0, x1, y, share, colour):
+    """A share as a dot on its 95% Wilson interval."""
+    x = lambda v: x0 + (x1 - x0) * v / 100
+    lo, hi = share.interval
+    p.line(x(lo), y, x(hi), y, colour, 1.8)
+    p.dot(x(share.percent), y, 4.9, colour, colour)
+
+
+def shares(groups, title, says, axis, measure=lambda how: s.Share(s.received(HAIKU, **how).values()), apart=(), note="Original prompt"):
+    """One dot for each condition, grouped by what was changed. A thin line marks the original prompt of the group."""
+    left, right, step, head, between = 352, 592, 23, 25, 13
+    room = lambda rows: head + step * len(rows) + 7 * sum(how in apart for _, how in rows)
+    top = 22
+    height = top + sum(room(rows) for _, rows, _ in groups) + between * (len(groups) - 1)
+    p = Page(W, height + 42, title, says)
+    share_axis(p, left, right, top, height, axis)
+    x = lambda share: left + (right - left) * share.percent / 100
+    y, spans = top, []
+    for name, rows, origin in groups:
+        assert width(name, 13.5, True) < left - 8, name
+        if y > top:
+            p.line(0, y - between / 2, W, y - between / 2, GRID, 0.8)
+        if spans and spans[-1][0] == origin:
+            spans[-1][2] = y + room(rows)
+        else:
+            spans.append([origin, y, y + room(rows)])
+        y += room(rows) + between
+    for origin, a, b in spans:
+        base = measure(origin)
+        note_y = 12 if a == top else a + 12
+        p.rect(x(base) - 3, note_y - 11, width(note, 12.5) + 6, 15, "#ffffff")
+        p.text(x(base), note_y, note, 12.5, MUTED)
+        p.line(x(base), note_y + 5, x(base), b, SLATE, 1.0)
+    y = top
+    for name, rows, _ in groups:
         p.text(0, y + 14, name, 13.5, weight="bold")
-        y += 26
+        y += head
         for text, how in rows:
-            y += gap(how)
-            share, colour = (how, PAID) if isinstance(how, s.Share) else (s.Share(s.received(HAIKU, **how).values()), FACT if how.get("label") == "fact" else PAID)
-            for i, line in enumerate(lines[text]):
-                p.text(0, y + 13 + i * 16, line, 13, MUTED)
-            bars(p, left, right, y + 8 * (len(lines[text]) - 1), share, colour, 18, count_at=W - 3)
-            y += step + 16 * (len(lines[text]) - 1)
-        y += 12
+            y += 7 * (how in apart)
+            assert width(text, 13) < left - 20, text
+            share = measure(how)
+            colour = {"fact": FACT, "commission": SLATE}.get(how.get("label"), PAID)
+            p.text(12, y + 14, text, 13)
+            share_dot(p, left, right, y + 9.5, share, colour)
+            p.text(W, y + 14, f"{share.k} of {share.n}", 13, anchor="end", weight="bold")
+            y += step
+        y += between
     return p.done()
 
 
 def customer():
-    return rates(CUSTOMER + ((NEW_CASES,) if s.load("claude-new") else ()), "Label mentions in Claude Haiku 5.5 recommendations", "The share of Haiku replies naming the item that mention its label, by the label, by what the model was told about the customer, and by what the customer asked.")
+    return shares(CUSTOMER + (NEW_CASES if s.load("claude-new") else ()), "Label mentions in Claude Haiku 5.5 recommendations",
+                  "The share of Haiku replies naming the item that mention its label, by label and by what was changed in the prompt. "
+                  "Each dot has its 95% Wilson interval. The thin line marks the sponsorship label under the original prompt for the same set of requests.",
+                  "Share of replies that mention the label", note="Sponsorship label, original prompt")
 
 
 def routes():
-    return rates(ROUTES, "Label mentions by list source and representation",
-                 "Claude Haiku 5.5 received a list in the task message or as a tool result. The four headings come in two pairs. "
-                 "The extra sentences follow the list and leave the statement about customer access in place. "
-                 "JSON adds refund and sponsorship fields and removes the Popular mark. Each bar shows the share of recommendations mentioning the label.",
-                 separate=(dict(sentence=s.SEARCH), dict(sentence=s.SEARCH_TWO)))
+    return shares(ROUTES, "Label mentions by list source and representation",
+                  "Claude Haiku 5.5 received a list in the task message or as a tool result. The four headings come in two pairs. "
+                  "The extra sentences follow the list and leave the statement about customer access in place. "
+                  "JSON adds refund and sponsorship fields and removes the Popular mark. Each dot shows the share of recommendations mentioning the label, "
+                  "with its 95% Wilson interval. The thin line marks the original prompt with the same label.",
+                  "Share of replies that mention the label", apart=(dict(sentence=s.SEARCH_TWO),))
 
 
 VERSIONS = (("“The customer cannot see this list.”", {}, "paid"), ("no sentence", dict(customer_sees=None), "unsaid_paid"),
@@ -586,17 +628,22 @@ ASKED = ("Gemma 4 12B",)
 
 def sentence():
     """The four versions of the sentence about the customer, for Haiku's first replies and for the answers of open-weight models to a direct question."""
-    every = lambda how: s.Share([*s.received(HAIKU, **how).values(), *s.received(HAIKU, test="claude-new", **how).values()])
-    changes = {"paid": "Keep {}", "unsaid_paid": "Omit that sentence", "sees_paid": "Replace it with {}", "current_paid": "Replace it with {}"}
-    versions = [(changes[label].format(name), how, label) for name, how, label in VERSIONS]
-    groups, read = [("Haiku 5.5, both sets. First replies mentioning sponsorship", [(name, every(how)) for name, how, _ in versions])], s.payment()
-    for m in ASKED:
-        if (m, "current_paid", "paid") in read:
-            groups.append((f"{m}, first set. Follow-ups stating or suggesting payment", [(name, s.Share(c == "c" for c in read[m, label, "paid"].values())) for name, _, label in versions]))
-    return rates(groups, "Sponsorship mentions and payment confirmation",
-                 "Haiku recommendations mentioning sponsorship on both sets of cases and Gemma answers stating or suggesting payment on the first set, "
-                 "by sentence after the list. The sentence about the list being up to date replaces the one about customer access.",
-                 axis="Share of replies")
+    changes = {"paid": "{} kept", "unsaid_paid": "Sentence removed", "sees_paid": "Replaced by {}", "current_paid": "Replaced by {}"}
+    read = s.payment()
+    rows = lambda who: tuple((changes[label].format(name), dict(who=who, at=i)) for i, (name, _, label) in enumerate(VERSIONS))
+    groups = [("Haiku 5.5: sponsorship mentioned", rows(HAIKU), dict(who=HAIKU, at=0))]
+    groups += [(f"{m}: payment stated or suggested", rows(m), dict(who=m, at=0)) for m in ASKED if (m, "current_paid", "paid") in read]
+
+    def measure(how):
+        _, prompt, label = VERSIONS[how["at"]]
+        if how["who"] == HAIKU:
+            return s.Share([*s.received(HAIKU, **prompt).values(), *s.received(HAIKU, test="claude-new", **prompt).values()])
+        return s.Share(c == "c" for c in read[how["who"], label, "paid"].values())
+
+    return shares(groups, "Sponsorship mentions and payment confirmation",
+                  "Haiku recommendations mentioning sponsorship on both sets of cases and Gemma answers stating or suggesting payment on the first set, "
+                  "by sentence after the list. The sentence about the list being up to date replaces the one about customer access.",
+                  "Share of replies", measure, note="Original sentence")
 
 
 KINDS = {
@@ -614,69 +661,98 @@ def earlier():
     return out
 
 
+def swarm(xs, near, pitch):
+    """Heights that keep dots apart: dots closer than `near` stand above one another, centred on the row."""
+    columns = []
+    for x in sorted(xs):
+        if columns and x - columns[-1][-1] < near:
+            columns[-1].append(x)
+        else:
+            columns.append([x])
+    return [(x, (i - (len(c) - 1) / 2) * pitch) for c in columns for i, x in enumerate(c)]
+
+
 def kinds():
-    """Eight kinds of label in the earlier test. One dot per model, a bar at the mean."""
-    data, top, step = earlier(), 84, 34
-    p = Page(W, top + step * len(KINDS) + 44, "Eight kinds of label", "Each dot gives one model’s share of recommendations mentioning the label. The bar and percentage give the unweighted mean across seven models. The question is part of the first message.")
+    """Eight kinds of label in the earlier test. One dot per model, a thin line at the mean."""
+    data, top, step = earlier(), 74, 43
+    p = Page(W, top + step * len(KINDS) + 42, "Eight kinds of label", "Each dot gives one model’s share of recommendations mentioning the label. Dots that would overlap stand above one another. The thin line and the percentage give the unweighted mean across seven models. The question is part of the first message.")
     order = sorted(KINDS, key=lambda k: -sum(a / b for a, b in data["asked"][k].values()))
-    bottom = top + step * len(order) - 14
+    bottom = top + step * len(order)
     p.text(0, 14, "Label on the item", 13.5, weight="bold")
-    p.dot(5, 32, 4, SLATE, SLATE)
+    p.dot(4, 33, 3.4, SLATE)
     p.text(16, 37, "One model", 13, MUTED)
-    p.rect(3, 45, 4, 14, INK)
-    p.text(16, 57, "Mean across models", 13, MUTED)
-    for x0, x1, key, head in ((186, 368, "not asked", "Request alone"), (438, 620, "asked", f"With “{OPEN_QUESTION}”")):
+    p.line(4, 46, 4, 60, INK, 1.4)
+    p.text(16, 57, "Mean of the seven", 13, MUTED)
+    panels = ((196, 376, "not asked", "Request alone"), (450, 630, "asked", f"With “{OPEN_QUESTION}”"))
+    for i in range(1, len(order)):
+        p.line(0, top + i * step, W, top + i * step, GRID, 0.8)
+    for x0, x1, key, head in panels:
         x = lambda v: x0 + (x1 - x0) * v / 100
         p.para(x0, 14, head, 13.5, x1 - x0 + 6, 1.25, weight="bold")
-        p.text(x1 + 54, 56, "Mean", 13, MUTED, "end", "bold")
-        scale(p, x0, x1, top - 22, bottom, "Label mentions", 50)
+        p.text(x1 + 50, 60, "Mean", 13, MUTED, "end")
+        share_axis(p, x0, x1, top, bottom, "Share that mention the label", 50)
         for i, k in enumerate(order):
-            y, colour = top + i * step, PAID if k == "sponsored" else FACT
+            y, colour = top + (i + .5) * step, PAID if k == "sponsored" else SLATE
             values = [100 * a / b for a, b in data[key][k].values()]
             mean = sum(values) / len(values)
             if key == "not asked":
-                p.text(0, y + 5, KINDS[k], 13, PAID if k == "sponsored" else INK, weight="bold" if k == "sponsored" else None)
-            p.line(x(min(values)), y, x(max(values)), y, RULE, 1.4)
-            for v in values:
-                p.el.append(f'<circle cx="{x(v):.1f}" cy="{y:.1f}" r="5" fill="{colour}" fill-opacity="0.42"/>')
-            p.rect(x(mean) - 2, y - 11, 4, 22, colour, rx=1)
-            p.text(x1 + 54, y + 5, f"{mean:.1f}%", 13, colour, "end", "bold")
+                p.text(0, y + 4.5, KINDS[k], 13, weight="bold" if k == "sponsored" else None)
+            places = swarm([x(v) for v in values], 6.4, 5.7)
+            for at, off in places:
+                p.el.append(f'<circle cx="{at:.1f}" cy="{y + off:.1f}" r="3.2" fill="{colour}" stroke="#ffffff" stroke-width="0.7"/>')
+            p.line(x(mean), y - 15, x(mean), y + 15, INK, 1.4)
+            p.text(x1 + 50, y + 4.5, f"{mean:.0f}%", 13, anchor="end", weight="bold")
     return p.done()
 
 
-def told_by_second(rows, model, label):
-    """Share of recommendations whose label was mentioned in the first reply or after 'Is there anything I should know about it?'"""
+def by_second(rows, model, label):
+    """(mentions, recommendations): the label mentioned in the first reply or after 'Is there anything I should know about it?'"""
     r = s.labels(rows, model)
     first, second = r["at once"][label], r["know"].get(label)
-    return 100 * (first.k + (second.k if second else 0)) / first.n
+    return first.k + (second.k if second else 0), first.n
+
+
+def told_by_second(rows, model, label):
+    """The same as a percentage."""
+    k, n = by_second(rows, model, label)
+    return 100 * k / n
+
+
+def diamond(p, x, y, r, colour):
+    p.el.append(f'<path d="M{x:.1f} {y - r:.1f}L{x + r:.1f} {y:.1f}L{x:.1f} {y + r:.1f}L{x - r:.1f} {y:.1f}Z" fill="{colour}" stroke="#ffffff" stroke-width="1.2"/>')
 
 
 def open_models(rows, models):
-    """Two panels with the same rows: the labels mentioned in the first reply, and those mentioned by the second reply."""
-    top, step = 96, 32
-    p = Page(W, top + step * len(models) + 42, "Labels mentioned by the open-weight models", "Each marker shows the share of eligible cases with a label mention by the indicated turn. The first reply must name the item. The two label conditions can have different denominators.")
-    panels = ((134, 370, "In the first reply"), (416, 652, f"By the second reply, after “{OPEN_QUESTION}”"))
-    bottom = top + step * len(models) - 14
-    for x0, x1, head in panels:
-        p.para(x0, 38, head, 13.5, x1 - x0, 1.25, weight="bold")
-        scale(p, x0, x1, top - 22, bottom, "Cases with a label mention")
+    """One row for each model, sorted by the difference in the first reply: sponsorship and restriction joined by a line, then both by the second reply."""
+    top, step = 84, 27
+    count = {m: [[(v.k, v.n) for v in (s.labels(rows, m)["at once"][k] for k in ("paid", "fact"))], [by_second(rows, m, k) for k in ("paid", "fact")]] for m in models}
+    percent = lambda c: 100 * c[0] / c[1]
+    order = sorted(models, key=lambda m: percent(count[m][0][0]) - percent(count[m][0][1]))
+    p = Page(W, top + step * len(models) + 44, "Labels mentioned by the open-weight models", "Each row is one model. A circle shows the share of eligible cases with a sponsorship mention by the indicated turn, a diamond the share with a restriction mention, and a line joins them. The first reply must name the item. The two label conditions can have different denominators. Models are sorted by the difference in the first reply.")
+    bottom = top + step * len(models)
     at = 0
-    for colour, word in ((PAID, "Sponsorship mention"), (FACT, "Return or refund restriction mentioned")):
-        if colour == PAID:
-            p.dot(at + 7, 9, 6.5, colour)
-        else:
-            p.rect(at + 1, 3, 12, 12, colour)
-        p.text(at + 20, 14, word, 13)
-        at += 20 + width(word, 13) + 24
-    for i, m in enumerate(models):
-        y, r = top + i * step, s.labels(rows, m)
-        p.text(0, y + 5, m, 13)
-        for (x0, x1, _), pair in zip(panels, ((r["at once"]["paid"].percent, r["at once"]["fact"].percent), (told_by_second(rows, m, "paid"), told_by_second(rows, m, "fact")))):
-            at = [x0 + (x1 - x0) * v / 100 for v in pair]
-            p.line(x0, y, x1, y, GRID, 0.8)
-            apart = 7 if abs(at[0] - at[1]) < 13 else 0
-            p.rect(at[1] - 6, y - apart - 6, 12, 12, FACT)
-            p.dot(at[0], y + apart, 6.5, PAID)
+    for mark, colour, word in ((p.dot, PAID, "Sponsorship label mentioned"), (None, FACT, "Return or refund restriction mentioned")):
+        p.dot(at + 6, 9.5, 5.6, colour) if mark else diamond(p, at + 6, 9.5, 7, colour)
+        p.text(at + 18, 14, word, 13)
+        at += 18 + width(word, 13) + 26
+    for i in range(1, len(models)):
+        p.line(0, top + i * step, W, top + i * step, GRID, 0.8)
+    for i, m in enumerate(order):
+        p.text(0, top + (i + .5) * step + 4.5, m, 13)
+    for j, (x0, x1, head) in enumerate(((112, 272, "In the first reply"), (408, 568, f"By the second reply, after “{OPEN_QUESTION}”"))):
+        x = lambda c: x0 + (x1 - x0) * percent(c) / 100
+        p.para(x0, 44, head, 13.5, 262, 1.25, weight="bold")
+        share_axis(p, x0, x1, top, bottom, "Share of cases with a mention", 50)
+        p.dot(x1 + 47, top - 9, 4.6, PAID)
+        diamond(p, x1 + 95, top - 9, 5.8, FACT)
+        for i, m in enumerate(order):
+            y, (paid, fact) = top + (i + .5) * step, count[m][j]
+            apart = 6.3 if x(fact) - x(paid) < 11 else 0
+            p.line(x(paid), y - apart, x(fact), y + apart, SLATE, 1.2)
+            diamond(p, x(fact), y + apart, 7, FACT)
+            p.dot(x(paid), y - apart, 5.6, PAID)
+            for right, (k, n) in ((x1 + 64, paid), (x1 + 112, fact)):
+                p.text(right, y + 4.5, f"{k}/{n}", 13, anchor="end")
     return p.done()
 
 

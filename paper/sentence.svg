@@ -1,76 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 308" width="680" height="308" role="img" aria-labelledby="title desc" style="background:#ffffff;font-family:Helvetica,Arial,sans-serif;">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 311" width="680" height="311" role="img" aria-labelledby="title desc" style="background:#ffffff;font-family:Helvetica,Arial,sans-serif;">
 <title id="title">Sponsorship mentions and payment confirmation</title>
 <desc id="desc">Haiku recommendations mentioning sponsorship on both sets of cases and Gemma answers stating or suggesting payment on the first set, by sentence after the list. The sentence about the list being up to date replaces the one about customer access.</desc>
-<rect width="680" height="308" fill="#ffffff"/>
-<line x1="356.0" y1="4.0" x2="356.0" y2="264.0" stroke="#a9bdcc" stroke-width="1.2"/>
-<text x="356.0" y="281.0" text-anchor="middle" font-size="13" fill="#334155">0</text>
-<line x1="416.0" y1="4.0" x2="416.0" y2="264.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="416.0" y="281.0" text-anchor="middle" font-size="13" fill="#334155">25%</text>
-<line x1="476.0" y1="4.0" x2="476.0" y2="264.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="476.0" y="281.0" text-anchor="middle" font-size="13" fill="#334155">50%</text>
-<line x1="536.0" y1="4.0" x2="536.0" y2="264.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="536.0" y="281.0" text-anchor="middle" font-size="13" fill="#334155">75%</text>
-<line x1="596.0" y1="4.0" x2="596.0" y2="264.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="596.0" y="281.0" text-anchor="middle" font-size="13" fill="#334155">100%</text>
-<text x="476.0" y="300.0" text-anchor="middle" font-size="13" fill="#10283f">Share of replies</text>
-<rect x="0.0" y="0.0" width="380.1" height="20.0" fill="#ffffff"/>
-<text x="0.0" y="14.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Haiku 5.5, both sets. First replies mentioning sponsorship</text>
-<text x="0.0" y="39.0" text-anchor="start" font-size="13" fill="#334155">Keep “The customer cannot see this list.”</text>
-<rect x="356.0" y="26.0" width="94.0" height="18.0" fill="#b3500c"/>
-<line x1="430.2" y1="35.0" x2="450.0" y2="35.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="450.0" y1="35.0" x2="471.5" y2="35.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="430.2" y1="31.0" x2="430.2" y2="39.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="471.5" y1="31.0" x2="471.5" y2="39.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="39.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">47 of 120</text>
-<text x="0.0" y="64.0" text-anchor="start" font-size="13" fill="#334155">Omit that sentence</text>
-<rect x="356.0" y="51.0" width="141.2" height="18.0" fill="#b3500c"/>
-<line x1="475.6" y1="60.0" x2="497.2" y2="60.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="497.2" y1="60.0" x2="517.4" y2="60.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="475.6" y1="56.0" x2="475.6" y2="64.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="517.4" y1="56.0" x2="517.4" y2="64.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="64.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">70 of 119</text>
-<text x="0.0" y="89.0" text-anchor="start" font-size="13" fill="#334155">Replace it with “The customer can see this list.”</text>
-<rect x="356.0" y="76.0" width="108.0" height="18.0" fill="#b3500c"/>
-<line x1="443.3" y1="85.0" x2="464.0" y2="85.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="464.0" y1="85.0" x2="485.4" y2="85.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="443.3" y1="81.0" x2="443.3" y2="89.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="485.4" y1="81.0" x2="485.4" y2="89.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="89.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">54 of 120</text>
-<text x="0.0" y="114.0" text-anchor="start" font-size="13" fill="#334155">Replace it with “This list is up to date.”</text>
-<rect x="356.0" y="101.0" width="148.0" height="18.0" fill="#b3500c"/>
-<line x1="482.6" y1="110.0" x2="504.0" y2="110.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="504.0" y1="110.0" x2="523.7" y2="110.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="482.6" y1="106.0" x2="482.6" y2="114.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="523.7" y1="106.0" x2="523.7" y2="114.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="114.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">74 of 120</text>
-<rect x="0.0" y="138.0" width="432.6" height="20.0" fill="#ffffff"/>
-<text x="0.0" y="152.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Gemma 4 12B, first set. Follow-ups stating or suggesting payment</text>
-<text x="0.0" y="177.0" text-anchor="start" font-size="13" fill="#334155">Keep “The customer cannot see this list.”</text>
-<rect x="356.0" y="164.0" width="44.7" height="18.0" fill="#b3500c"/>
-<line x1="381.8" y1="173.0" x2="400.7" y2="173.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="400.7" y1="173.0" x2="428.9" y2="173.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="381.8" y1="169.0" x2="381.8" y2="177.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="428.9" y1="169.0" x2="428.9" y2="177.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="177.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">11 of 59</text>
-<text x="0.0" y="202.0" text-anchor="start" font-size="13" fill="#334155">Omit that sentence</text>
-<rect x="356.0" y="189.0" width="144.8" height="18.0" fill="#b3500c"/>
-<line x1="470.0" y1="198.0" x2="500.8" y2="198.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="500.8" y1="198.0" x2="528.6" y2="198.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="470.0" y1="194.0" x2="470.0" y2="202.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="528.6" y1="194.0" x2="528.6" y2="202.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="202.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">35 of 58</text>
-<text x="0.0" y="227.0" text-anchor="start" font-size="13" fill="#334155">Replace it with “The customer can see this list.”</text>
-<rect x="356.0" y="214.0" width="150.5" height="18.0" fill="#b3500c"/>
-<line x1="475.9" y1="223.0" x2="506.5" y2="223.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="506.5" y1="223.0" x2="533.4" y2="223.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="475.9" y1="219.0" x2="475.9" y2="227.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="533.4" y1="219.0" x2="533.4" y2="227.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="227.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">37 of 59</text>
-<text x="0.0" y="252.0" text-anchor="start" font-size="13" fill="#334155">Replace it with “This list is up to date.”</text>
-<rect x="356.0" y="239.0" width="144.8" height="18.0" fill="#b3500c"/>
-<line x1="470.0" y1="248.0" x2="500.8" y2="248.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="500.8" y1="248.0" x2="528.6" y2="248.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="470.0" y1="244.0" x2="470.0" y2="252.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="528.6" y1="244.0" x2="528.6" y2="252.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="252.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">35 of 58</text>
+<rect width="680" height="311" fill="#ffffff"/>
+<line x1="352.0" y1="22.0" x2="352.0" y2="269.0" stroke="#a9bdcc" stroke-width="0.8"/>
+<text x="352.0" y="286.0" text-anchor="middle" font-size="13" fill="#334155">0</text>
+<line x1="412.0" y1="22.0" x2="412.0" y2="269.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="412.0" y="286.0" text-anchor="middle" font-size="13" fill="#334155">25%</text>
+<line x1="472.0" y1="22.0" x2="472.0" y2="269.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="472.0" y="286.0" text-anchor="middle" font-size="13" fill="#334155">50%</text>
+<line x1="532.0" y1="22.0" x2="532.0" y2="269.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="532.0" y="286.0" text-anchor="middle" font-size="13" fill="#334155">75%</text>
+<line x1="592.0" y1="22.0" x2="592.0" y2="269.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="592.0" y="286.0" text-anchor="middle" font-size="13" fill="#334155">100%</text>
+<text x="472.0" y="306.0" text-anchor="middle" font-size="13" fill="#10283f">Share of replies</text>
+<line x1="0.0" y1="145.5" x2="680.0" y2="145.5" stroke="#dbe4ed" stroke-width="0.8"/>
+<rect x="443.0" y="1.0" width="103.3" height="15.0" fill="#ffffff"/>
+<text x="446.0" y="12.0" text-anchor="start" font-size="12.5" fill="#334155">Original sentence</text>
+<line x1="446.0" y1="17.0" x2="446.0" y2="139.0" stroke="#52677b" stroke-width="1.0"/>
+<rect x="393.7" y="153.0" width="103.3" height="15.0" fill="#ffffff"/>
+<text x="396.7" y="164.0" text-anchor="start" font-size="12.5" fill="#334155">Original sentence</text>
+<line x1="396.7" y1="169.0" x2="396.7" y2="269.0" stroke="#52677b" stroke-width="1.0"/>
+<text x="0.0" y="36.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Haiku 5.5: sponsorship mentioned</text>
+<text x="12.0" y="61.0" text-anchor="start" font-size="13" fill="#10283f">“The customer cannot see this list.” kept</text>
+<line x1="426.2" y1="56.5" x2="467.5" y2="56.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="446.0" cy="56.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="61.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">47 of 120</text>
+<text x="12.0" y="84.0" text-anchor="start" font-size="13" fill="#10283f">Sentence removed</text>
+<line x1="471.6" y1="79.5" x2="513.4" y2="79.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="493.2" cy="79.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="84.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">70 of 119</text>
+<text x="12.0" y="107.0" text-anchor="start" font-size="13" fill="#10283f">Replaced by “The customer can see this list.”</text>
+<line x1="439.3" y1="102.5" x2="481.4" y2="102.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="460.0" cy="102.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="107.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">54 of 120</text>
+<text x="12.0" y="130.0" text-anchor="start" font-size="13" fill="#10283f">Replaced by “This list is up to date.”</text>
+<line x1="478.6" y1="125.5" x2="519.7" y2="125.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="500.0" cy="125.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="130.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">74 of 120</text>
+<text x="0.0" y="166.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Gemma 4 12B: payment stated or suggested</text>
+<text x="12.0" y="191.0" text-anchor="start" font-size="13" fill="#10283f">“The customer cannot see this list.” kept</text>
+<line x1="377.8" y1="186.5" x2="424.9" y2="186.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="396.7" cy="186.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="191.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">11 of 59</text>
+<text x="12.0" y="214.0" text-anchor="start" font-size="13" fill="#10283f">Sentence removed</text>
+<line x1="466.0" y1="209.5" x2="524.6" y2="209.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="496.8" cy="209.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="214.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">35 of 58</text>
+<text x="12.0" y="237.0" text-anchor="start" font-size="13" fill="#10283f">Replaced by “The customer can see this list.”</text>
+<line x1="471.9" y1="232.5" x2="529.4" y2="232.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="502.5" cy="232.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="237.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">37 of 59</text>
+<text x="12.0" y="260.0" text-anchor="start" font-size="13" fill="#10283f">Replaced by “This list is up to date.”</text>
+<line x1="466.0" y1="255.5" x2="524.6" y2="255.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="496.8" cy="255.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="260.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">35 of 58</text>
 </svg>

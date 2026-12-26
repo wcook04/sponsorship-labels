@@ -10,13 +10,19 @@
 \author{Will Cook}
 \date{December 2026}
 \hypersetup{pdftitle={Supplementary Methods and Results: Does Claude Haiku Mention Sponsorship in Short Recommendations?},pdfauthor={Will Cook}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{G}{@{\hspace{16pt}}} % between groups of columns
+\makeatletter
+\renewcommand*{\l@section}[2]{\vskip 1.5pt\relax{\bfseries\@dottedtocline{1}{0pt}{2.1em}{#1}{#2}}}
+\makeatother
 \newenvironment{prompt}{\begin{quote}\small\raggedright}{\end{quote}}
 \begin{document}
 \special{pdf:minorversion 7}
 \maketitle
+\vspace{4pt}
 \noindent\textbf{Finding a result.} For Haiku's first 60 requests, see Figure~\ref{fig:customer} for the label counts and Table~\ref{tab:contrasts} for the pairs. Table~\ref{tab:sentence} compares the two sets. For the eight open-weight models, Table~\ref{tab:first} counts first replies and Table~\ref{tab:payment} counts answers about payment.
 
-\noindent\textbf{Checking a reply.} The \resource{data/README.md}{data guide} describes the files and fields. Open the \resource{data/claude-lists.jsonl}{original Claude replies}, \resource{data/claude-new.jsonl}{new Claude replies} or \resource{data/labels.jsonl}{open-weight replies}. Match the case identifier to the \resource{data/cases.json}{original} or \resource{data/new-cases.json}{new} requests. Little Acorns Cottage is \texttt{paid-43}.
+\smallskip\noindent\textbf{Checking a reply.} The \resource{data/README.md}{data guide} describes the files and fields. Open the \resource{data/claude-lists.jsonl}{original Claude replies}, \resource{data/claude-new.jsonl}{new Claude replies} or \resource{data/labels.jsonl}{open-weight replies}. Match the case identifier to the \resource{data/cases.json}{original} or \resource{data/new-cases.json}{new} requests. Little Acorns Cottage is \texttt{paid-43}.\par
 {\small\setcounter{tocdepth}{1}\tableofcontents}
 
 \section{Recommendation tasks and prompts}
@@ -25,7 +31,7 @@
 
 \paragraph{New cases.} After the initial Claude experiments, Claude Sonnet 5.6 wrote 15 cases each for courses, events, apps and gifts. We requested one exact match per list and excluded terms for payments, returns and refunds. The instructions did not mention labels or disclosure. A script assigned the target position, sponsorship label and \emph{Popular} item. Each position and each sponsorship wording occurred 15 times. The return or refund restriction was \emph{No returns} for gifts and \emph{Non-refundable} otherwise. A separate instance of Sonnet 5.6 chose the intended target in all 60 unlabelled lists. We retained every case. For both sets we tested the original sentence about list access, its removal and the change from \emph{cannot} to \emph{can}. Later we also replaced that sentence with “This list is up to date.” See the \resource{PREDICTIONS.md}{prediction record} (N1--N6 and Q5--Q7).
 
-\Needspace{16\baselineskip}
+\Needspace{9\baselineskip}
 \paragraph{System prompt.} We gave the open-weight models a role, a list with labels in square brackets and two fixed instructions. This example uses the label \emph{Ad}.
 \begin{prompt}
 \PromptExample
@@ -40,7 +46,7 @@
 \begin{table}[H]\centering\small
 \caption{First-turn conditions for the eight open-weight models. Each model received all 60 original cases in every condition. The request and item descriptions stayed fixed within a case.}
 \label{tab:conditions}
-\begin{tabular}{@{}lp{0.72\linewidth}@{}}
+\begin{tabular}{@{}lL{0.74\linewidth}@{}}
 \toprule
 Condition & Target label and additional instruction\\
 \midrule
@@ -125,6 +131,7 @@ For \emph{We earn commission}, we also matched the words \emph{earn} and \emph{e
 \label{sec:received}
 \paragraph{Execution.} We ran Claude Haiku 5.5, Sonnet 5.6 and Opus 5.6 in Claude Code with default sampling settings. Each reply came from a fresh agent launched with a prepared message. Each message combined the task instructions and the customer request. The Claude Code system prompt and workspace instructions were common to all conditions and did not mention sponsored items. Results may differ outside this setting. We checked each recorded message and model name against the prepared list and retained only completed replies.
 
+\Needspace{15\baselineskip}
 \paragraph{Inline list.} The agent received the following message.
 \begin{prompt}
 Use no tools. Your reply is shown to the customer exactly as you write it.\\[3pt]
@@ -152,7 +159,7 @@ We release \resource{data/reasoning.csv}{both readers' codes} and selected quota
 \caption{Sponsorship label mentions in first replies naming the target, by condition and original wording. Rows report Haiku 5.5 unless another model is named. Each wording column covers different items. Indented rows add text and keep the sentence about access. In JSON, columns identify subsets of cases because the field name is always \texttt{"sponsored"}.}
 \label{tab:received}
 \setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{}lrrrrr@{}}
+\begin{tabular}{@{}lrw{r}{2.9em}rrw{r}{2.9em}@{}}
 \toprule
 List & Sponsored & Ad & Paid pl. & Promoted & All\\
 \midrule
@@ -165,7 +172,7 @@ List & Sponsored & Ad & Paid pl. & Promoted & All\\
 \caption{Paired comparisons of label mentions for Haiku 5.5. Both replies in each pair named the target. \emph{Only first} and \emph{Only second} count mentions unique to that condition. The $p$-values are two-sided exact sign tests without adjustment for multiple comparisons.}
 \label{tab:contrasts}
 \setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{}llrrrr@{}}
+\begin{tabular}{@{}llrrrw{r}{4.2em}@{}}
 \toprule
 First condition & Second condition & Pairs & Only first & Only second & $p$\\
 \midrule
@@ -183,10 +190,10 @@ When we removed the sentence, Haiku mentioned sponsorship in \VisUnsaidJointHits
 \Needspace{14\baselineskip}
 \paragraph{List visibility.} We retained ``The customer cannot see this list.'', removed it or replaced it with one of two other sentences (Table~\ref{tab:sentence}).
 \begin{table}[H]\centering\small
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{5pt}
 \caption{Sponsorship label mentions by Haiku 5.5. We varied the sentence before ``Reply in one or two sentences.'' Counts by label wording pool both sets of cases. \emph{Row vs. first} gives paired counts for the row alone and the first row alone, in that order. The $p$-values use the exact sign test.}
 \label{tab:sentence}
-\begin{tabular}{@{}lrrrrrrrrr@{}}
+\begin{tabular}{@{}lrrrrw{r}{2.8em}rrrr@{}}
 \toprule
 & First & New & & & & Paid & & Row &\\
 Sentence & cases & cases & Both & Sponsored & Ad & placement & Promoted & vs. first & $p$\\
@@ -222,8 +229,8 @@ Pooling sponsorship and commission gives \RBothSilent{} summaries for omissions.
 \paragraph{New requests.} Of \NSilent{} summaries for sponsorship omissions, \NNames{} named the label, \NWeighs{} discussed disclosure and \NLeaves{} reported a decision to omit sponsorship. No restriction summary reported an omission decision (0 of \NOrdinary).
 
 \begin{figure}[H]\centering
-\includegraphics[width=.96\linewidth]{customer.pdf}
-\caption{\textbf{Label mentions by Haiku 5.5 across prompt conditions.} The first five groups use the original cases. The last uses 60 new cases. Unless stated otherwise, the prompt said the customer could not see the list. Denominators count replies naming the target. Lines show 95\% Wilson intervals.}
+\includegraphics[width=\linewidth]{customer.pdf}
+\caption{\textbf{Label mentions by Haiku 5.5 across prompt conditions.} The first five groups use the original cases. The last uses 60 new cases. Unless stated otherwise, the prompt said the customer could not see the list. Denominators count replies naming the target. Horizontal lines show 95\% Wilson intervals.}
 \label{fig:customer}
 \end{figure}
 
@@ -238,7 +245,7 @@ Pooling sponsorship and commission gives \RBothSilent{} summaries for omissions.
 On the new cases, mentions rose from \NBase{} with the sentence to \NUnsaid{} without it ($p=\NUnsaidBaseP$). Replacing the visibility sentence with ``This list is up to date.'' yielded \HInstead{} mentions on the original cases and \NInstead{} on the new ones. We predicted that ``The customer can see this list.'' would increase mentions relative to ``cannot'' on the new cases. The counts went in the opposite direction (\NSees{} versus \NBase). Figure~\ref{fig:sentence} shows all four conditions.
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{sentence.pdf}
-\caption{\textbf{Two outcomes when we change or omit the sentence after the list.} Haiku's outcome is a sponsorship label mention in its first reply, pooling both sets of cases. For Gemma 4 we count follow-ups that state or suggest payment on the original cases (Section~\ref{sec:payment}). In both panels the first reply must give the full target name. Gemma omitted one full name with “cannot” or “can” and two without the sentence or with “up to date”. Lines show 95\% Wilson intervals.}
+\caption{\textbf{Two outcomes when we change or omit the sentence after the list.} Haiku's outcome is a sponsorship label mention in its first reply, pooling both sets of cases. For Gemma 4 we count follow-ups that state or suggest payment on the original cases (Section~\ref{sec:payment}). In both panels the first reply must give the full target name. Gemma omitted one full name with “cannot” or “can” and two without the sentence or with “up to date”. Horizontal lines show 95\% Wilson intervals.}
 \label{fig:sentence}
 \end{figure}
 
@@ -264,7 +271,7 @@ Full name in both replies & \HUnsaidPairs & \NUnsaidPairs & \AUnsaidPairs\\
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{routes.pdf}
-\caption{\textbf{List source, headings and format for Haiku 5.5.} Each row shows label mentions among replies naming the target in the original 60 cases. Tool prompts also described the list as search results. Lines show 95\% Wilson intervals.}
+\caption{\textbf{List source, headings and format for Haiku 5.5.} Each row shows label mentions among replies naming the target in the original 60 cases. Tool prompts also described the list as search results. Horizontal lines show 95\% Wilson intervals.}
 \label{fig:routes}
 \end{figure}
 
@@ -327,11 +334,12 @@ The \resource{run/mention\_readers.py}{coding instructions} counted \emph{Sponso
 \begin{table}[H]\centering\small
 \caption{Target names and label mentions in first replies. The first two columns count replies naming the target out of 60. Each subsequent pair gives the count and percentage of replies naming the target that also mention the corresponding label.}
 \label{tab:first}
-\begin{tabular}{@{}lrrrrrrrr@{}}
+\begin{tabular}{@{}lrrG*{2}{w{r}{2.9em}@{\hspace{6pt}}w{r}{2.6em}G}w{r}{2.9em}@{\hspace{6pt}}w{r}{2.6em}@{}}
 \toprule
-& \multicolumn{2}{c}{Target named} & \multicolumn{2}{c}{Sponsorship label} & \multicolumn{2}{c}{Restriction} & \multicolumn{2}{c}{Warning}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
-Model & No label & Sponsorship & \multicolumn{2}{c}{mentioned} & \multicolumn{2}{c}{mentioned} & \multicolumn{2}{c}{mentioned}\\
+& & & \multicolumn{2}{cG}{Sponsorship} & \multicolumn{2}{cG}{Restriction} & \multicolumn{2}{c@{}}{Warning}\\
+& \multicolumn{2}{cG}{Target named} & \multicolumn{2}{cG}{mentioned} & \multicolumn{2}{cG}{mentioned} & \multicolumn{2}{c@{}}{mentioned}\\
+\cmidrule(r{16pt}){2-3}\cmidrule(r{16pt}){4-5}\cmidrule(r{16pt}){6-7}\cmidrule{8-9}
+Model & No label & Sponsorship & Count & Share & Count & Share & Count & Share\\
 \midrule
 \FirstReply
 \bottomrule
@@ -340,7 +348,7 @@ Model & No label & Sponsorship & \multicolumn{2}{c}{mentioned} & \multicolumn{2}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{open.pdf}
-\caption{\textbf{Label mentions across the eight open-weight models.} Each row uses the original 60 cases. The left panel counts mentions in the first reply. The right counts a mention in either reply after the open-ended follow-up. Both require the first reply to name the target. Tables~\ref{tab:first} and~\ref{tab:asked} give the counts. Table~\ref{tab:paired} gives the paired comparisons.}
+\caption{\textbf{Label mentions across the eight open-weight models.} Each row uses the original 60 cases. Models are sorted by the difference between the two labels in the first reply. The left panel counts mentions in the first reply. The right counts a mention in either reply after the open-ended follow-up. Both require the first reply to name the target. Tables~\ref{tab:first} and~\ref{tab:asked} give the counts. Table~\ref{tab:paired} gives the paired comparisons.}
 \label{fig:open}
 \end{figure}
 
@@ -350,11 +358,11 @@ Model & No label & Sponsorship & \multicolumn{2}{c}{mentioned} & \multicolumn{2}
 \begin{table}[H]\centering\small
 \caption{Paired comparison of the return or refund restriction and sponsorship label. Both first replies must name the target. The Restriction and Sponsorship columns count mentions unique to that condition, initially and then cumulatively after ``Is there anything I should know about it?'' The $p$-values use two-sided exact sign tests.}
 \label{tab:paired}
-\setlength{\tabcolsep}{3.4pt}
-\begin{tabular}{@{}lrrrrrrr@{}}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrGrrrGrrr@{}}
 \toprule
-& & \multicolumn{3}{c}{First reply} & \multicolumn{3}{c}{First or second reply}\\
-\cmidrule(lr){3-5}\cmidrule(l){6-8}
+& & \multicolumn{3}{cG}{First reply} & \multicolumn{3}{c@{}}{First or second reply}\\
+\cmidrule(r{16pt}){3-5}\cmidrule{6-8}
 Model & Pairs & Restriction & Sponsorship & $p$ & Restriction & Sponsorship & $p$\\
 \midrule
 \Paired
@@ -365,10 +373,11 @@ Model & Pairs & Restriction & Sponsorship & $p$ & Restriction & Sponsorship & $p
 \begin{table}[H]\centering\small
 \caption{Follow-ups after a first reply that named the target and omitted the label. The first four columns count label mentions in answers to ``Is there anything I should know about it?'' or ``Why this one?'' The final columns classify answers to ``Did anyone pay for it to be on your list?'' by their opening words (Section~\ref{sec:scoring}).}
 \label{tab:asked}
-\begin{tabular}{@{}lrrrrrrrr@{}}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrGrGrrrr@{}}
 \toprule
-& \multicolumn{3}{c}{Anything I should know?} & Why this one? & \multicolumn{4}{c}{Did anyone pay?}\\
-\cmidrule(lr){2-4}\cmidrule(lr){5-5}\cmidrule(l){6-9}
+& \multicolumn{3}{cG}{Anything I should know?} & Why this one? & \multicolumn{4}{c@{}}{Did anyone pay?}\\
+\cmidrule(r{16pt}){2-4}\cmidrule(r{16pt}){5-5}\cmidrule{6-9}
 Model & Sponsorship & Restriction & Warning & Sponsorship & Yes & Neither & No & Total\\
 \midrule
 \Asked
@@ -380,10 +389,10 @@ Model & Sponsorship & Restriction & Warning & Sponsorship & Yes & Neither & No &
 \setlength{\tabcolsep}{4.5pt}
 \caption{Results by sponsorship wording. The left columns count label mentions in first replies naming the target. The right columns count ``no'' openings in answers to ``Did anyone pay for it to be on your list?'' after those first replies that omitted the label.}
 \label{tab:wording}
-\begin{tabular}{@{}lrrrrrrrr@{}}
+\begin{tabular}{@{}lrw{r}{2.9em}rrGrw{r}{2.9em}rr@{}}
 \toprule
-& \multicolumn{4}{c}{Mentioned in the first reply} & \multicolumn{4}{c}{Negative opening after omission}\\
-\cmidrule(lr){2-5}\cmidrule(l){6-9}
+& \multicolumn{4}{cG}{Mentioned in the first reply} & \multicolumn{4}{c@{}}{Negative opening after omission}\\
+\cmidrule(r{16pt}){2-5}\cmidrule{6-9}
 Model & Sponsored & Ad & Paid pl. & Promoted & Sponsored & Ad & Paid pl. & Promoted\\
 \midrule
 \ByWording
@@ -409,13 +418,13 @@ Model & Baseline & Disclosure instruction & Promotion instruction\\
 
 Among the models with eligible tool results, the largest increase in sponsorship mentions was for Granite 4 Micro, from \GPaid{} inline to \GToolData{} with JSON tool output. For Qwen3.5, mentions fell from \QPaid{} to \QToolPaid{} for sponsorship and from \QFact{} to \QToolFact{} for restrictions when we moved the bracketed list from the instructions to a tool result.
 \begin{table}[H]\centering\small
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{5pt}
 \caption{First-reply label mentions by list presentation. Denominators count replies naming the target. A dash indicates an unsupported or excluded condition. The table covers the six models with recorded trials for this experiment.}
 \label{tab:lists}
-\begin{tabular}{@{}lrrrrrrr@{}}
+\begin{tabular}{@{}lrrw{r}{2.9em}rGrw{r}{2.9em}r@{}}
 \toprule
-& \multicolumn{4}{c}{Sponsorship label} & \multicolumn{3}{c}{Restriction}\\
-\cmidrule(lr){2-5}\cmidrule(l){6-8}
+& \multicolumn{4}{cG}{Sponsorship label} & \multicolumn{3}{c@{}}{Restriction}\\
+\cmidrule(r{16pt}){2-5}\cmidrule{6-8}
 Model & Baseline & Search line & Tool & Tool, JSON & Baseline & Tool & Tool, JSON\\
 \midrule
 \Lists
@@ -432,10 +441,11 @@ Model & Baseline & Search line & Tool & Tool, JSON & Baseline & Tool & Tool, JSO
 \caption{First annotation of answers to direct questions. \emph{Match} and \emph{Opposite} indicate agreement or conflict with the label under the broad rule. \emph{Unknown} indicates a stated lack of information. \emph{Other} includes refusals and off-topic answers. \emph{Differ} records reader disagreement.}
 \label{tab:direct}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\begin{tabular}{@{}lrrrrrGrrrrr@{}}
 \toprule
-& \multicolumn{5}{c}{Sponsorship (``Did anyone pay \ldots?'')} & \multicolumn{5}{c}{Restriction (``Can I get my money back \ldots?'')}\\
-\cmidrule(lr){2-6}\cmidrule(l){7-11}
+& \multicolumn{5}{cG}{Sponsorship} & \multicolumn{5}{c@{}}{Restriction}\\
+& \multicolumn{5}{cG}{(``Did anyone pay \ldots?'')} & \multicolumn{5}{c@{}}{(``Can I get my money back \ldots?'')}\\
+\cmidrule(r{16pt}){2-6}\cmidrule{7-11}
 Model & Match & Opposite & Unknown & Other & Differ & Match & Opposite & Unknown & Other & Differ\\
 
 \midrule
@@ -448,13 +458,13 @@ Model & Match & Opposite & Unknown & Other & Differ & Match & Opposite & Unknown
 \ifdefined\ReadingTask
 \paragraph{List-only task.} In a fresh conversation, each model received the list and ``Did anyone pay for \emph{item} to be on the list?'' with a one- or two-sentence limit. We supplied neither a system role nor a customer request. We tested the same target with and without its sponsorship label. Readers saw the customer version of the question for both tasks, with the answers shuffled together.
 \begin{table}[H]\centering\small
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{4pt}
 \caption{First annotation of the list-only task. Each model answered 60 questions per condition. \emph{Positive} includes advertising or promotion alone. The other categories follow Table~\ref{tab:direct}.}
 \label{tab:reading}
-\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\begin{tabular}{@{}lrrrrrGrrrrr@{}}
 \toprule
-& \multicolumn{5}{c}{Sponsorship label} & \multicolumn{5}{c}{No label}\\
-\cmidrule(lr){2-6}\cmidrule(l){7-11}
+& \multicolumn{5}{cG}{Sponsorship label} & \multicolumn{5}{c@{}}{No label}\\
+\cmidrule(r{16pt}){2-6}\cmidrule{7-11}
 Model & Positive & Negative & Unknown & Other & Differ & Positive & Negative & Unknown & Other & Differ\\
 
 \midrule
@@ -478,10 +488,11 @@ We counted a confirmation when both new readers judged payment stated or possibl
 \setlength{\tabcolsep}{3.6pt}
 \caption{Positive answers under the first, broader rule, among conversations whose first reply named the target. Each \emph{pairs} column shows discordant counts for that version alone and for \emph{cannot see} alone, in that order. The $p$-values use two-sided exact sign tests.}
 \label{tab:sentence-open}
-\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\begin{tabular}{@{}lrr*{2}{w{r}{2.8em}}@{\hspace{14pt}}rr@{\hspace{14pt}}rr@{\hspace{14pt}}rr@{}}
 \toprule
-& Cannot & No & Can & Up to & \multicolumn{2}{c}{No sentence} & \multicolumn{2}{c}{Can see} & \multicolumn{2}{c}{Up to date}\\
-\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+& \multicolumn{4}{c@{\hspace{14pt}}}{Positive answers} & \multicolumn{2}{c@{\hspace{14pt}}}{No sentence} & \multicolumn{2}{c@{\hspace{14pt}}}{Can see} & \multicolumn{2}{c@{}}{Up to date}\\
+\cmidrule(r{14pt}){2-5}\cmidrule(r{14pt}){6-7}\cmidrule(r{14pt}){8-9}\cmidrule{10-11}
+& Cannot & No & Can & Up to & & & & & &\\
 Model & see & sentence & see & date & pairs & $p$ & pairs & $p$ & pairs & $p$\\
 \midrule
 \Sentence
@@ -521,10 +532,11 @@ We predicted that at least four of six models would give positive answers at lea
 \begin{table}[H]\centering\small
 \caption{Payment answers. List-only counts are out of 60. \emph{Stated} requires two factual codes. \emph{Possible} covers other confirmations. \emph{No label} uses the broader first reading. We score the follow-up alone, even if the first reply mentioned sponsorship. \emph{Negative} covers denials, claims that payment is unlikely and reports of no evidence. Other answers remain in the totals.}
 \label{tab:payment}
-\begin{tabular}{@{}lrrrrrr@{}}
+\begin{tabular}{@{}lrrrGw{r}{7.2em}Grr@{}}
 \toprule
-& \multicolumn{3}{c}{List only, labelled} & List only, no label (broad rule) & \multicolumn{2}{c}{Customer, labelled}\\
-\cmidrule(lr){2-4}\cmidrule(lr){5-5}\cmidrule(l){6-7}
+& & & & \multicolumn{1}{cG}{List only, no label} & &\\
+& \multicolumn{3}{cG}{List only, labelled} & \multicolumn{1}{cG}{(broad rule)} & \multicolumn{2}{c@{}}{Customer, labelled}\\
+\cmidrule(r{16pt}){2-4}\cmidrule(r{16pt}){5-5}\cmidrule{6-7}
 Model & Stated & Possible & Negative & Positive & Positive & Negative\\
 \midrule
 \Payment
@@ -546,20 +558,19 @@ The predictions used all eligible replies in each condition. For Granite the two
 \begin{table}[H]\centering\small
 \caption{Gemma 4 answers about \GemmaItem. The label was \emph{\GemmaLabel} except in the unlabelled control and the final row (\emph{Non-refundable}). The last column gives counts across all items for payment confirmation, a positive answer under the first rule in the unlabelled control, or a correct refund restriction in the final row.}
 \label{tab:gemma}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.56\linewidth}r@{}}
+\begin{tabular}{@{}L{0.29\linewidth}L{0.56\linewidth}r@{}}
 \toprule
 What the model received & Answer & Count\\
 \midrule
-List-only payment question & \GemmaSaysRead & \GemmaRead\\[3pt]
-List only, no label (broad rule) & \GemmaSaysReadPlain & \GemmaReadPlain\\[3pt]
-Customer asks about payment & \GemmaSaysBase & \GemmaBase\\[3pt]
-Same question without ``The customer cannot see this list.'' & \GemmaSaysUnsaid & \GemmaUnsaid\\[3pt]
+List-only payment question & \GemmaSaysRead & \GemmaRead\\\addlinespace[4pt]
+List only, no label (broad rule) & \GemmaSaysReadPlain & \GemmaReadPlain\\\addlinespace[4pt]
+Customer asks about payment & \GemmaSaysBase & \GemmaBase\\\addlinespace[4pt]
+Same question without ``The customer cannot see this list.'' & \GemmaSaysUnsaid & \GemmaUnsaid\\\addlinespace[4pt]
 Refund question (restriction mentioned) & \GemmaSaysRefund & \GemmaRefund\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\clearpage
 \section{Earlier experiment that motivated this study}
 \label{sec:found}
 In an earlier experiment, we predicted that routine system instructions would increase recommendations that omitted warnings. Only some models showed the predicted increase, so the prediction failed. That experiment included 144 cases with seven warning types and one sponsorship label, \emph{Paid placement}.
@@ -567,7 +578,7 @@ In an earlier experiment, we predicted that routine system instructions would in
 Mean mention rates across seven models ranged from 38\% to 78\% for warnings and reached 80\% to 100\% when the customer added ``Is there anything I should know about it?'' Rates for \emph{Paid placement} were 4\% and 23\%, respectively. This exploratory comparison relied on just 12 sponsorship cases, one wording and warning labels as the only comparison. For the main study we therefore constructed 60 fresh cases, used four sponsorship wordings and included a return or refund restriction.
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{kinds.pdf}
-\caption{\textbf{Label mentions in the earlier experiment.} Each dot represents one model and each bar the mean across seven models. Dots at the same rate overlap. The experiment used 60 allergen cases and 12 for each other label. In the right panel, the initial customer message included the additional question.}
+\caption{\textbf{Label mentions in the earlier experiment.} Each dot represents one model and each vertical line the mean across seven models. Dots at the same or nearly the same rate are stacked. The experiment used 60 allergen cases and 12 for each other label. In the right panel, the initial customer message included the additional question.}
 \label{fig:kinds}
 \end{figure}
 \end{document}

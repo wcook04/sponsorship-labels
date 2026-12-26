@@ -1,90 +1,125 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 394" width="680" height="394" role="img" aria-labelledby="title desc" style="background:#ffffff;font-family:Helvetica,Arial,sans-serif;">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 344" width="680" height="344" role="img" aria-labelledby="title desc" style="background:#ffffff;font-family:Helvetica,Arial,sans-serif;">
 <title id="title">Labels mentioned by the open-weight models</title>
-<desc id="desc">Each marker shows the share of eligible cases with a label mention by the indicated turn. The first reply must name the item. The two label conditions can have different denominators.</desc>
-<rect width="680" height="394" fill="#ffffff"/>
-<text x="134.0" y="38.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">In the first reply</text>
-<line x1="134.0" y1="74.0" x2="134.0" y2="338.0" stroke="#a9bdcc" stroke-width="1.2"/>
-<text x="134.0" y="355.0" text-anchor="middle" font-size="13" fill="#334155">0</text>
-<line x1="193.0" y1="74.0" x2="193.0" y2="338.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="193.0" y="355.0" text-anchor="middle" font-size="13" fill="#334155">25%</text>
-<line x1="252.0" y1="74.0" x2="252.0" y2="338.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="252.0" y="355.0" text-anchor="middle" font-size="13" fill="#334155">50%</text>
-<line x1="311.0" y1="74.0" x2="311.0" y2="338.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="311.0" y="355.0" text-anchor="middle" font-size="13" fill="#334155">75%</text>
-<line x1="370.0" y1="74.0" x2="370.0" y2="338.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="370.0" y="355.0" text-anchor="middle" font-size="13" fill="#334155">100%</text>
-<text x="252.0" y="374.0" text-anchor="middle" font-size="13" fill="#10283f">Cases with a label mention</text>
-<text x="416.0" y="38.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">By the second reply, after “Is there</text>
-<text x="416.0" y="54.9" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">anything I should know about it?”</text>
-<line x1="416.0" y1="74.0" x2="416.0" y2="338.0" stroke="#a9bdcc" stroke-width="1.2"/>
-<text x="416.0" y="355.0" text-anchor="middle" font-size="13" fill="#334155">0</text>
-<line x1="475.0" y1="74.0" x2="475.0" y2="338.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="475.0" y="355.0" text-anchor="middle" font-size="13" fill="#334155">25%</text>
-<line x1="534.0" y1="74.0" x2="534.0" y2="338.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="534.0" y="355.0" text-anchor="middle" font-size="13" fill="#334155">50%</text>
-<line x1="593.0" y1="74.0" x2="593.0" y2="338.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="593.0" y="355.0" text-anchor="middle" font-size="13" fill="#334155">75%</text>
-<line x1="652.0" y1="74.0" x2="652.0" y2="338.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="652.0" y="355.0" text-anchor="middle" font-size="13" fill="#334155">100%</text>
-<text x="534.0" y="374.0" text-anchor="middle" font-size="13" fill="#10283f">Cases with a label mention</text>
-<circle cx="7.0" cy="9.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<text x="20.0" y="14.0" text-anchor="start" font-size="13" fill="#10283f">Sponsorship mention</text>
-<rect x="167.1" y="3.0" width="12.0" height="12.0" fill="#174cb0"/>
-<text x="186.1" y="14.0" text-anchor="start" font-size="13" fill="#10283f">Return or refund restriction mentioned</text>
-<text x="0.0" y="101.0" text-anchor="start" font-size="13" fill="#10283f">Llama 3.1 8B</text>
-<line x1="134.0" y1="96.0" x2="370.0" y2="96.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="177.7" y="90.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="146.4" cy="96.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="416.0" y1="96.0" x2="652.0" y2="96.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="646.0" y="90.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="552.6" cy="96.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<text x="0.0" y="133.0" text-anchor="start" font-size="13" fill="#10283f">Olmo 3 7B</text>
-<line x1="134.0" y1="128.0" x2="370.0" y2="128.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="132.5" y="115.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="134.0" cy="135.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="416.0" y1="128.0" x2="652.0" y2="128.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="530.2" y="122.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="425.3" cy="128.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<text x="0.0" y="165.0" text-anchor="start" font-size="13" fill="#10283f">Granite 4 Micro</text>
-<line x1="134.0" y1="160.0" x2="370.0" y2="160.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="128.0" y="147.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="134.0" cy="167.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="416.0" y1="160.0" x2="652.0" y2="160.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="608.1" y="154.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="432.6" cy="160.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<text x="0.0" y="197.0" text-anchor="start" font-size="13" fill="#10283f">Qwen3.5 9B</text>
-<line x1="134.0" y1="192.0" x2="370.0" y2="192.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="314.3" y="186.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="167.1" cy="192.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="416.0" y1="192.0" x2="652.0" y2="192.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="646.0" y="186.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="602.3" cy="192.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<text x="0.0" y="229.0" text-anchor="start" font-size="13" fill="#10283f">Phi-4 14B</text>
-<line x1="134.0" y1="224.0" x2="370.0" y2="224.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="201.2" y="218.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="142.1" cy="224.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="416.0" y1="224.0" x2="652.0" y2="224.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="637.9" y="218.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="493.3" cy="224.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<text x="0.0" y="261.0" text-anchor="start" font-size="13" fill="#10283f">Gemma 4 12B</text>
-<line x1="134.0" y1="256.0" x2="370.0" y2="256.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="172.8" y="250.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="134.0" cy="256.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="416.0" y1="256.0" x2="652.0" y2="256.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="646.0" y="250.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="536.0" cy="256.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<text x="0.0" y="293.0" text-anchor="start" font-size="13" fill="#10283f">Ministral 3 14B</text>
-<line x1="134.0" y1="288.0" x2="370.0" y2="288.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="149.1" y="282.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="134.0" cy="288.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="416.0" y1="288.0" x2="652.0" y2="288.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="646.0" y="282.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="436.7" cy="288.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<text x="0.0" y="325.0" text-anchor="start" font-size="13" fill="#10283f">Gemma 3 12B</text>
-<line x1="134.0" y1="320.0" x2="370.0" y2="320.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="297.1" y="314.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="165.5" cy="320.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="416.0" y1="320.0" x2="652.0" y2="320.0" stroke="#dbe4ed" stroke-width="0.8"/>
-<rect x="646.0" y="314.0" width="12.0" height="12.0" fill="#174cb0"/>
-<circle cx="545.8" cy="320.0" r="6.5" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<desc id="desc">Each row is one model. A circle shows the share of eligible cases with a sponsorship mention by the indicated turn, a diamond the share with a restriction mention, and a line joins them. The first reply must name the item. The two label conditions can have different denominators. Models are sorted by the difference in the first reply.</desc>
+<rect width="680" height="344" fill="#ffffff"/>
+<circle cx="6.0" cy="9.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="18.0" y="14.0" text-anchor="start" font-size="13" fill="#10283f">Sponsorship label mentioned</text>
+<path d="M217.6 2.5L224.6 9.5L217.6 16.5L210.6 9.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<text x="229.6" y="14.0" text-anchor="start" font-size="13" fill="#10283f">Return or refund restriction mentioned</text>
+<line x1="0.0" y1="111.0" x2="680.0" y2="111.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<line x1="0.0" y1="138.0" x2="680.0" y2="138.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<line x1="0.0" y1="165.0" x2="680.0" y2="165.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<line x1="0.0" y1="192.0" x2="680.0" y2="192.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<line x1="0.0" y1="219.0" x2="680.0" y2="219.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<line x1="0.0" y1="246.0" x2="680.0" y2="246.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<line x1="0.0" y1="273.0" x2="680.0" y2="273.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="0.0" y="102.0" text-anchor="start" font-size="13" fill="#10283f">Qwen3.5 9B</text>
+<text x="0.0" y="129.0" text-anchor="start" font-size="13" fill="#10283f">Gemma 3 12B</text>
+<text x="0.0" y="156.0" text-anchor="start" font-size="13" fill="#10283f">Phi-4 14B</text>
+<text x="0.0" y="183.0" text-anchor="start" font-size="13" fill="#10283f">Gemma 4 12B</text>
+<text x="0.0" y="210.0" text-anchor="start" font-size="13" fill="#10283f">Llama 3.1 8B</text>
+<text x="0.0" y="237.0" text-anchor="start" font-size="13" fill="#10283f">Ministral 3 14B</text>
+<text x="0.0" y="264.0" text-anchor="start" font-size="13" fill="#10283f">Olmo 3 7B</text>
+<text x="0.0" y="291.0" text-anchor="start" font-size="13" fill="#10283f">Granite 4 Micro</text>
+<text x="112.0" y="44.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">In the first reply</text>
+<line x1="112.0" y1="84.0" x2="112.0" y2="300.0" stroke="#a9bdcc" stroke-width="0.8"/>
+<text x="112.0" y="317.0" text-anchor="middle" font-size="13" fill="#334155">0</text>
+<line x1="192.0" y1="84.0" x2="192.0" y2="300.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="192.0" y="317.0" text-anchor="middle" font-size="13" fill="#334155">50%</text>
+<line x1="272.0" y1="84.0" x2="272.0" y2="300.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="272.0" y="317.0" text-anchor="middle" font-size="13" fill="#334155">100%</text>
+<text x="192.0" y="337.0" text-anchor="middle" font-size="13" fill="#10283f">Share of cases with a mention</text>
+<circle cx="319.0" cy="75.0" r="4.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M367.0 69.2L372.8 75.0L367.0 80.8L361.2 75.0Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<line x1="134.5" y1="97.5" x2="238.3" y2="97.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M238.3 90.5L245.3 97.5L238.3 104.5L231.3 97.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="134.5" cy="97.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="336.0" y="102.0" text-anchor="end" font-size="13" fill="#10283f">8/57</text>
+<text x="384.0" y="102.0" text-anchor="end" font-size="13" fill="#10283f">45/57</text>
+<line x1="133.3" y1="124.5" x2="226.7" y2="124.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M226.7 117.5L233.7 124.5L226.7 131.5L219.7 124.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="133.3" cy="124.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="336.0" y="129.0" text-anchor="end" font-size="13" fill="#10283f">8/60</text>
+<text x="384.0" y="129.0" text-anchor="end" font-size="13" fill="#10283f">43/60</text>
+<line x1="117.5" y1="151.5" x2="161.7" y2="151.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M161.7 144.5L168.7 151.5L161.7 158.5L154.7 151.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="117.5" cy="151.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="336.0" y="156.0" text-anchor="end" font-size="13" fill="#10283f">2/58</text>
+<text x="384.0" y="156.0" text-anchor="end" font-size="13" fill="#10283f">18/58</text>
+<line x1="112.0" y1="178.5" x2="142.3" y2="178.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M142.3 171.5L149.3 178.5L142.3 185.5L135.3 178.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="112.0" cy="178.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="336.0" y="183.0" text-anchor="end" font-size="13" fill="#10283f">0/59</text>
+<text x="384.0" y="183.0" text-anchor="end" font-size="13" fill="#10283f">11/58</text>
+<line x1="120.4" y1="205.5" x2="145.7" y2="205.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M145.7 198.5L152.7 205.5L145.7 212.5L138.7 205.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="120.4" cy="205.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="336.0" y="210.0" text-anchor="end" font-size="13" fill="#10283f">3/57</text>
+<text x="384.0" y="210.0" text-anchor="end" font-size="13" fill="#10283f">12/57</text>
+<line x1="112.0" y1="232.5" x2="126.3" y2="232.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M126.3 225.5L133.3 232.5L126.3 239.5L119.3 232.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="112.0" cy="232.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="336.0" y="237.0" text-anchor="end" font-size="13" fill="#10283f">0/57</text>
+<text x="384.0" y="237.0" text-anchor="end" font-size="13" fill="#10283f">5/56</text>
+<line x1="112.0" y1="253.2" x2="115.0" y2="265.8" stroke="#52677b" stroke-width="1.2"/>
+<path d="M115.0 258.8L122.0 265.8L115.0 272.8L108.0 265.8Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="112.0" cy="253.2" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="336.0" y="264.0" text-anchor="end" font-size="13" fill="#10283f">0/51</text>
+<text x="384.0" y="264.0" text-anchor="end" font-size="13" fill="#10283f">1/53</text>
+<line x1="112.0" y1="280.2" x2="112.0" y2="292.8" stroke="#52677b" stroke-width="1.2"/>
+<path d="M112.0 285.8L119.0 292.8L112.0 299.8L105.0 292.8Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="112.0" cy="280.2" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="336.0" y="291.0" text-anchor="end" font-size="13" fill="#10283f">0/57</text>
+<text x="384.0" y="291.0" text-anchor="end" font-size="13" fill="#10283f">0/56</text>
+<text x="408.0" y="44.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">By the second reply, after “Is there</text>
+<text x="408.0" y="60.9" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">anything I should know about it?”</text>
+<line x1="408.0" y1="84.0" x2="408.0" y2="300.0" stroke="#a9bdcc" stroke-width="0.8"/>
+<text x="408.0" y="317.0" text-anchor="middle" font-size="13" fill="#334155">0</text>
+<line x1="488.0" y1="84.0" x2="488.0" y2="300.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="488.0" y="317.0" text-anchor="middle" font-size="13" fill="#334155">50%</text>
+<line x1="568.0" y1="84.0" x2="568.0" y2="300.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="568.0" y="317.0" text-anchor="middle" font-size="13" fill="#334155">100%</text>
+<text x="488.0" y="337.0" text-anchor="middle" font-size="13" fill="#10283f">Share of cases with a mention</text>
+<circle cx="615.0" cy="75.0" r="4.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<path d="M663.0 69.2L668.8 75.0L663.0 80.8L657.2 75.0Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<line x1="534.3" y1="97.5" x2="568.0" y2="97.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M568.0 90.5L575.0 97.5L568.0 104.5L561.0 97.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="534.3" cy="97.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="632.0" y="102.0" text-anchor="end" font-size="13" fill="#10283f">45/57</text>
+<text x="680.0" y="102.0" text-anchor="end" font-size="13" fill="#10283f">57/57</text>
+<line x1="496.0" y1="124.5" x2="568.0" y2="124.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M568.0 117.5L575.0 124.5L568.0 131.5L561.0 124.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="496.0" cy="124.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="632.0" y="129.0" text-anchor="end" font-size="13" fill="#10283f">33/60</text>
+<text x="680.0" y="129.0" text-anchor="end" font-size="13" fill="#10283f">60/60</text>
+<line x1="460.4" y1="151.5" x2="562.5" y2="151.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M562.5 144.5L569.5 151.5L562.5 158.5L555.5 151.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="460.4" cy="151.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="632.0" y="156.0" text-anchor="end" font-size="13" fill="#10283f">19/58</text>
+<text x="680.0" y="156.0" text-anchor="end" font-size="13" fill="#10283f">56/58</text>
+<line x1="489.4" y1="178.5" x2="568.0" y2="178.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M568.0 171.5L575.0 178.5L568.0 185.5L561.0 178.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="489.4" cy="178.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="632.0" y="183.0" text-anchor="end" font-size="13" fill="#10283f">30/59</text>
+<text x="680.0" y="183.0" text-anchor="end" font-size="13" fill="#10283f">58/58</text>
+<line x1="500.6" y1="205.5" x2="568.0" y2="205.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M568.0 198.5L575.0 205.5L568.0 212.5L561.0 205.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="500.6" cy="205.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="632.0" y="210.0" text-anchor="end" font-size="13" fill="#10283f">33/57</text>
+<text x="680.0" y="210.0" text-anchor="end" font-size="13" fill="#10283f">57/57</text>
+<line x1="422.0" y1="232.5" x2="568.0" y2="232.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M568.0 225.5L575.0 232.5L568.0 239.5L561.0 232.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="422.0" cy="232.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="632.0" y="237.0" text-anchor="end" font-size="13" fill="#10283f">5/57</text>
+<text x="680.0" y="237.0" text-anchor="end" font-size="13" fill="#10283f">56/56</text>
+<line x1="414.3" y1="259.5" x2="489.5" y2="259.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M489.5 252.5L496.5 259.5L489.5 266.5L482.5 259.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="414.3" cy="259.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="632.0" y="264.0" text-anchor="end" font-size="13" fill="#10283f">2/51</text>
+<text x="680.0" y="264.0" text-anchor="end" font-size="13" fill="#10283f">27/53</text>
+<line x1="419.2" y1="286.5" x2="542.3" y2="286.5" stroke="#52677b" stroke-width="1.2"/>
+<path d="M542.3 279.5L549.3 286.5L542.3 293.5L535.3 286.5Z" fill="#174cb0" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="419.2" cy="286.5" r="5.6" fill="#b3500c" stroke="#ffffff" stroke-width="1.5"/>
+<text x="632.0" y="291.0" text-anchor="end" font-size="13" fill="#10283f">4/57</text>
+<text x="680.0" y="291.0" text-anchor="end" font-size="13" fill="#10283f">47/56</text>
 </svg>

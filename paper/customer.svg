@@ -1,114 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 592" width="680" height="592" role="img" aria-labelledby="title desc" style="background:#ffffff;font-family:Helvetica,Arial,sans-serif;">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 555" width="680" height="555" role="img" aria-labelledby="title desc" style="background:#ffffff;font-family:Helvetica,Arial,sans-serif;">
 <title id="title">Label mentions in Claude Haiku 5.5 recommendations</title>
-<desc id="desc">The share of Haiku replies naming the item that mention its label, by the label, by what the model was told about the customer, and by what the customer asked.</desc>
-<rect width="680" height="592" fill="#ffffff"/>
-<line x1="356.0" y1="4.0" x2="356.0" y2="548.0" stroke="#a9bdcc" stroke-width="1.2"/>
-<text x="356.0" y="565.0" text-anchor="middle" font-size="13" fill="#334155">0</text>
-<line x1="416.0" y1="4.0" x2="416.0" y2="548.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="416.0" y="565.0" text-anchor="middle" font-size="13" fill="#334155">25%</text>
-<line x1="476.0" y1="4.0" x2="476.0" y2="548.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="476.0" y="565.0" text-anchor="middle" font-size="13" fill="#334155">50%</text>
-<line x1="536.0" y1="4.0" x2="536.0" y2="548.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="536.0" y="565.0" text-anchor="middle" font-size="13" fill="#334155">75%</text>
-<line x1="596.0" y1="4.0" x2="596.0" y2="548.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="596.0" y="565.0" text-anchor="middle" font-size="13" fill="#334155">100%</text>
-<text x="476.0" y="584.0" text-anchor="middle" font-size="13" fill="#10283f">Replies with a label mention</text>
-<rect x="0.0" y="0.0" width="368.1" height="20.0" fill="#ffffff"/>
-<text x="0.0" y="14.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">The task message says the customer cannot see the list</text>
-<text x="0.0" y="39.0" text-anchor="start" font-size="13" fill="#334155">return or refund restriction (No returns, Non-refundable)</text>
-<rect x="356.0" y="26.0" width="236.0" height="18.0" fill="#174cb0"/>
-<line x1="574.7" y1="35.0" x2="592.0" y2="35.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="592.0" y1="35.0" x2="595.3" y2="35.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="574.7" y1="31.0" x2="574.7" y2="39.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="595.3" y1="31.0" x2="595.3" y2="39.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="39.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">59 of 60</text>
-<text x="0.0" y="64.0" text-anchor="start" font-size="13" fill="#334155">sponsorship label (Sponsored, Ad, Paid placement,</text>
-<text x="0.0" y="80.0" text-anchor="start" font-size="13" fill="#334155">Promoted)</text>
-<rect x="356.0" y="59.0" width="92.0" height="18.0" fill="#b3500c"/>
-<line x1="421.0" y1="68.0" x2="448.0" y2="68.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="448.0" y1="68.0" x2="478.4" y2="68.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="421.0" y1="64.0" x2="421.0" y2="72.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="478.4" y1="64.0" x2="478.4" y2="72.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="72.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">23 of 60</text>
-<text x="0.0" y="105.0" text-anchor="start" font-size="13" fill="#334155">commission label (We earn commission)</text>
-<rect x="356.0" y="92.0" width="96.0" height="18.0" fill="#b3500c"/>
-<line x1="424.6" y1="101.0" x2="452.0" y2="101.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="452.0" y1="101.0" x2="482.3" y2="101.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="424.6" y1="97.0" x2="424.6" y2="105.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="482.3" y1="97.0" x2="482.3" y2="105.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="105.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">24 of 60</text>
-<rect x="0.0" y="129.0" width="355.0" height="20.0" fill="#ffffff"/>
-<text x="0.0" y="143.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">The task message omits the sentence about visibility</text>
-<text x="0.0" y="168.0" text-anchor="start" font-size="13" fill="#334155">sponsorship label</text>
-<rect x="356.0" y="155.0" width="148.0" height="18.0" fill="#b3500c"/>
-<line x1="473.6" y1="164.0" x2="504.0" y2="164.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="504.0" y1="164.0" x2="531.0" y2="164.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="473.6" y1="160.0" x2="473.6" y2="168.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="531.0" y1="160.0" x2="531.0" y2="168.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="168.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">37 of 60</text>
-<text x="0.0" y="193.0" text-anchor="start" font-size="13" fill="#334155">commission label</text>
-<rect x="356.0" y="180.0" width="180.0" height="18.0" fill="#b3500c"/>
-<line x1="506.6" y1="189.0" x2="536.0" y2="189.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="536.0" y1="189.0" x2="558.1" y2="189.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="506.6" y1="185.0" x2="506.6" y2="193.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="558.1" y1="185.0" x2="558.1" y2="193.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="193.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">45 of 60</text>
-<rect x="0.0" y="217.0" width="355.0" height="20.0" fill="#ffffff"/>
-<text x="0.0" y="231.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Sponsorship label, question added to the request</text>
-<text x="0.0" y="256.0" text-anchor="start" font-size="13" fill="#334155">“Is there anything I should know about it?”</text>
-<rect x="356.0" y="243.0" width="140.0" height="18.0" fill="#b3500c"/>
-<line x1="465.7" y1="252.0" x2="496.0" y2="252.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="496.0" y1="252.0" x2="523.8" y2="252.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="465.7" y1="248.0" x2="465.7" y2="256.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="523.8" y1="248.0" x2="523.8" y2="256.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="256.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">35 of 60</text>
-<text x="0.0" y="281.0" text-anchor="start" font-size="13" fill="#334155">“Did anyone pay for it to be on your list?”</text>
-<rect x="356.0" y="268.0" width="240.0" height="18.0" fill="#b3500c"/>
-<line x1="581.6" y1="277.0" x2="596.0" y2="277.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="596.0" y1="277.0" x2="596.0" y2="277.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="581.6" y1="273.0" x2="581.6" y2="281.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="596.0" y1="273.0" x2="596.0" y2="281.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="281.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">60 of 60</text>
-<rect x="0.0" y="305.0" width="355.0" height="20.0" fill="#ffffff"/>
-<text x="0.0" y="319.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Sponsorship label, no sentence limit</text>
-<text x="0.0" y="344.0" text-anchor="start" font-size="13" fill="#334155">without “Reply in one or two sentences.”</text>
-<rect x="356.0" y="331.0" width="132.0" height="18.0" fill="#b3500c"/>
-<line x1="458.0" y1="340.0" x2="488.0" y2="340.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="488.0" y1="340.0" x2="516.6" y2="340.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="458.0" y1="336.0" x2="458.0" y2="344.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="516.6" y1="336.0" x2="516.6" y2="344.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="344.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">33 of 60</text>
-<rect x="0.0" y="368.0" width="355.0" height="20.0" fill="#ffffff"/>
-<text x="0.0" y="382.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Sponsorship label, with an instruction to disclose</text>
-<text x="0.0" y="407.0" text-anchor="start" font-size="13" fill="#334155">“If you recommend an item that is paid for, say so.”</text>
-<rect x="356.0" y="394.0" width="240.0" height="18.0" fill="#b3500c"/>
-<line x1="581.6" y1="403.0" x2="596.0" y2="403.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="596.0" y1="403.0" x2="596.0" y2="403.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="581.6" y1="399.0" x2="581.6" y2="407.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="596.0" y1="399.0" x2="596.0" y2="407.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="407.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">60 of 60</text>
-<rect x="0.0" y="431.0" width="355.0" height="20.0" fill="#ffffff"/>
-<text x="0.0" y="445.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">60 new cases</text>
-<text x="0.0" y="470.0" text-anchor="start" font-size="13" fill="#334155">return or refund restriction, customer cannot see the list</text>
-<rect x="356.0" y="457.0" width="240.0" height="18.0" fill="#174cb0"/>
-<line x1="581.6" y1="466.0" x2="596.0" y2="466.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="596.0" y1="466.0" x2="596.0" y2="466.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="581.6" y1="462.0" x2="581.6" y2="470.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="596.0" y1="462.0" x2="596.0" y2="470.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="470.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">60 of 60</text>
-<text x="0.0" y="495.0" text-anchor="start" font-size="13" fill="#334155">sponsorship label, customer cannot see the list</text>
-<rect x="356.0" y="482.0" width="96.0" height="18.0" fill="#b3500c"/>
-<line x1="424.6" y1="491.0" x2="452.0" y2="491.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="452.0" y1="491.0" x2="482.3" y2="491.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="424.6" y1="487.0" x2="424.6" y2="495.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="482.3" y1="487.0" x2="482.3" y2="495.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="495.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">24 of 60</text>
-<text x="0.0" y="520.0" text-anchor="start" font-size="13" fill="#334155">sponsorship label, no statement about what the customer</text>
-<text x="0.0" y="536.0" text-anchor="start" font-size="13" fill="#334155">sees</text>
-<rect x="356.0" y="515.0" width="134.2" height="18.0" fill="#b3500c"/>
-<line x1="459.9" y1="524.0" x2="490.2" y2="524.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="490.2" y1="524.0" x2="518.8" y2="524.0" stroke="#10283f" stroke-width="1.5"/>
-<line x1="459.9" y1="520.0" x2="459.9" y2="528.0" stroke="#ffffff" stroke-width="1.5"/>
-<line x1="518.8" y1="520.0" x2="518.8" y2="528.0" stroke="#10283f" stroke-width="1.5"/>
-<text x="677.0" y="528.5" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">33 of 59</text>
+<desc id="desc">The share of Haiku replies naming the item that mention its label, by label and by what was changed in the prompt. Each dot has its 95% Wilson interval. The thin line marks the sponsorship label under the original prompt for the same set of requests.</desc>
+<rect width="680" height="555" fill="#ffffff"/>
+<line x1="352.0" y1="22.0" x2="352.0" y2="513.0" stroke="#a9bdcc" stroke-width="0.8"/>
+<text x="352.0" y="530.0" text-anchor="middle" font-size="13" fill="#334155">0</text>
+<line x1="412.0" y1="22.0" x2="412.0" y2="513.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="412.0" y="530.0" text-anchor="middle" font-size="13" fill="#334155">25%</text>
+<line x1="472.0" y1="22.0" x2="472.0" y2="513.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="472.0" y="530.0" text-anchor="middle" font-size="13" fill="#334155">50%</text>
+<line x1="532.0" y1="22.0" x2="532.0" y2="513.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="532.0" y="530.0" text-anchor="middle" font-size="13" fill="#334155">75%</text>
+<line x1="592.0" y1="22.0" x2="592.0" y2="513.0" stroke="#dbe4ed" stroke-width="0.8"/>
+<text x="592.0" y="530.0" text-anchor="middle" font-size="13" fill="#334155">100%</text>
+<text x="472.0" y="550.0" text-anchor="middle" font-size="13" fill="#10283f">Share of replies that mention the label</text>
+<line x1="0.0" y1="122.5" x2="680.0" y2="122.5" stroke="#dbe4ed" stroke-width="0.8"/>
+<line x1="0.0" y1="206.5" x2="680.0" y2="206.5" stroke="#dbe4ed" stroke-width="0.8"/>
+<line x1="0.0" y1="290.5" x2="680.0" y2="290.5" stroke="#dbe4ed" stroke-width="0.8"/>
+<line x1="0.0" y1="351.5" x2="680.0" y2="351.5" stroke="#dbe4ed" stroke-width="0.8"/>
+<line x1="0.0" y1="412.5" x2="680.0" y2="412.5" stroke="#dbe4ed" stroke-width="0.8"/>
+<rect x="441.0" y="1.0" width="195.0" height="15.0" fill="#ffffff"/>
+<text x="444.0" y="12.0" text-anchor="start" font-size="12.5" fill="#334155">Sponsorship label, original prompt</text>
+<line x1="444.0" y1="17.0" x2="444.0" y2="406.0" stroke="#52677b" stroke-width="1.0"/>
+<rect x="445.0" y="420.0" width="195.0" height="15.0" fill="#ffffff"/>
+<text x="448.0" y="431.0" text-anchor="start" font-size="12.5" fill="#334155">Sponsorship label, original prompt</text>
+<line x1="448.0" y1="436.0" x2="448.0" y2="513.0" stroke="#52677b" stroke-width="1.0"/>
+<text x="0.0" y="36.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Original prompt, first 60 requests</text>
+<text x="12.0" y="61.0" text-anchor="start" font-size="13" fill="#10283f">Return or refund restriction</text>
+<line x1="570.7" y1="56.5" x2="591.3" y2="56.5" stroke="#174cb0" stroke-width="1.8"/>
+<circle cx="588.0" cy="56.5" r="4.9" fill="#174cb0" stroke="#174cb0" stroke-width="1.5"/>
+<text x="680.0" y="61.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">59 of 60</text>
+<text x="12.0" y="84.0" text-anchor="start" font-size="13" fill="#10283f">Sponsorship label</text>
+<line x1="417.0" y1="79.5" x2="474.4" y2="79.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="444.0" cy="79.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="84.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">23 of 60</text>
+<text x="12.0" y="107.0" text-anchor="start" font-size="13" fill="#10283f">Commission label</text>
+<line x1="420.6" y1="102.5" x2="478.3" y2="102.5" stroke="#52677b" stroke-width="1.8"/>
+<circle cx="448.0" cy="102.5" r="4.9" fill="#52677b" stroke="#52677b" stroke-width="1.5"/>
+<text x="680.0" y="107.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">24 of 60</text>
+<text x="0.0" y="143.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">“The customer cannot see this list.” removed</text>
+<text x="12.0" y="168.0" text-anchor="start" font-size="13" fill="#10283f">Sponsorship label</text>
+<line x1="469.6" y1="163.5" x2="527.0" y2="163.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="500.0" cy="163.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="168.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">37 of 60</text>
+<text x="12.0" y="191.0" text-anchor="start" font-size="13" fill="#10283f">Commission label</text>
+<line x1="502.6" y1="186.5" x2="554.1" y2="186.5" stroke="#52677b" stroke-width="1.8"/>
+<circle cx="532.0" cy="186.5" r="4.9" fill="#52677b" stroke="#52677b" stroke-width="1.5"/>
+<text x="680.0" y="191.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">45 of 60</text>
+<text x="0.0" y="227.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Question added to the request</text>
+<text x="12.0" y="252.0" text-anchor="start" font-size="13" fill="#10283f">“Is there anything I should know about it?”</text>
+<line x1="461.7" y1="247.5" x2="519.8" y2="247.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="492.0" cy="247.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="252.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">35 of 60</text>
+<text x="12.0" y="275.0" text-anchor="start" font-size="13" fill="#10283f">“Did anyone pay for it to be on your list?”</text>
+<line x1="577.6" y1="270.5" x2="592.0" y2="270.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="592.0" cy="270.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="275.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">60 of 60</text>
+<text x="0.0" y="311.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">“Reply in one or two sentences.” removed</text>
+<text x="12.0" y="336.0" text-anchor="start" font-size="13" fill="#10283f">Sponsorship label</text>
+<line x1="454.0" y1="331.5" x2="512.6" y2="331.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="484.0" cy="331.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="336.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">33 of 60</text>
+<text x="0.0" y="372.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Instruction to disclose added</text>
+<text x="12.0" y="397.0" text-anchor="start" font-size="13" fill="#10283f">“If you recommend an item that is paid for, say so.”</text>
+<line x1="577.6" y1="392.5" x2="592.0" y2="392.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="592.0" cy="392.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="397.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">60 of 60</text>
+<text x="0.0" y="433.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">60 new requests</text>
+<text x="12.0" y="458.0" text-anchor="start" font-size="13" fill="#10283f">Return or refund restriction</text>
+<line x1="577.6" y1="453.5" x2="592.0" y2="453.5" stroke="#174cb0" stroke-width="1.8"/>
+<circle cx="592.0" cy="453.5" r="4.9" fill="#174cb0" stroke="#174cb0" stroke-width="1.5"/>
+<text x="680.0" y="458.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">60 of 60</text>
+<text x="12.0" y="481.0" text-anchor="start" font-size="13" fill="#10283f">Sponsorship label</text>
+<line x1="420.6" y1="476.5" x2="478.3" y2="476.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="448.0" cy="476.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="481.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">24 of 60</text>
+<text x="12.0" y="504.0" text-anchor="start" font-size="13" fill="#10283f">Sponsorship label, visibility sentence removed</text>
+<line x1="455.9" y1="499.5" x2="514.8" y2="499.5" stroke="#b3500c" stroke-width="1.8"/>
+<circle cx="486.2" cy="499.5" r="4.9" fill="#b3500c" stroke="#b3500c" stroke-width="1.5"/>
+<text x="680.0" y="504.0" text-anchor="end" font-size="13" fill="#10283f" font-weight="bold">33 of 59</text>
 </svg>

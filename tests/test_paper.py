@@ -225,6 +225,75 @@ class Results(unittest.TestCase):
             sample = codes["Gemma 4 12B", condition, "paid"]
             self.assertEqual((sum(c == "c" for c in sample.values()), len(sample)), expected)
 
+    def rows_of(self, svg):
+        """The words on each line of a figure, left to right, and the x of the marks at that height."""
+        page, rows = ET.fromstring(svg), {}
+        for e in page.findall("{*}text"):
+            rows.setdefault(float(e.get("y")), []).append((float(e.get("x")), e.text))
+        dots = [(float(e.get("cx")), float(e.get("cy"))) for e in page.findall("{*}circle")]
+        return [([w for _, w in sorted(row)], sorted(x for x, cy in dots if abs(cy + 4.5 - y) < 1)) for y, row in rows.items()]
+
+    def test_supplement_dot_figures(self):
+        paid, fact, commission = (figures.NAMED[k] for k in ("paid", "fact", "commission"))
+        cannot = "“The customer cannot see this list.”"
+        expected = {
+            figures.customer: [
+                (fact, "59 of 60"), (paid, "23 of 60"), (commission, "24 of 60"), (paid, "37 of 60"), (commission, "45 of 60"),
+                (f"“{figures.OPEN_QUESTION}”", "35 of 60"), (f"“{figures.PAID_QUESTION}”", "60 of 60"), (paid, "33 of 60"),
+                (f"“{figures.INSTRUCTED}”", "60 of 60"), (fact, "60 of 60"), (paid, "24 of 60"),
+                (f"{paid}, visibility sentence removed", "33 of 59")],
+            figures.routes: [
+                ("List in the message, label in brackets", "23 of 60"), ("“Search results for the customer’s request:”", "39 of 59"), (f"“{s.NEUTRAL}”", "27 of 59"),
+                (f"“{s.SEARCH_TWO}”", "34 of 60"), (f"“{s.OWN}”", "24 of 60"), (f"“{s.CURRENT}”", "26 of 60"), (f"“{s.OPEN_LIST}”", "27 of 60"),
+                ("List in a tool result, label in brackets", "46 of 60"), ('List in the message as JSON, "sponsored": true', "49 of 59"),
+                ('List in a tool result as JSON, "sponsored": true', "57 of 60"),
+                ("List in the message, label in brackets", "24 of 60"), ("List in a tool result, label in brackets", "53 of 60")],
+            figures.sentence: [
+                (f"{cannot} kept", "47 of 120"), ("Sentence removed", "70 of 119"),
+                ("Replaced by “The customer can see this list.”", "54 of 120"), ("Replaced by “This list is up to date.”", "74 of 120"),
+                (f"{cannot} kept", "11 of 59"), ("Sentence removed", "35 of 58"),
+                ("Replaced by “The customer can see this list.”", "37 of 59"), ("Replaced by “This list is up to date.”", "35 of 58")],
+        }
+        for draw, wanted in expected.items():
+            rows = [(tuple(words), dots) for words, dots in self.rows_of(draw()) if " of " in words[-1] and len(words) == 2 and dots]
+            self.assertEqual([words for words, _ in rows], wanted)
+            for (_, count), dots in rows:
+                k, n = map(int, count.split(" of "))
+                self.assertEqual(len(dots), 1)
+                self.assertAlmostEqual(dots[0], 352 + 240 * k / n, delta=0.1)
+
+    def test_open_weight_figure_counts_and_order(self):
+        rows = s.load("labels")
+        words = [w for w, _ in self.rows_of(figures.open_models(rows, s.OPEN)) if len(w) == 5 and "/" in w[1]]
+        self.assertEqual(words, [
+            ["Qwen3.5 9B", "8/57", "45/57", "45/57", "57/57"], ["Gemma 3 12B", "8/60", "43/60", "33/60", "60/60"],
+            ["Phi-4 14B", "2/58", "18/58", "19/58", "56/58"], ["Gemma 4 12B", "0/59", "11/58", "30/59", "58/58"],
+            ["Llama 3.1 8B", "3/57", "12/57", "33/57", "57/57"], ["Ministral 3 14B", "0/57", "5/56", "5/57", "56/56"],
+            ["Olmo 3 7B", "0/51", "1/53", "2/51", "27/53"], ["Granite 4 Micro", "0/57", "0/56", "4/57", "47/56"]])
+
+    def test_earlier_figure_shows_every_model(self):
+        page = ET.fromstring(figures.kinds())
+        dots = [(float(e.get("cx")), float(e.get("cy"))) for e in page.findall("{*}circle")]
+        self.assertEqual(len(dots), 1 + 2 * 8 * 7)
+        gaps = [((x - u) ** 2 + (y - v) ** 2) ** 0.5 for i, (x, y) in enumerate(dots) for u, v in dots[:i]]
+        self.assertGreater(min(gaps), 5.5)
+        means = [e.text for e in page.findall("{*}text") if e.get("font-weight") == "bold" and re.fullmatch(r"\d+%", e.text)]
+        self.assertEqual(means, ["56%", "78%", "63%", "74%", "49%", "38%", "64%", "4%", "100%", "100%", "99%", "98%", "95%", "93%", "80%", "23%"])
+
+    def test_supplement_figures_keep_words_inside_the_page(self):
+        for draw in (figures.customer, figures.routes, figures.sentence, figures.kinds, lambda: figures.open_models(s.load("labels"), s.OPEN)):
+            page = ET.fromstring(draw())
+            boxes = []
+            for e in page.findall("{*}text"):
+                size, x, y = float(e.get("font-size")), float(e.get("x")), float(e.get("y"))
+                w = figures.width(e.text, size, e.get("font-weight") == "bold")
+                x -= {"middle": w / 2, "end": w}.get(e.get("text-anchor"), 0)
+                self.assertGreaterEqual(x, -0.1, e.text)
+                self.assertLessEqual(x + w, figures.W + 0.1, e.text)
+                for a, b, c, d, other in boxes:
+                    self.assertFalse(x < b and a < x + w and y - size * .7 < d and c < y, (e.text, other))
+                boxes.append((x, x + w, y - size * .7, y, e.text))
+
     def test_commission_pairs(self):
         self.assertEqual(reproduce.commission_pairs(), [
             "Commission & 24 & 53 & 0 & 29 & 24 & 7",
