@@ -323,7 +323,7 @@ def conditions():
             p.text(x(v), bottom + 17, f"{v}%", 13, MUTED, "middle")
     p.text((x0 + x1) / 2, bottom + 36, "Replies that mention sponsorship", 13, anchor="middle")
     base = share((first, new)).percent
-    p.line(x(base), top - 4, x(base), bottom, INK, 1.0)
+    p.line(x(base), top - 4, x(base), bottom, SLATE, 0.9)
     p.text(x(base), top - 9, "Original prompt", 13, anchor="middle")
     for at, words in zip(columns, ("First set", "New set", "Both sets")):
         p.text(at, top - 9, words, 13, MUTED, "end")

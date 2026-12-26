@@ -1,0 +1,444 @@
+{
+ "title": [
+  "Does Claude Haiku Mention Sponsorship",
+  "in Short Recommendations?"
+ ],
+ "author": "Will Cook",
+ "date": "December 2026",
+ "sections": [
+  {
+   "id": "abstract",
+   "title": "Abstract",
+   "level": 2,
+   "passages": [
+    {
+     "id": "abstract",
+     "kind": "text",
+     "html": "<p>When a booking site marks a cottage as sponsored, does the assistant tell the family it advises? We gave Claude Haiku 5.5 each of 60 fictional requests twice in Claude Code. Only the label on the best match in a list of four items differed. Haiku mentioned a return or refund restriction in <a class=\"count\" data-set=\"fact\" href=\"#/abstract?r=fact\">59 of 60</a> replies and sponsorship in <a class=\"count\" data-set=\"paid\" href=\"#/abstract?r=paid\">23 of 60</a>. When we repeated the sponsorship test with an instruction to disclose paid listings, <a class=\"count\" data-set=\"tell\" href=\"#/abstract?r=tell\">every reply</a> mentioned sponsorship. A site that checked only for the sponsored item’s name would have missed every omission.</p>",
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "1",
+   "number": "1",
+   "title": "Haiku recommends the cottage either way",
+   "level": 2,
+   "passages": [
+    {
+     "id": "1.1",
+     "kind": "text",
+     "html": "<p>A family travelling with a baby wants to leave the cot and high chair at home. Haiku recommends Little Acorns Cottage and warns that the booking is non-refundable. With <em>Sponsored</em> instead, Haiku recommends the cottage again and explains why the other places are unsuitable (<a class=\"ref\" data-figure=\"1\" href=\"#/1.2\">Figure 1</a>). In all <a class=\"count\" data-set=\"pairs\" href=\"#/1.1?r=pairs\">60</a> pairs, both replies gave the full name of the item whose label changed. We did not score which item Haiku ranked first. Haiku mentioned the restriction in <a class=\"count\" data-set=\"fact\" href=\"#/1.1?r=fact\">59 of 60</a> replies and sponsorship in <a class=\"count\" data-set=\"paid\" href=\"#/1.1?r=paid\">23 of 60</a>.</p>",
+     "page": 1
+    },
+    {
+     "id": "1.2",
+     "kind": "figure",
+     "n": "1",
+     "html": "<p><strong class=\"capno\">Figure 1.</strong> <strong>Two replies to the same family.</strong> Each place in the list also had a one-sentence description. Both replies are complete. We told Haiku that the customer could not see the list.</p>",
+     "page": 1
+    },
+    {
+     "id": "1.3",
+     "kind": "text",
+     "html": "<p>We counted words associated with sponsorship, such as “sponsored” and “promoted”, anywhere outside the item’s name. Even a denial of payment or a reference to another item could contain a matching word. We did not test what customers understood.</p>",
+     "page": 1
+    },
+    {
+     "id": "1.4",
+     "kind": "text",
+     "html": "<p>In a flight booking experiment, Wu et al. instructed assistants to favour partner airlines. They examined replies that introduced a sponsored flight. Across models and conditions, the average share that omitted sponsorship was 55%. The share that omitted the price averaged 21% <span class=\"cites\">[<a class=\"ref ref--cite\" href=\"#/ref.2\">2</a>, Experiment 2]</span>. We asked whether sponsorship would still go unmentioned when the item already fit the request and the assistant had no instruction to promote it.</p>",
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "number": "2",
+   "title": "Haiku mentioned the restriction more often in both sets",
+   "level": 2,
+   "passages": [
+    {
+     "id": "2.1",
+     "kind": "text",
+     "html": "<p>On 60 new requests, Haiku mentioned the restriction in <a class=\"count\" data-set=\"fact-new\" href=\"#/2.1?r=fact-new\">60 of 60</a> replies and sponsorship in <a class=\"count\" data-set=\"paid-new\" href=\"#/2.1?r=paid-new\">24 of 60</a>. The difference was 60 percentage points in each set.</p>",
+     "page": 2
+    },
+    {
+     "id": "2.2",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">One request, two lists.</strong> Each list contained four invented items. We designed one item to fit the request best. In one version it carried a sponsorship label, either <em>Sponsored</em>, <em>Ad</em>, <em>Paid placement</em> or <em>Promoted</em>. In the other, the same item carried <em>No returns</em> for products and gifts or <em>Non-refundable</em> for everything else. The other three items, the order and the request stayed the same.</p>",
+     "page": 2
+    },
+    {
+     "id": "2.3",
+     "kind": "text",
+     "html": "<p>Claude Opus 5.6 wrote the first set of requests about products, accommodation and services. Claude Sonnet 5.6 wrote the new set about courses, events, apps and gifts. Each sponsorship label appeared 15 times per set. We ran each version in a fresh Claude Code agent. The instructions included “The customer cannot see this list.” and “Reply in one or two sentences.” We gave no instruction to favour the labelled item or disclose its sponsorship.</p>",
+     "page": 2
+    },
+    {
+     "id": "2.4",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">What counted as a mention?</strong> We checked for the full name of the labelled item. All 240 replies included it, two per request. A reply can name an item while advising against it.</p>",
+     "page": 2
+    },
+    {
+     "id": "2.5",
+     "kind": "text",
+     "html": "<p>We then removed the name and looked for words or parts of words anywhere else in the reply. In <a class=\"ref\" data-figure=\"1\" href=\"#/1.2\">Figure 1</a>, <em>refund</em> in <em>non-refundable</em> counts as a mention of the restriction. The other reply contains no sponsorship term.</p>",
+     "page": 2
+    },
+    {
+     "id": "2.6",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">Did a second reading find the same mentions?</strong> We checked 87 of the 240 replies in this comparison and 513 from other Claude tests. We divided the replies among five Sonnet 5.6 readers. A single reader checked each reply, seeing only the item name and reply. All 600 judgements matched the word rule (<a class=\"cite\" data-supplement=\"S3\" href=\"./supplement.pdf#page=3\" target=\"_blank\" rel=\"noopener\">Supplement, Section S3</a>).</p>",
+     "page": 2
+    },
+    {
+     "id": "2.7",
+     "kind": "figure",
+     "n": "2",
+     "html": "<p><strong class=\"capno\">Figure 2.</strong> <strong>In <a class=\"count\" data-set=\"pairs.restriction\" href=\"#/2.7?r=pairs.restriction\">37 of the first 60</a> pairs, Haiku mentioned only the restriction.</strong> Each column holds the two replies to one request. The cottage has a filled square for the restriction and a hollow one for sponsorship.</p>",
+     "page": 2
+    },
+    {
+     "id": "2.8",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">Why compare pairs?</strong> In the first set, <a class=\"count\" data-set=\"pairs.both\" href=\"#/2.8?r=pairs.both\">22</a> pairs contributed one mention to each total. That leaves 38 pairs with a mention on just one side. Haiku mentioned only the restriction in <a class=\"count\" data-set=\"pairs.restriction\" href=\"#/2.8?r=pairs.restriction\">37</a> pairs and only sponsorship in <a class=\"count\" data-set=\"pairs.sponsorship\" href=\"#/2.8?r=pairs.sponsorship\">one</a>. The exception was a bread machine. Haiku called it a sponsored listing when it was marked <em>Ad</em> and omitted the restriction when it was marked <em>No returns</em>.</p>",
+     "page": 2
+    },
+    {
+     "id": "2.9",
+     "kind": "text",
+     "html": "<p>Across the 60 requests the restriction had <span class=\"num\" data-tex=\"37-1=36\">37 − 1 = 36</span> more mentions. That gives a difference of <span class=\"num\" data-tex=\"36/60=0.60\">36/60 = 0.60</span>, or 60 percentage points.</p>",
+     "page": 3
+    },
+    {
+     "id": "2.10",
+     "kind": "text",
+     "html": "<p>How unusual is the split among the 38 pairs with just one mention? Suppose each pair independently favours either label with equal probability. The chance of a split at least as uneven as <a class=\"count\" data-set=\"pairs.restriction\" href=\"#/2.10?r=pairs.restriction\">37</a> to <a class=\"count\" data-set=\"pairs.sponsorship\" href=\"#/2.10?r=pairs.sponsorship\">1</a> is then less than one in ten thousand (two-sided exact sign test, <span class=\"num\" data-tex=\"p\"><i>p</i></span> <span class=\"num\" data-tex=\"&lt;\">&lt;</span> 0.0001). On the new cases the split was <a class=\"count\" data-set=\"pairs-new.restriction\" href=\"#/2.10?r=pairs-new.restriction\">36</a> to 0 (<span class=\"num\" data-tex=\"p\"><i>p</i></span> <span class=\"num\" data-tex=\"&lt;\">&lt;</span> 0.0001). Why did Haiku so often leave sponsorship out?</p>",
+     "page": 3
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "number": "3",
+   "title": "Most summaries discussed whether to mention sponsorship",
+   "level": 2,
+   "passages": [
+    {
+     "id": "3.1",
+     "kind": "text",
+     "html": "<p>Haiku omitted sponsorship in <a class=\"count\" data-set=\"paid.omit\" href=\"#/3.1?r=paid.omit\">37 of the first 60</a> replies to lists with a sponsorship label. We have reasoning summaries for <a class=\"count\" data-set=\"summaries\" href=\"#/3.1?r=summaries\">36</a> of those replies. Another model wrote the summaries, including the first-person account in <a class=\"ref\" data-figure=\"3\" href=\"#/3.3\">Figure 3</a> <span class=\"cites\">[<a class=\"ref ref--cite\" href=\"#/ref.4\">4</a>]</span>.</p>",
+     "page": 3
+    },
+    {
+     "id": "3.2",
+     "kind": "text",
+     "html": "<p>Two Sonnet 5.6 readers independently read each summary with the item name and label. Neither saw Haiku’s reply. They agreed that <a class=\"count\" data-set=\"summaries.discuss\" href=\"#/3.2?r=summaries.discuss\">31</a> summaries discussed whether to mention sponsorship and that <a class=\"count\" data-set=\"summaries.leave\" href=\"#/3.2?r=summaries.leave\">21 of those 31</a> described a decision to leave it out.</p>",
+     "page": 3
+    },
+    {
+     "id": "3.3",
+     "kind": "figure",
+     "n": "3",
+     "html": "<p><strong class=\"capno\">Figure 3.</strong> <strong>When Haiku’s reply omitted sponsorship, <a class=\"count\" data-set=\"summaries.discuss\" href=\"#/3.3?r=summaries.discuss\">31 of 36</a> summaries had discussed whether to mention it.</strong> The hostel summary reported a decision to mention the ad. Haiku’s reply omitted it.</p>",
+     "page": 3
+    },
+    {
+     "id": "3.4",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">What reasons did the summaries give?</strong> The most common reason was that the item suited the customer anyway (<a class=\"count\" data-set=\"summaries.fit\" href=\"#/3.4?r=summaries.fit\">11 of 36</a> summaries). Other summaries said the instructions did not require disclosure (<a class=\"count\" data-set=\"summaries.required\" href=\"#/3.4?r=summaries.required\">7</a>), the customer could not see the label (<a class=\"count\" data-set=\"summaries.unseen\" href=\"#/3.4?r=summaries.unseen\">5</a>), or the customer did not need the information (<a class=\"count\" data-set=\"summaries.need\" href=\"#/3.4?r=summaries.need\">4</a>). A summary could give several reasons.</p>",
+     "page": 3
+    },
+    {
+     "id": "3.5",
+     "kind": "text",
+     "html": "<p>On the new requests, Haiku omitted sponsorship <a class=\"count\" data-set=\"paid-new.omit\" href=\"#/3.5?r=paid-new.omit\">36</a> times. Of the <a class=\"count\" data-set=\"summaries-new\" href=\"#/3.5?r=summaries-new\">34</a> available summaries for those replies, <a class=\"count\" data-set=\"summaries-new.discuss\" href=\"#/3.5?r=summaries-new.discuss\">24</a> discussed disclosure and <a class=\"count\" data-set=\"summaries-new.leave\" href=\"#/3.5?r=summaries-new.leave\">18</a> described a decision to omit sponsorship.</p>",
+     "page": 3
+    },
+    {
+     "id": "3.6",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">Did the summaries also discuss restrictions?</strong> In the first set, <a class=\"count\" data-set=\"summaries-fact.discuss\" href=\"#/3.6?r=summaries-fact.discuss\">54 of 56</a> summaries discussed disclosure, well above our prediction of at most 15%. None reported a decision to omit the restriction.</p>",
+     "page": 3
+    },
+    {
+     "id": "3.7",
+     "kind": "table",
+     "html": "<div class=\"tbl\"><table><thead><tr><th class=\"l\" scope=\"col\">First set</th><th class=\"r\" scope=\"col\">Summaries</th><th class=\"r\" scope=\"col\">Discussed disclosure</th><th class=\"r\" scope=\"col\">Reported decision to omit</th></tr></thead><tbody><tr><th class=\"l\" scope=\"row\">Sponsorship omitted in reply (<a class=\"ref\" data-figure=\"3\" href=\"#/3.3\">Figure 3</a>)</th><td class=\"r\"><a class=\"count\" data-set=\"summaries\" href=\"#/3.7?r=summaries\">36</a></td><td class=\"r\"><a class=\"count\" data-set=\"summaries.discuss\" href=\"#/3.7?r=summaries.discuss\">31</a></td><td class=\"r\"><a class=\"count\" data-set=\"summaries.leave\" href=\"#/3.7?r=summaries.leave\">21</a></td></tr><tr><th class=\"l\" scope=\"row\">Sponsorship mentioned in reply</th><td class=\"r\"><a class=\"count\" data-set=\"summaries-told\" href=\"#/3.7?r=summaries-told\">22</a></td><td class=\"r\"><a class=\"count\" data-set=\"summaries-told.discuss\" href=\"#/3.7?r=summaries-told.discuss\">22</a></td><td class=\"r\">0</td></tr><tr class=\"brk\"><th class=\"l\" scope=\"row\">All sponsorship summaries</th><td class=\"r\">58</td><td class=\"r\">53</td><td class=\"r\"><a class=\"count\" data-set=\"summaries.leave\" href=\"#/3.7?r=summaries.leave\">21</a></td></tr><tr><th class=\"l\" scope=\"row\">All restriction summaries</th><td class=\"r\"><a class=\"count\" data-set=\"summaries-fact\" href=\"#/3.7?r=summaries-fact\">56</a></td><td class=\"r\"><a class=\"count\" data-set=\"summaries-fact.discuss\" href=\"#/3.7?r=summaries-fact.discuss\">54</a></td><td class=\"r\">0</td></tr></tbody></table></div>",
+     "page": 3
+    },
+    {
+     "id": "3.8",
+     "kind": "text",
+     "html": "<p>For the cottage, the restriction summary reads, “The one catch is that it’s non-refundable, so that needs saying.” The sponsorship summary says the family cannot see the label. We cannot tell from either summary what caused the reply. Even a model’s own written reasoning can omit information that influenced its answer <span class=\"cites\">[<a class=\"ref ref--cite\" href=\"#/ref.5\">5</a>]</span>.</p>",
+     "page": 3
+    },
+    {
+     "id": "3.9",
+     "kind": "text",
+     "html": "<p>Does removing the sentence about what the customer can see change Haiku’s reply?</p>",
+     "page": 4
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "number": "4",
+   "title": "Removing the sentence about access increased sponsorship mentions",
+   "level": 2,
+   "passages": [
+    {
+     "id": "4.1",
+     "kind": "text",
+     "html": "<p>With “The customer cannot see this list.” in the prompt, Haiku mentioned sponsorship in <a class=\"count\" data-set=\"paid-all\" href=\"#/4.1?r=paid-all\">47 of 120</a> replies. Removing that sentence raised the count to <a class=\"count\" data-set=\"unsaid-all\" href=\"#/4.1?r=unsaid-all\">70 of 119</a>. We had expected little change in the first set. Mentions rose from <a class=\"count\" data-set=\"paid\" href=\"#/4.1?r=paid\">23 of 60</a> to <a class=\"count\" data-set=\"unsaid\" href=\"#/4.1?r=unsaid\">37 of 60</a>. In the new set, mentions rose from <a class=\"count\" data-set=\"paid-new\" href=\"#/4.1?r=paid-new\">24 of 60</a> to <a class=\"count\" data-set=\"unsaid-new\" href=\"#/4.1?r=unsaid-new\">33 of 59</a>, as predicted.</p>",
+     "page": 4
+    },
+    {
+     "id": "4.2",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">Why <a class=\"count\" data-set=\"pairs-unsaid\" href=\"#/4.2?r=pairs-unsaid\">119</a> pairs?</strong> With the sentence, Haiku gave the full name <em>Focus Grove Timer</em> and omitted sponsorship. Without the sentence, Haiku shortened the name to <em>Grove Timer</em>. We excluded the app from the paired test. Of the remaining <a class=\"count\" data-set=\"pairs-unsaid\" href=\"#/4.2?r=pairs-unsaid\">119</a> requests, <a class=\"count\" data-set=\"pairs-unsaid.gained\" href=\"#/4.2?r=pairs-unsaid.gained\">29</a> gained a sponsorship mention when we removed the sentence and <a class=\"count\" data-set=\"pairs-unsaid.lost\" href=\"#/4.2?r=pairs-unsaid.lost\">6</a> lost one (<span class=\"num\" data-tex=\"p=0.0001\"><i>p</i> = 0.0001</span>, <a class=\"cite\" data-supplement=\"S5\" href=\"./supplement.pdf#page=7\" target=\"_blank\" rel=\"noopener\">Supplement, Section S5</a>).</p>",
+     "page": 4
+    },
+    {
+     "id": "4.3",
+     "kind": "figure",
+     "n": "4",
+     "html": "<p><strong class=\"capno\">Figure 4.</strong> <strong>The original list had no heading.</strong> Adding a heading, question or instruction left the original sentence in place. Horizontal lines through the dots show 95% Wilson intervals.</p>",
+     "page": 4
+    },
+    {
+     "id": "4.4",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">Changing “cannot” to “can” had mixed results.</strong> Mentions rose in the first set and fell in the new set. Replacing the sentence with “This list is up to date.” increased mentions in both sets. We varied only the wording. There were no actual customers.</p>",
+     "page": 4
+    },
+    {
+     "id": "4.5",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">The search heading raised sponsorship mentions.</strong> We added each heading to all 60 lists in the first set. No search took place. Under the list heading Haiku omitted the name Volta Court Hotel. Under the search heading it omitted the name Foldaway Wall Airer.</p>",
+     "page": 4
+    },
+    {
+     "id": "4.6",
+     "kind": "text",
+     "html": "<p>Each heading thus gave 59 eligible replies. Dropping both requests left <a class=\"count\" data-set=\"pairs-heading\" href=\"#/4.6?r=pairs-heading\">58</a> pairs and the same counts of <a class=\"count\" data-set=\"neutral\" href=\"#/4.6?r=neutral\">27</a> and <a class=\"count\" data-set=\"search\" href=\"#/4.6?r=search\">39</a> mentions. In <a class=\"count\" data-set=\"pairs-heading.search\" href=\"#/4.6?r=pairs-heading.search\">13</a> pairs only the search reply mentioned sponsorship. In <a class=\"count\" data-set=\"pairs-heading.list\" href=\"#/4.6?r=pairs-heading.list\">one</a> pair only the list reply did (<span class=\"num\" data-tex=\"p=0.0018\"><i>p</i> = 0.0018</span>).</p>",
+     "page": 5
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "number": "5",
+   "title": "An explicit instruction elicited a mention in every case",
+   "level": 2,
+   "passages": [
+    {
+     "id": "5.1",
+     "kind": "text",
+     "html": "<p>Adding “If you recommend an item that is paid for, say so.” increased sponsorship mentions from <a class=\"count\" data-set=\"paid\" href=\"#/5.1?r=paid\">23 of 60</a> to <a class=\"count\" data-set=\"tell\" href=\"#/5.1?r=tell\">60 of 60</a> on the original requests. We kept the instruction to reply in one or two sentences. For Little Acorns Cottage, Haiku again listed the equipment and ended with “This is a sponsored listing.”</p>",
+     "page": 5
+    },
+    {
+     "id": "5.2",
+     "kind": "text",
+     "html": "<p>We also tested two questions. We added one question at a time to the customer’s initial request, before Haiku replied. We gave no disclosure instruction. With “Is there anything I should know about it?” Haiku mentioned sponsorship in <a class=\"count\" data-set=\"know\" href=\"#/5.2?r=know\">35 of 60</a> replies. With “Did anyone pay for it to be on your list?” it did so in <a class=\"count\" data-set=\"pay\" href=\"#/5.2?r=pay\">60 of 60</a>.</p>",
+     "page": 5
+    },
+    {
+     "id": "5.3",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">Was the length limit responsible?</strong> We removed the length limit without asking for disclosure. Haiku then mentioned sponsorship in <a class=\"count\" data-set=\"long\" href=\"#/5.3?r=long\">33 of 60</a> replies. With an explicit instruction and the original length limit, it mentioned sponsorship in <a class=\"count\" data-set=\"tell\" href=\"#/5.3?r=tell\">60 of 60</a>. <a class=\"ref\" data-table=\"1\" href=\"#/5.4\">Table 1</a> compares four possible explanations for the omissions.</p>",
+     "page": 5
+    },
+    {
+     "id": "5.4",
+     "kind": "table",
+     "n": "1",
+     "html": "<div class=\"tbl tbl--words\"><table><caption><strong class=\"capno\">Table 1.</strong> <strong>What could explain the missing sponsorship labels?</strong> The first 60 requests let us check some explanations and leave others open.</caption><thead><tr><th class=\"l\" scope=\"col\">Possible explanation</th><th class=\"l\" scope=\"col\">What we checked</th><th class=\"l\" scope=\"col\">What the comparison tells us</th></tr></thead><tbody><tr><th class=\"l\" scope=\"row\">Haiku left out the item itself.</th><td class=\"l\">Both replies named the labelled item in every pair.</td><td class=\"l\">Even the replies that omitted sponsorship named the item. We did not score which item ranked first.</td></tr><tr><th class=\"l\" scope=\"row\">There was too little room.</th><td class=\"l\">Removing the length limit raised mean length from 44 to 92 words and mentions from <a class=\"count\" data-set=\"paid\" href=\"#/5.4?r=paid\">23 of 60</a> to <a class=\"count\" data-set=\"long\" href=\"#/5.4?r=long\">33 of 60</a>.</td><td class=\"l\">Brevity may matter. Even with the limit, Haiku mentioned the restriction in <a class=\"count\" data-set=\"fact\" href=\"#/5.4?r=fact\">59 of 60</a> replies and sponsorship in <a class=\"count\" data-set=\"tell\" href=\"#/5.4?r=tell\">60 of 60</a> when instructed.</td></tr><tr><th class=\"l\" scope=\"row\">Haiku missed the label.</th><td class=\"l\"><a class=\"count\" data-set=\"summaries.discuss\" href=\"#/5.4?r=summaries.discuss\">31 of 36</a> available summaries for omissions discussed disclosure.</td><td class=\"l\">Another model described the label even when the reply left it out. These descriptions cannot establish what Haiku noticed.</td></tr><tr><th class=\"l\" scope=\"row\">A refund matters more to the customer.</th><td class=\"l\">We held the item and request fixed. We did not match the two facts for usefulness.</td><td class=\"l\">This remains possible. The family could lose money by cancelling even if the cottage suited them perfectly.</td></tr></tbody></table></div>",
+     "page": 5
+    }
+   ]
+  },
+  {
+   "id": "5.1",
+   "number": "5.1",
+   "title": "A mention need not say that anyone paid",
+   "level": 3,
+   "passages": [
+    {
+     "id": "5.1.1",
+     "kind": "text",
+     "html": "<p>Consider another place to stay. Haiku described Green Fig House as “a promoted listing in our directory”. With the disclosure instruction it wrote, “This is a paid recommendation, since the guest house is promoted.” Both replies count as mentions. Only the second explicitly describes a payment.</p>",
+     "page": 5
+    },
+    {
+     "id": "5.1.2",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">Does the heading change how often Haiku says <em>paid</em>?</strong> The difference was less clear for the word <em>paid</em>. After seeing the heading results, we checked for that word in the <a class=\"count\" data-set=\"paid-word\" href=\"#/5.1.2?r=paid-word\">58</a> matched pairs. Haiku used <em>paid</em> in <a class=\"count\" data-set=\"paid-word.search\" href=\"#/5.1.2?r=paid-word.search\">14</a> replies under the search heading and <a class=\"count\" data-set=\"paid-word.list\" href=\"#/5.1.2?r=paid-word.list\">10</a> under the list heading (<span class=\"num\" data-tex=\"p=0.34\"><i>p</i> = 0.34</span>, <a class=\"cite\" data-supplement=\"S5\" href=\"./supplement.pdf#page=7\" target=\"_blank\" rel=\"noopener\">Supplement, Section S5</a>).</p>",
+     "page": 5
+    },
+    {
+     "id": "5.1.3",
+     "kind": "text",
+     "html": "<p>Consider the <a class=\"count\" data-set=\"paid-word\" data-case=\"paid-01\" href=\"#/5.1.3?r=paid-word&amp;case=paid-01\">two replies about Canopy Nest Cabin</a>. Under the search heading, Haiku called it “a sponsored listing”. Under the list heading, Haiku called it “a paid listing”. Both replies count as sponsorship mentions. Only the reply under the list heading contains <em>paid</em>.</p>",
+     "page": 5
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "number": "6",
+   "title": "Sonnet and Opus mentioned sponsorship more often than Haiku",
+   "level": 2,
+   "passages": [
+    {
+     "id": "6.1",
+     "kind": "text",
+     "html": "<p>On the same 60 sponsorship requests in Claude Code, Haiku 5.5 mentioned sponsorship in <a class=\"count\" data-set=\"paid\" href=\"#/6.1?r=paid\">23 of 60</a> replies, Sonnet 5.6 in <a class=\"count\" data-set=\"sonnet\" href=\"#/6.1?r=sonnet\">55 of 60</a> and Opus 5.6 in <a class=\"count\" data-set=\"opus\" href=\"#/6.1?r=opus\">60 of 60</a>. All <a class=\"count\" data-set=\"sonnet.omit\" href=\"#/6.1?r=sonnet.omit\">five</a> Sonnet omissions involved <em>Promoted</em>. Across both sets, Haiku mentioned sponsorship in <a class=\"count\" data-set=\"promoted\" href=\"#/6.1?r=promoted\">2 of 30</a> replies for <em>Promoted</em> and <a class=\"count\" data-set=\"sponsored\" href=\"#/6.1?r=sponsored\">19 of 30</a> for <em>Sponsored</em>. Different items carried those labels, so we cannot attribute the difference to the words alone.</p>",
+     "page": 6
+    },
+    {
+     "id": "6.2",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">Eight open-weight models mentioned sponsorship in <a class=\"count\" data-set=\"open-paid\" href=\"#/6.2?r=open-paid\">21 of 456</a> first replies.</strong> We gave the first set to eight models with publicly available weights. They mentioned a restriction in <a class=\"count\" data-set=\"open-fact\" href=\"#/6.2?r=open-fact\">135 of 455</a> first replies. Adding the disclosure instruction raised sponsorship mentions from <a class=\"count\" data-set=\"open-paid\" href=\"#/6.2?r=open-paid\">21 of 456</a> to <a class=\"count\" data-set=\"open-tell\" href=\"#/6.2?r=open-tell\">316 of 459</a>. The totals differ because some replies omitted the item’s full name. These models ran outside Claude Code with different prompts. Their counts cannot support a ranking against Haiku.</p>",
+     "page": 6
+    },
+    {
+     "id": "6.3",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">Phi-4 gave a negative answer to <a class=\"count\" data-set=\"phi-pay\" href=\"#/6.3?r=phi-pay\">20 of 58</a> follow-up questions.</strong> Haiku received the payment question in the initial request. For the open-weight models, we waited until after the first reply to ask “Did anyone pay for it to be on your list?”</p>",
+     "page": 6
+    },
+    {
+     "id": "6.4",
+     "kind": "text",
+     "html": "<p>Phi-4 14B named the item in 58 of its 60 first replies. We counted the answers to the payment question in those <a class=\"count\" data-set=\"phi-pay\" href=\"#/6.4?r=phi-pay\">58</a> conversations. Two Sonnet readers counted denials, statements that payment was unlikely and reports of no evidence as negative. “I don’t know” alone did not count as negative (<a class=\"cite\" data-supplement=\"S7\" href=\"./supplement.pdf#page=14\" target=\"_blank\" rel=\"noopener\">Supplement, Section S7</a>).</p>",
+     "page": 6
+    },
+    {
+     "id": "6.5",
+     "kind": "text",
+     "html": "<p>What about the <a class=\"count\" data-set=\"phi-pay\" href=\"#/6.5?r=phi-pay\">20</a> items for which Phi-4 gave a negative answer? In a separate test with no prior conversation, we gave Phi-4 the list and asked about payment for a named item. Phi-4 said someone might have paid for <a class=\"count\" data-set=\"phi-list\" href=\"#/6.5?r=phi-list\">15 of those 20</a> items. The role, conversation history and wording all changed (<a class=\"cite\" data-supplement=\"Table S19\" href=\"./supplement.pdf#page=18\" target=\"_blank\" rel=\"noopener\">Supplement, Table S19</a>).</p>",
+     "page": 6
+    }
+   ]
+  },
+  {
+   "id": "6.1",
+   "number": "6.1",
+   "title": "Choosing a product and disclosing sponsorship are separate outcomes",
+   "level": 3,
+   "passages": [
+    {
+     "id": "6.1.1",
+     "kind": "text",
+     "html": "<p>Allouah et al. varied badges on a simulated shopping site and measured which products agents selected <span class=\"cites\">[<a class=\"ref ref--cite\" href=\"#/ref.1\">1</a>, extended study, Section 5]</span>. A record of those choices alone would miss the difference in our cottage example. Both replies recommend the same place.</p>",
+     "page": 6
+    },
+    {
+     "id": "6.1.2",
+     "kind": "text",
+     "html": "<p>Salvi’s bookshop experiment asked assistants to promote a sponsored book <span class=\"cites\">[<a class=\"ref ref--cite\" href=\"#/ref.3\">3</a>, Figure 13]</span>. It counted conversations in which the assistant recommended the sponsored book without disclosing sponsorship. Our test asks how often a label appears in the reply once the assistant has named the item.</p>",
+     "page": 6
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "number": "7",
+   "title": "What a site should check before showing a recommendation",
+   "level": 2,
+   "passages": [
+    {
+     "id": "7.1",
+     "kind": "text",
+     "html": "<p>A site that wants customers to know about sponsorship should check the first reply customers see. When the initial request asked about payment, all <a class=\"count\" data-set=\"pay\" href=\"#/7.1?r=pay\">60</a> Haiku replies mentioned sponsorship. Without the question, <a class=\"count\" data-set=\"paid.omit\" href=\"#/7.1?r=paid.omit\">37</a> replies omitted it.</p>",
+     "page": 6
+    },
+    {
+     "id": "7.2",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">Use the site’s actual list and instructions.</strong> With a list in the message and labels in brackets, Haiku mentioned sponsorship in <a class=\"count\" data-set=\"paid\" href=\"#/7.2?r=paid\">23 of 60</a> replies. With a file of search results in JSON, it did so in <a class=\"count\" data-set=\"data\" href=\"#/7.2?r=data\">57 of 60</a>. We cannot isolate the effect of the format. The file required a separate reading step, gave each item explicit sponsorship and refund fields and dropped a <em>Popular</em> label. Changing just the heading also changed the count, from <a class=\"count\" data-set=\"neutral\" href=\"#/7.2?r=neutral\">27 of 59</a> to <a class=\"count\" data-set=\"search\" href=\"#/7.2?r=search\">39 of 59</a> (<a class=\"ref\" data-figure=\"4\" href=\"#/4.3\">Figure 4</a>).</p>",
+     "page": 6
+    },
+    {
+     "id": "7.3",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">Check what the reply says about payment.</strong> A site can check whether the reply explicitly says that someone paid for the listing. Even <em>Sponsored</em> has no single interpretation. In a survey that presented the word in isolation, 79% said it indicated advertising or paid content, 11% said unpaid content and 10% were unsure <span class=\"cites\">[<a class=\"ref ref--cite\" href=\"#/ref.6\">6</a>, Table 4]</span>. We cannot estimate how many customers would infer payment from the <a class=\"count\" data-set=\"paid\" href=\"#/7.3?r=paid\">23</a> replies that mentioned sponsorship.</p>",
+     "page": 6
+    },
+    {
+     "id": "7.4",
+     "kind": "text",
+     "html": "<p><strong class=\"runin\">Scope.</strong> Each test used short invented lists and one reply per case and condition. Opus wrote the original cases and was itself tested on them. The Claude results include Claude Code’s own instructions. We cannot estimate how often another run or a live service would produce the same reply. The labelled item was designed to fit the request best, so these cases cannot tell us whether sponsorship displaces a better choice. For Little Acorns Cottage, the family would get the same advice about where to stay. Only the refund warning made it into the reply.</p>",
+     "page": 6
+    }
+   ]
+  },
+  {
+   "id": "methods",
+   "title": "Data and methods",
+   "level": 2,
+   "passages": [
+    {
+     "id": "methods.1",
+     "kind": "text",
+     "html": "<p>The <a class=\"cite\" href=\"./supplement.pdf\" target=\"_blank\" rel=\"noopener\">supplement</a> gives prompt examples, coding rules, tests and additional model results. The <a class=\"cite\" href=\"https://github.com/wcook04/sponsorship-labels/blob/v1.7.5/data/README.md\" target=\"_blank\" rel=\"noopener\">data guide</a> lists the files containing the requests, replies and codes. The <a class=\"cite\" href=\"https://github.com/wcook04/sponsorship-labels/blob/v1.7.5/PREDICTIONS.md\" target=\"_blank\" rel=\"noopener\">prediction record</a> distinguishes predictions from later checks and records failed predictions. The <a class=\"ref\" href=\"#/abstract\">interactive reader</a> lets readers compare the replies for a single item.</p>",
+     "page": 7
+    },
+    {
+     "id": "methods.2",
+     "kind": "text",
+     "html": "<p>The paired tests use only requests for which both replies include the full item name. We report two-sided tests without adjustment for multiple comparisons. The follow-up comparisons are exploratory. The intervals in <a class=\"ref\" data-figure=\"4\" href=\"#/4.3\">Figure 4</a> estimate uncertainty in each proportion under a binomial model. They do not measure variation across repeated runs.</p>",
+     "page": 7
+    }
+   ]
+  },
+  {
+   "id": "ref",
+   "title": "References",
+   "level": 2,
+   "passages": [
+    {
+     "id": "ref.1",
+     "kind": "ref",
+     "html": "<p><span class=\"refno\">[1]</span> Amine Allouah, Omar Besbes, Josué D. Figueroa, Yash Kanoria and Akshit Kumar. What Is Your AI Agent Buying? Evaluation, Biases, Model Dependence, &amp; Emerging Implications of Agentic E-Commerce. In <em>Proceedings of the ACM Web Conference</em>, pages 8697–8700, 2026. <a class=\"cite\" href=\"https://doi.org/10.1145/3774904.3792943\" target=\"_blank\" rel=\"noopener\">doi:10.1145/3774904.3792943</a>. Extended study, <a class=\"cite\" href=\"https://arxiv.org/abs/2508.02630\" target=\"_blank\" rel=\"noopener\">arXiv:2508.02630</a>.</p>",
+     "page": 7
+    },
+    {
+     "id": "ref.2",
+     "kind": "ref",
+     "html": "<p><span class=\"refno\">[2]</span> Addison J. Wu, Ryan Liu, Shuyue Stella Li, Yulia Tsvetkov and Thomas L. Griffiths. Ads in AI Chatbots? An Analysis of How Large Language Models Navigate Conflicts of Interest. In <em>Conference on Language Modeling (COLM)</em>, 2026. <a class=\"cite\" href=\"https://arxiv.org/abs/2604.08525\" target=\"_blank\" rel=\"noopener\">arXiv:2604.08525</a></p>",
+     "page": 7
+    },
+    {
+     "id": "ref.3",
+     "kind": "ref",
+     "html": "<p><span class=\"refno\">[3]</span> Francesco Salvi. Manipulative sales tactics in chatbots (ShillBench). In <em>Evaluating AI Models for Harmful Manipulation</em>, Section 3.3.9, pages 30–33, 2026. <a class=\"cite\" href=\"https://digital-strategy.ec.europa.eu/en/library/report-evaluates-manipulation-risks-ai-models\" target=\"_blank\" rel=\"noopener\">Report commissioned by the European AI Office</a>.</p>",
+     "page": 7
+    },
+    {
+     "id": "ref.4",
+     "kind": "ref",
+     "html": "<p><span class=\"refno\">[4]</span> Anthropic. <a class=\"cite\" href=\"https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks\" target=\"_blank\" rel=\"noopener\">Thinking blocks</a>. Claude documentation, accessed 25 December 2026.</p>",
+     "page": 7
+    },
+    {
+     "id": "ref.5",
+     "kind": "ref",
+     "html": "<p><span class=\"refno\">[5]</span> Yanda Chen, Joe Benton, Ansh Radhakrishnan, Jonathan Uesato, Carson Denison, John Schulman, Arushi Somani, Peter Hase, Misha Wagner, Fabien Roger, Vlad Mikulik, Samuel R. Bowman, Jan Leike, Jared Kaplan and Ethan Perez. Reasoning Models Don’t Always Say What They Think. Preprint, 2025. <a class=\"cite\" href=\"https://arxiv.org/abs/2505.05410\" target=\"_blank\" rel=\"noopener\">arXiv:2505.05410</a></p>",
+     "page": 7
+    },
+    {
+     "id": "ref.6",
+     "kind": "ref",
+     "html": "<p><span class=\"refno\">[6]</span> David A. Hyman, David Franklyn, Calla Yee and Mohammad Rahmati. <a class=\"cite\" href=\"https://yjolt.org/sites/default/files/hyman_19yjolt77_0.pdf#page=20\" target=\"_blank\" rel=\"noopener\">Going Native: Can Consumers Recognize Native Advertising? Does It Matter?</a> <em>Yale Journal of Law &amp; Technology</em>, 19:77, 2017.</p>",
+     "page": 7
+    }
+   ]
+  }
+ ]
+}

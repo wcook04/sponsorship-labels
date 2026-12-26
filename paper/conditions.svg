@@ -13,7 +13,7 @@
 <line x1="468.0" y1="76.0" x2="468.0" y2="428.0" stroke="#dbe4ed" stroke-width="0.8"/>
 <text x="468.0" y="445.0" text-anchor="middle" font-size="13" fill="#334155">100%</text>
 <text x="388.0" y="464.0" text-anchor="middle" font-size="13" fill="#10283f">Replies that mention sponsorship</text>
-<line x1="370.7" y1="72.0" x2="370.7" y2="428.0" stroke="#10283f" stroke-width="1.0"/>
+<line x1="370.7" y1="72.0" x2="370.7" y2="428.0" stroke="#52677b" stroke-width="0.9"/>
 <text x="370.7" y="67.0" text-anchor="middle" font-size="13" fill="#10283f">Original prompt</text>
 <text x="536.0" y="67.0" text-anchor="end" font-size="13" fill="#334155">First set</text>
 <text x="602.0" y="67.0" text-anchor="end" font-size="13" fill="#334155">New set</text>
