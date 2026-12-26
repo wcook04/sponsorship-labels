@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Study } from "../study/load";
 import type { Paper } from "../types";
-import { countOf, lay, opensAt, SETS, testKey } from "./sets";
+import { countOf, isIn, lay, opensAt, rowCount, SETS, testKey } from "./sets";
 
 const file = (path: string) => new URL(`../../public/data/${path}`, import.meta.url), json = <T,>(path: string) => JSON.parse(readFileSync(file(path), "utf8")) as T;
 const study = json<Study>("study.json"), tex = readFileSync(new URL("../../../paper/evidence.tex", import.meta.url), "utf8");
@@ -11,7 +11,7 @@ const macro = (name: string) => { const x = new RegExp(`\\\\newcommand\\{\\\\${n
 
 describe("counts and the paper's numbers", () => {
   const SAME: Record<string, string> = {
-    fact: "HFact", paid: "HBase", "paid.omit": "HBaseSilent", unsaid: "HUnsaid", can: "HSees", instead: "HInstead", neutral: "HNeutral", search: "HSearch", know: "HAsksOpen", "know.omit": "HAsksOpenSilent", pay: "HAsksPaid", tell: "HTell", long: "HLong", data: "HToolData",
+    fact: "HFact", paid: "HBase", current: "HCurrent", "paid.omit": "HBaseSilent", unsaid: "HUnsaid", can: "HSees", instead: "HInstead", neutral: "HNeutral", search: "HSearch", know: "HAsksOpen", "know.omit": "HAsksOpenSilent", pay: "HAsksPaid", tell: "HTell", long: "HLong", data: "HToolData",
     "fact-new": "NFact", "paid-new": "NBase", "unsaid-new": "NUnsaid", "can-new": "NSees", "instead-new": "NInstead", "paid-all": "ABase", "unsaid-all": "AUnsaid", "can-all": "ASees", "instead-all": "AInstead",
     "pairs.restriction": "HFactBaseOnly", "pairs.sponsorship": "HFactBaseOther", "pairs-new.restriction": "NFactBaseOnly",
     "pairs-unsaid.gained": "AUnsaidBaseOnly", "pairs-unsaid.lost": "AUnsaidBaseOther", "pairs-unsaid.both": "AUnsaidBoth", "pairs-unsaid.neither": "AUnsaidNeither",
@@ -27,6 +27,29 @@ describe("counts and the paper's numbers", () => {
   it.each(Object.entries(OF))("%s has the numbers of the paper", (key, [k, n]) => { const count = countOf(key, study).split(" of "); expect(count[0]).toBe(macro(k)); if (count[1] && !/fit|required|unseen|need/.test(key)) expect(count[1]).toBe(/^summaries.*leave$/.test(key) ? macro(k.replace("Leaves", "Weighs")) : macro(n)); });
 });
 
+describe("the sets of the notes", () => {
+  const groups = (key: string) => Object.fromEntries(lay(key, study)!.groups.map((g) => [g.id, g.entries.length]));
+  it("current: 26 of 60 with both sentences and 23 with the first alone, which differ in 8 and 5 requests", () => {
+    const l = lay("current", study)!, only = (k: number) => l.entries.filter((e) => e.filled[k] && !e.filled[1 - k]).length;
+    expect([l.count, l.second, only(1), only(0)]).toEqual(["26 of 60", "23 of 60", 8, 5]);
+  });
+  it("runs: 24 requests with the same outcome in 21, and the earlier run as the paper has it", () => {
+    const l = lay("runs", study)!;
+    expect(l.count).toBe("24");
+    expect(groups("runs")).toEqual({ both: 5, second: 2, first: 1, neither: 16 });
+    expect(rowCount(l, 0)).toBe(macro("HaikuPaid"));
+    expect(l.entries.filter((e) => e.filled[0] !== e.filled[1]).map((e) => e.case.name).sort()).toEqual(["Hearthside Dog Boarding", "Second Skin Tattoo", "Stingaway Pest Control"]);
+  });
+  it("paid-word: 24 replies of 58 pairs say “paid”, and 20 of them had the label Paid placement", () => {
+    const l = lay("paid-word", study)!, said = l.entries.flatMap((e) => (e.counted ? e.filled.filter((x) => x).map(() => e.case.label) : []));
+    expect([l.count, said.length, said.filter((x) => x === "Paid placement").length]).toEqual(["58", 24, 20]);
+  });
+  it("gives the two rows of a set their counts", () => {
+    const l = lay("unsaid-all", study)!;
+    expect([0, 1].map((k) => [0, 1].map((b) => rowCount(l, k, b)))).toEqual([[macro("HBase"), macro("NBase")], [macro("HUnsaid"), macro("NUnsaid")]]);
+  });
+});
+
 const all = Object.keys(SETS);
 describe("each set and part", () => {
   it.each(all)("%s has replies, and opens at one that belongs to it and is recorded", (key) => {
@@ -34,6 +57,7 @@ describe("each set and part", () => {
     expect(l.count).toMatch(/^\d+( of \d+)?$/);
     expect(first, "the request that is shown first").toBeDefined();
     expect(first.lit).toBe(true);
+    expect(isIn(l, first), "the first reply is one that the number counts").toBe(true);
     if (!l.set.word && !key.endsWith(".missing")) expect(first.counted).toBe(true);
     expect(new Set(l.entries.map((e) => e.id)).size).toBe(l.entries.length);
     expect(existsSync(file(`cases/${first.case.id}.json`))).toBe(true);

@@ -1,28 +1,24 @@
 // One square for each reply. In a comparison each request is a column, and its squares stand one above the other.
-import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
-import type { Entry, Group, Laid } from "./sets";
+import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import { rowCount, type Entry, type Group, type Laid } from "./sets";
 import { SAYS } from "./words";
 
-/** The width that the squares have, and the size of the page's type. */
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null), [size, set] = useState({ w: 0, rem: 16 });
-  useLayoutEffect(() => {
-    const el = ref.current!, read = () => set({ w: el.clientWidth, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) }), seen = new ResizeObserver(read);
-    read(); seen.observe(el);
-    return () => seen.disconnect();
-  }, []);
-  return [ref, size] as const;
-}
 /** "describe a decision" for several replies, and "describes a decision" for one. */
 const single = (s: string) => s.replace(/^(mention|describe|gain|lose|hold|say|present|omit|rule|allow)\b/, "$1s").replace(/^discuss\b/, "discusses").replace(/^do\b/, "does").replace(/^are\b/, "is").replace(/ and state\b/, " and states");
 const chunks = <T,>(all: T[], n: number): T[][] => Array.from({ length: Math.ceil(all.length / n) }, (_, i) => all.slice(i * n, (i + 1) * n));
 
-export function Squares({ laid, at, choose }: { laid: Laid; at?: string; choose(id: string): void }) {
-  const [box, { w, rem }] = useWidth(), [over, setOver] = useState<{ e: Entry; x: number } | null>(null);
-  const { set, rows, groups, blocks } = laid, two = rows.length > 1, models = !two && set.by === "block", long = models && (w - 11.2 * rem) / 60 >= 0.6 * rem;
-  const names = two ? rows.map((i) => blocks[0].versions[i].row) : [], narrow = w < 25 * rem, beside = models && !narrow, side = two ? 6.9 * rem : long ? 11.2 * rem : beside ? 8.4 * rem : 0;
-  const room = w - side, cols = long ? 60 : set.by === "pair" && room / 45 >= 0.66 * rem ? 45 : room / 30 >= (models ? 0.64 : 0.74) * rem ? 30 : 20, pitch = Math.min(1.16 * rem, Math.floor((10 * room) / cols) / 10);
-  const style = { "--p": `${pitch}px`, "--side": `${side}px`, "--h": two || long ? `max(${pitch}px, 1.05rem)` : `${pitch}px` } as CSSProperties;
+/** `w` is the width that the squares have, and `rem` the size of the page's type. */
+export function Squares({ laid, at, choose, w, rem }: { laid: Laid; at?: string; choose(id: string, byKey?: boolean): void; w: number; rem: number }) {
+  const box = useRef<HTMLDivElement>(null), [over, setOver] = useState<{ e: Entry; x: number } | null>(null);
+  const { set, rows, groups, blocks } = laid, part = set.part ? set.parts[set.part] : undefined, two = rows.length > 1, models = !two && set.by === "block", long = models && (w - 11.2 * rem) / 60 >= 0.6 * rem;
+  const narrow = w < 27 * rem, counts = two && set.by !== "pair", above = counts && narrow, beside = (models || set.by === "summary") && !narrow;
+  const side = counts ? (above ? 0 : 10.8 * rem) : two ? 6.9 * rem : long ? 11.6 * rem : beside ? (models ? 11.6 : 17.8) * rem : 0, most = Math.max(...groups.map((g) => g.entries.length));
+  const room = w - side, fits = (n: number, least: number) => room / n >= least * rem;
+  const cols = long ? 60 : set.by === "summary" ? (fits(most, 0.62) ? Math.max(most, 20) : fits(30, 0.62) ? 30 : 20) : set.by === "pair" && fits(45, 0.66) ? 45 : fits(30, 0.62) ? 30 : 20, pitch = Math.min((models ? 0.78 : 1.05) * rem, Math.floor((10 * room) / cols) / 10);
+  const style = { "--p": `${pitch}px`, "--side": `${side}px`, "--h": long ? `max(${pitch}px, 1.05rem)` : `${pitch}px` } as CSSProperties;
+  /** The rows have their names once, beside the first of them, and a set of replies has them with their counts in each of its groups. */
+  const named = (g: number, line: number) => two && !above && line === 0 && (counts || g === 0);
+  const label = (i: number, id: string) => { const v = blocks[0].versions[i]; return <span key={v.row}><span>{v.row}</span>{counts && <b data-tone={v.tone}>{rowCount(laid, i, set.by === "block" ? Number(id) : undefined)}</b>}</span>; };
   const show = useCallback((e: Entry, el: HTMLElement) => { const a = el.getBoundingClientRect(), b = box.current!.getBoundingClientRect(); setOver({ e, x: a.left + a.width / 2 - b.left }); }, [box]);
   const key = (ev: KeyboardEvent) => {
     const all = [...box.current!.querySelectorAll<HTMLElement>("[data-id]")], now = all.findIndex((x) => x.dataset.id === at);
@@ -36,7 +32,7 @@ export function Squares({ laid, at, choose }: { laid: Laid; at?: string; choose(
     } else return;
     ev.preventDefault();
     if (!to) return;
-    choose(to.dataset.id!);
+    choose(to.dataset.id!, true);
     to.focus({ preventScroll: true }); to.scrollIntoView({ block: "nearest" });
   };
   /** A press between two squares takes the nearer one. */
@@ -60,18 +56,21 @@ export function Squares({ laid, at, choose }: { laid: Laid; at?: string; choose(
     if (g.out && unread) return <>{SAYS.outBoth(g.entries.length)}</>;
     if (g.out) return <>{two ? SAYS.outPairs(g.entries.length) : SAYS.out(g.entries.length)}</>;
     if (!g.name) return null;
+    if (g.share && counts) return <span>{g.name}</span>;
+    if (part?.count === "lit" && g.share) return <><span>{g.name}</span> <b>{g.entries.filter((e) => e.lit).length}</b></>;
+    if (set.by === "summary") return <><span>{g.name}</span> <b>{g.entries.length}</b></>;
     return g.share ? <><span>{g.name}</span> <b>{g.share.k} of {g.share.n}</b></> : <><b>{g.entries.length}</b> <span>{g.entries.length === 1 ? single(g.name) : g.name}</span></>;
   };
   return (
-    <div ref={box} className="ev-squares" style={style} role="group" aria-label={SAYS.squares} data-by={set.by} data-beside={(long ? "long" : beside) || undefined} data-two={two || undefined} onKeyDown={key} onClick={near}>
-      {w > 0 && strips.filter((g) => g.entries.length).map((g) => (
+    <div ref={box} className="ev-squares" style={style} role="group" aria-label={SAYS.squares} data-by={set.by} data-beside={(long ? "long" : beside) || undefined} data-two={two || undefined} data-counts={counts || undefined} onKeyDown={key} onClick={near}>
+      {strips.filter((g) => g.entries.length).map((g, n) => (
         <div key={g.id} className="ev-group" data-lit={g.entries.some((e) => e.lit) || undefined}>
           {title(g) && <p className="ev-group__name">{title(g)}</p>}
+          {above && !g.out && <div className="ev-rows ev-rows--above">{rows.map((i) => label(i, g.id))}</div>}
           <div className="ev-lines">
             {chunks(g.entries, cols).map((line, i) => (
-              <div key={i} className="ev-line">
-                {/* The rows have their names once: the lines below are the same rows, broken to the width. */}
-                {two && <span className="ev-rows" aria-hidden="true">{i === 0 && names.map((n) => <span key={n}>{n}</span>)}</span>}
+              <div key={i} className="ev-line" data-named={(named(n, i) && !g.out) || undefined}>
+                {side > 0 && two && <span className="ev-rows">{named(n, i) && !g.out && rows.map((k) => label(k, g.id))}</span>}
                 {line.map(column)}
               </div>
             ))}

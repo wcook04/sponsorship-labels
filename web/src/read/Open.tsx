@@ -1,41 +1,85 @@
 // The replies behind a count. In a wide window they fill the column of the figures and notes. In a narrow one they are a sheet over
-// the lower part, and the count that opened them stays in sight above it.
+// the lower part, and what was pressed to open them stays in sight above it.
 import { useEffect, useLayoutEffect, useRef, type PointerEvent, type RefObject } from "react";
 import { READ } from "../copy";
 import { Replies } from "../evidence/Replies";
 import { closeReplies } from "../place";
+import { countAt } from "./move";
+
+/** The last press on the page. The figures open replies themselves, and this is where the press was. */
+let press: { el: Element; /** How far down in it. */ y: number; hash: string; at: number } | undefined;
+window.addEventListener("pointerdown", (e) => { if (e.target instanceof Element) press = { el: e.target, y: e.clientY - e.target.getBoundingClientRect().top, hash: window.location.hash, at: e.timeStamp }; }, true);
+window.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") press = undefined; }, true);
+
+const bar = () => document.querySelector(".topbar")!.getBoundingClientRect().height;
+const moveBy = (y: number) => window.scrollTo({ top: window.scrollY + y, behavior: "instant" });
 
 export function Open({ set, id, one, from, root }: { set: string; id?: string; one: boolean; from: RefObject<HTMLElement | null>; root: RefObject<HTMLElement | null> }) {
-  const panel = useRef<HTMLElement>(null), scroller = useRef<HTMLDivElement>(null), y = useRef<number | undefined>(undefined), before = useRef<HTMLElement | null>(null);
-  // The focus goes in, and back to the count.
+  const panel = useRef<HTMLElement>(null), scroller = useRef<HTMLDivElement>(null), before = useRef<HTMLElement | null>(null);
+  /** What was pressed, its height in the window then, and the width of the window. */
+  const left = useRef<{ el: Element; top: number; width: number; set: string } | undefined>(undefined);
+  /** Whether the page was moved for the sheet, and whether there was a sheet at all. */
+  const moved = useRef(false), sheet = useRef(false);
+  /** A pressed phrase keeps the page where it is, because its note opens there. */
+  const stay = useRef(false);
+  // The focus goes to the element that scrolls, so that the keys move the replies, and back to the count.
   useLayoutEffect(() => {
-    const active = document.activeElement, node = panel.current;
-    if (active instanceof HTMLElement && active !== document.body && active !== node) before.current = active;
-    panel.current?.focus({ preventScroll: true });
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== document.body && !panel.current?.contains(active)) before.current = active;
+    if (!scroller.current?.contains(active)) scroller.current?.focus({ preventScroll: true });
+  }, [set]);
+  useLayoutEffect(() => {
+    const node = panel.current;
     // The count may be in the second column, which is only there again once the page is drawn without the replies.
-    return () => { const to = before.current?.isConnected ? before.current : from.current; queueMicrotask(() => { if (!node?.isConnected) to?.focus({ preventScroll: true }); }); };
+    return () => { const to = before.current?.isConnected ? before.current : from.current; queueMicrotask(() => { if (!node?.isConnected && !stay.current) to?.focus({ preventScroll: true }); }); };
   }, []);
-  useLayoutEffect(() => { scroller.current?.scrollTo({ top: 0 }); }, [set]);
-  // In one column the count moves up into the part of the window that the sheet leaves free, and back when it closes.
+  // In one column what was pressed moves up into the part of the window that the sheet leaves free.
   useLayoutEffect(() => {
-    if (!one) return;
-    const count = from.current, top = panel.current!.parentElement!.getBoundingClientRect().top, bar = document.querySelector(".topbar")!.getBoundingClientRect().height;
-    if (!count || !root.current) return;
-    const box = count.getBoundingClientRect();
-    if (box.top > bar + 8 && box.bottom < top - 16) return;
+    const now = press && performance.now() - press.at < 1500 ? press : undefined, inside = (x?: Element | null) => (x?.isConnected && root.current?.contains(x) ? x : undefined);
+    const el = inside(from.current) ?? inside(now?.el) ?? inside(document.activeElement) ?? inside(before.current);
+    if (!el) return;
+    const box = el.getBoundingClientRect(), small = box.height < 60, y = small || !now ? box.top + Math.min(box.height, 60) / 2 : box.top + now.y;
     // Replies opened by an address leave the page at their count.
-    if ((window.history.state as { opened?: boolean } | null)?.opened) y.current ??= window.scrollY;
-    window.scrollTo({ top: window.scrollY + box.top - (bar + (top - bar) / 2) + box.height / 2, behavior: "instant" });
+    if ((window.history.state as { opened?: boolean } | null)?.opened) left.current ??= { el, top: box.top, width: window.innerWidth, set };
+    if (!one) return;
+    sheet.current = true;
+    const top = panel.current!.parentElement!.getBoundingClientRect().top, high = bar(), half = small ? box.height / 2 : 12;
+    if (y - half > high + 8 && y + half < top - 16) return;
+    moved.current = true;
+    moveBy(y - (high + top) / 2);
   }, [set, one]);
-  useLayoutEffect(() => () => { if (y.current !== undefined) window.scrollTo({ top: y.current, behavior: "instant" }); }, []);
+  useLayoutEffect(() => { const node = panel.current; return () => {
+    const was = left.current;
+    if (!was || stay.current) return;
+    if (!moved.current && !(sheet.current && window.innerWidth !== was.width)) return;
+    // A turn of the device can draw the text anew, and the count is then another element with the same replies.
+    queueMicrotask(() => {
+      if (node?.isConnected) return;
+      const el = was.el.isConnected ? was.el : countAt(root.current, { at: window.location.hash.replace(/^#\/?/, "").split("?")[0] || undefined, r: was.set });
+      if (el) moveBy(el.getBoundingClientRect().top - Math.min(Math.max(was.top, bar() + 8), window.innerHeight * 0.8));
+    });
+  }; }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); closeReplies(); } };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
+  // A press on the page beside the sheet closes it. A count or a figure that was pressed has changed the address, and a link acts itself.
+  useEffect(() => {
+    if (!one) return;
+    const click = (e: MouseEvent) => {
+      const at = e.target;
+      if (!(at instanceof Element) || !at.isConnected || panel.current?.contains(at) || at.closest("a") || !press || press.hash !== window.location.hash) return;
+      stay.current = !!at.closest(".rd-words");
+      closeReplies();
+    };
+    document.addEventListener("click", click);
+    return () => document.removeEventListener("click", click);
+  }, [one]);
 
   // The sheet follows the finger down, and closes when it has gone far or fast enough.
   const drag = useRef<{ y: number; t: number } | null>(null);
+  const start = (e: PointerEvent) => { const at = e.target as HTMLElement; if (!at.closest(".ev-bar") || at.closest("button")) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, t: e.timeStamp }; };
   const move = (e: PointerEvent) => { if (drag.current) panel.current!.style.translate = `0 ${Math.max(0, e.clientY - drag.current.y)}px`; };
   const end = (e: PointerEvent) => {
     const d = drag.current; drag.current = null;
@@ -46,12 +90,11 @@ export function Open({ set, id, one, from, root }: { set: string; id?: string; o
   };
   return (
     <div className="op-frame">
-      <section ref={panel} className="op" role="dialog" aria-label={READ.replies} tabIndex={-1}>
-        <div className="op__top" onPointerDown={one ? (e) => { if ((e.target as HTMLElement).closest("button")) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, t: e.timeStamp }; } : undefined} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
-          {one && <span className="op__grip" aria-hidden="true" />}
-          <button type="button" className="control op__close" onClick={closeReplies}>{READ.close}</button>
+      <section ref={panel} className="op" role="dialog" aria-label={READ.replies} onPointerDown={one ? start : undefined} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
+        {one && <span className="op__grip" aria-hidden="true" />}
+        <div ref={scroller} className="op__in" tabIndex={-1}>
+          <Replies set={set} id={id} one={one} close={<button type="button" className="control" onClick={closeReplies}>{READ.close}</button>} />
         </div>
-        <div ref={scroller} className="op__in"><Replies set={set} id={id} /></div>
       </section>
     </div>
   );

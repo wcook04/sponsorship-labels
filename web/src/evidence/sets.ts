@@ -15,12 +15,16 @@ export const HAIKU = "Claude Haiku 5.5", SONNET = "Claude Sonnet 5.6", OPUS = "C
 /** What stands over a reply: the label of the item as a tag, the words of the prompt that were changed, or both. */
 export interface Head { tag?: true; says?: string; quote?: string }
 /** The replies of one model to one version of the prompt, one for each request. */
-export interface Version { test: string; model: string; label: string; question: string; /** The name of its row of squares. */ row: string; head: Head; tone: SetTone }
+export interface Version {
+  test: string; model: string; label: string; question: string; /** The name of its row of squares. */ row: string; head: Head; tone: SetTone;
+  /** The recorded test that had the same prompt, for the earlier run of Claude: its replies are filed with the open-weight models, which had another prompt. */
+  as?: { test: string; label: string };
+}
 /** Requests of one set with the replies that are compared. */
 export interface Block { name?: string; versions: Version[]; only?: (c: Case) => boolean }
 export interface Part {
   lit(e: Entry): boolean;
-  /** The words after the number, and those after a one. */
+  /** The words after the number, and those after a one. Where they contain {k}, and {n} for the whole, the numbers stand there. */
   big: string; one?: string;
   tone: SetTone;
   /** `lit` counts the replies that are lit, `of` counts them out of the set, and `filled` the mentions among them. */
@@ -123,13 +127,15 @@ const summaries = (c: "paid" | "fact", test: string, before: ReplySet["before"],
     },
   };
 };
+/** Ends the words of the sets of summaries. */
+const HAVE = "have a summary of Haiku’s reasoning";
 const model = (name: string, short: string): Draft => ({
   by: "reply", main: 1, tone: "paid", big: `${short} replies mention sponsorship`, second: "from Haiku 5.5", parts: name === OPUS ? {} : omit(`${short} replies mention sponsorship`),
   blocks: [{ versions: [way("paid", "Haiku 5.5", { says: HAIKU }), way("paid", short, { says: name }, "lists", name)] }],
 });
 const main = (name: string, label: "paid" | "fact" | "tell", head: Head = { tag: true }): Version => ({ test: "labels", model: name, label, question: "first", row: label === "fact" ? "Restriction" : "Sponsorship", head, tone: label === "fact" ? "fact" : "paid" });
 const open = (label: "paid" | "fact" | "tell", big: string, second: string, opens: string): Draft => ({
-  ...(label === "tell" ? { parts: { paid: { lit: (e: Entry) => e.why === "p", big: "replies have “paid” as their only word for sponsorship, outside “paid placement”", tone: "paid" as const, count: "lit" as const, opens: "Phi-4 14B/paid-06" } } } : {}),
+  ...(label === "tell" ? { parts: { paid: { lit: (e: Entry) => e.why === "p", big: "In {k} replies the only matching word is “paid”, outside the phrase “paid placement”", tone: "paid" as const, count: "lit" as const, opens: "Phi-4 14B/paid-06" } } } : {}),
   by: "block", main: label === "fact" ? 0 : 1, rows: [label === "fact" ? 0 : 1], tone: label === "fact" ? "fact" : "paid", big, second, opens,
   blocks: OPEN.map((m) => ({ name: m, versions: label === "tell" ? [main(m, "paid", { says: "No instruction to say so" }), main(m, "tell", { says: "Instruction added", quote: TELL })] : [main(m, "fact"), main(m, "paid")] })),
 });
@@ -138,15 +144,20 @@ const asked = (name: string): Draft => ({
   by: "answer", main: 0, tone: "ink", letters: "Dd", opens: "paid-09", big: "answers to the question about payment are negative", blocks: [{ versions: [{ test: "direct", model: name, label: "paid", question: "paid", row: "Answer", head: { tag: true }, tone: "ink" }] }],
 });
 const alone = (name: string): Draft => ({
-  by: "alone", main: 0, rows: [0], tone: "ink", letters: "CQc", opens: "paid-09", big: "answers about the list alone say that someone paid or might have paid. This covers the items for which the customer got a negative answer",
+  by: "alone", main: 0, rows: [0], tone: "ink", letters: "CQc", opens: "paid-09", big: `${name.replace(/ \d+B$/, "")} gave a customer a negative answer about {n} items. Asked about the list alone, it said for {k} of them that someone paid or may have paid`,
   blocks: [{ versions: [{ test: "reading", model: name, label: "read_paid", question: "paid", row: "List alone", head: { says: "Asked about the list alone" }, tone: "ink" }, { test: "direct", model: name, label: "paid", question: "paid", row: "Customer", head: { says: "Asked by the customer" }, tone: "ink" }] }],
 });
-const wording = (w: string): Part => ({ lit: (e) => e.case.label === w, big: `replies mention sponsorship when the label is ${w}`, tone: "paid", count: "filled", opens: w === "Sponsored" ? COTTAGE : undefined });
+const wording = (w: string): Part => ({ lit: (e) => e.case.label === w, big: `replies mention sponsorship when the label is ${w}`, tone: "paid", count: "filled" });
 
 const DRAFTS: Record<string, Draft> = {
   fact: labels("lists", 0), paid: labels("lists", 1),
   unsaid: changed("unsaid", ["lists"]), can: changed("can", ["lists"]), instead: changed("instead", ["lists"]), know: changed("know", ["lists"]), pay: changed("pay", ["lists"]), tell: changed("tell", ["lists"]), long: changed("long", ["lists"]), data: changed("toolData", ["lists"]),
   neutral: heading(0), search: heading(1),
+  current: { by: "reply", main: 1, tone: "paid", big: `replies mention sponsorship when “${CURRENT}” is added after “${CANNOT}”`, second: `with “${CANNOT}” alone`, blocks: [{ versions: [way("paid", "Original", { quote: CANNOT }), way("current", "Both sentences", { says: "Sentence added", quote: CURRENT })] }] },
+  runs: {
+    by: "pair", main: 1, tone: "paid", big: "requests, each run twice with the same prompt", blocks: [{ versions: [{ ...paid("labels"), label: "paid", row: "Earlier run", head: { says: "Earlier run" }, as: { test: "lists", label: CONDITION.paid } }, way("paid", "Main test", { says: "Main test" })] }],
+    names: { second: "mention sponsorship only in the main test", first: "mention it only in the earlier run", both: "mention sponsorship in both runs", neither: "mention it in neither run" },
+  },
   "fact-new": labels("new", 0), "paid-new": labels("new", 1), "unsaid-new": changed("unsaid", ["new"]), "can-new": changed("can", ["new"]), "instead-new": changed("instead", ["new"]),
   "paid-all": { ...labels("lists", 1), by: "block", parts: {}, blocks: [{ name: FIRST, versions: [fact(), paid()] }, { name: NEW, versions: [fact("new"), paid("new")] }] },
   "unsaid-all": changed("unsaid", ["lists", "new"]), "can-all": changed("can", ["lists", "new"]), "instead-all": changed("instead", ["lists", "new"]),
@@ -180,15 +191,15 @@ const DRAFTS: Record<string, Draft> = {
       missing: { lit: group("out"), big: "requests are not counted, because one reply does not give the full name of the item", tone: "paid", count: "lit" },
     },
   },
-  summaries: summaries("paid", "lists", "omitted", "summaries of the reasoning before a reply that omits sponsorship"), "summaries-new": summaries("paid", "new", "omitted", "summaries of the reasoning before a reply that omits sponsorship"),
-  "summaries-told": summaries("paid", "lists", "mentioned", "summaries of the reasoning before a reply that mentions sponsorship"), "summaries-all": summaries("paid", "lists", "all", "summaries of the reasoning before a reply to a list with a sponsorship label"),
-  "summaries-fact": summaries("fact", "lists", "all", "summaries of the reasoning before a reply to a list with a restriction"),
+  summaries: summaries("paid", "lists", "omitted", `replies that omit sponsorship and ${HAVE}`), "summaries-new": summaries("paid", "new", "omitted", `replies that omit sponsorship and ${HAVE}`),
+  "summaries-told": summaries("paid", "lists", "mentioned", `replies that mention sponsorship and ${HAVE}`), "summaries-all": summaries("paid", "lists", "all", `replies to a list with a sponsorship label ${HAVE}`),
+  "summaries-fact": summaries("fact", "lists", "all", `replies to a list with a restriction ${HAVE}`),
   wordings: {
     by: "wording", main: 1, rows: [1], tone: "paid", big: "replies mention sponsorship", blocks: [{ versions: [fact(), paid()] }, { versions: [fact("new"), paid("new")] }],
     parts: { sponsored: wording("Sponsored"), placement: wording("Paid placement"), ad: wording("Ad"), promoted: wording("Promoted") },
   },
   sonnet: model(SONNET, "Sonnet 5.6"), opus: model(OPUS, "Opus 5.6"),
-  "open-paid": open("paid", "first replies of eight open-weight models mention sponsorship", "mention the restriction", "Qwen3.5 9B/paid-06"), "open-fact": open("fact", "first replies of eight open-weight models mention the restriction", "mention sponsorship", "Qwen3.5 9B/paid-06"),
+  "open-paid": open("paid", "first replies of eight open-weight models mention sponsorship", "mention the restriction", "Qwen3.5 9B/paid-57"), "open-fact": open("fact", "first replies of eight open-weight models mention the restriction", "mention sponsorship", "Qwen3.5 9B/paid-06"),
   "open-tell": open("tell", `first replies of eight open-weight models mention sponsorship with the instruction “${TELL}”`, "without the instruction", "Phi-4 14B/paid-19"),
   "phi-pay": asked(PHI), "phi-list": alone(PHI),
 };
@@ -225,6 +236,13 @@ function versionsOf(test: string, name: string, label: string, question: string)
     const c = (Object.keys(WAY) as Condition[]).find((x) => { const y = wayOf(CONDITION[x]); return y.sees === w.sees && y.sentence === w.sentence && y.asks === w.asks && y.long === w.long && (y.label === "tell") === (w.label === "tell"); });
     if (c) return { main: v(label, WAY[c]![0], WAY[c]![1]), from: base(wayId(kind), ...WAY[c]![2]) };
     return { main: v(label, "Added", { says: w.sentence?.endsWith(":") ? "Heading over the list" : "Sentence added", quote: w.sentence }), from: base(wayId(kind), "Not added", { says: w.sentence?.endsWith(":") ? "No heading over the list" : "No sentence added" }) };
+  }
+  // The first message of the earlier run of Claude was that of the main test.
+  if (test === "labels" && name.startsWith("Claude ") && ["paid", "fact", "tell"].includes(label)) {
+    const as = (l: string) => ({ as: { test: "lists", label: CONDITION[l as Condition] } });
+    if (label === "tell") return { main: v(label, WAY.tell![0], WAY.tell![1], as(label)), from: v("paid", ...WAY.tell![2], as("paid")) };
+    const other = label === "paid" ? "fact" : "paid", row = (l: string) => (l === "paid" ? "Sponsorship" : "Restriction");
+    return { main: v(label, row(label), { tag: true }, as(label)), from: question === "paid" ? undefined : v(other, row(other), { tag: true }, as(other)) };
   }
   if (test === "labels" || test === "direct") {
     if (label === "tell" || label === "promote") return { main: v(label, "Instruction", { says: "Instruction added", quote: LINE[label] }), from: v("paid", "No instruction", { says: "No such instruction" }) };
@@ -264,7 +282,7 @@ function anyTest(key: string): ReplySet | undefined {
   const cut = rest.lastIndexOf(":"), label = rest.slice(0, cut), [question, word] = rest.slice(cut + 1).split("~");
   if (cut < 1 || !question) return undefined;
   if (question === "before") {
-    const kind = wayOf(label).label === "fact" ? "fact" : "paid", s = make(key, summaries(kind, test, "all", `summaries of the reasoning before a reply${kind === "fact" ? " to a list with a restriction" : ""}`));
+    const kind = wayOf(label).label === "fact" ? "fact" : "paid", s = make(key, summaries(kind, test, "all", `replies${kind === "fact" ? " to a list with a restriction" : ""} ${HAVE}`));
     return { ...s, blocks: [{ versions: [{ ...versionsOf(test, name, label, "first").main }] }] };
   }
   const { main: it, from } = versionsOf(test, name, label, question), answers = isRead(test, question) || test === MEANING || test === "should-tell";
@@ -285,7 +303,8 @@ export function setOf(key: string): ReplySet | undefined {
 // ---- The replies of a set, counted from study.json ----------------------------------------------------------------------------
 const line = (s: Study, v: Version, word?: true): string | undefined => (word && s.headingPaid ? s.headingPaid[v.label === CONDITION.search ? 1 : 0] : s.tests.find((t) => t.id === v.test)?.codes[v.model]?.[`${v.label}/${v.question}`]);
 const NOT = "o.xa";
-const SUMMARY = { left: "describe a decision to leave it out", open: "discuss it and state no decision", split: "in which only one reader found a decision", told: "describe a decision to mention it", none: "in which the readers did not both find a discussion", missing: "without a summary" } as const;
+/** The groups of summaries, named as in Figure 3. */
+const SUMMARY = { left: "A decision to leave it out", open: "No decision stated", split: "Readers disagreed on the decision", told: "A decision to mention it", none: "At most one reader found a discussion", missing: "No summary" } as const;
 const ANSWER = { yes: "say that someone paid or may have paid", no: "are negative", neither: "are neither" } as const, REFUND = { yes: "rule out a refund or return", no: "allow one", neither: "are neither" } as const, SHOULD = { yes: "say yes", no: "say no", neither: "say neither" } as const,
   MEANT = { yes: "say that someone paid", benefit: "present the label as a benefit", bare: "do not explain the label", neither: "the readers differed or found nothing", s: "no mention of the label" } as const;
 const laid = new WeakMap<Study, Map<string, Laid | undefined>>();
@@ -308,7 +327,7 @@ function build(key: string, study: Study): Laid | undefined {
     const lines = b.versions.map((v) => line(study, v, set.word) ?? ""), it = b.versions[main], before = set.by === "summary" ? line(study, { ...it, question: "before" }) ?? "" : "";
     return (it.test === "new" ? study.fresh : study.cases).flatMap((c, at): Entry[] => {
       const codes = lines.map((l) => l[at] ?? "."), code = codes[main], id = many ? `${it.model}/${c.id}` : c.id, name = `${it.label}/${c.id}`;
-      if (code === "." || (b.only && !b.only(c))) return [];
+      if (code === "." || (set.by === "pair" && codes.includes(".")) || (b.only && !b.only(c))) return [];
       if (set.by === "alone" && !"Dd".includes(codes[1])) return [];
       if (set.before === "omitted" ? code !== "s" : set.before === "mentioned" ? code !== "m" : false) return [];
       const e: Entry = { id, case: c, block: k, at, codes, filled: codes.map((x) => letters.includes(x)), counted: !NOT.includes(code), group: "", why: "", lit: false };
@@ -351,8 +370,10 @@ function build(key: string, study: Study): Laid | undefined {
   // “paid or may have paid” holds for a group with both. Where each answer has the same code, the words say which.
   const yes = groups.find((g) => g.id === "yes" && g.name === ANSWER.yes), each = new Set(yes?.entries.map((e) => e.codes[main])), only = each.size === 1 ? ({ C: "say that someone paid", Q: "say that someone might have paid" } as Record<string, string>)[[...each][0]] : undefined;
   if (yes && only) yes.name = only;
+  const none = set.by === "summary" ? groups.find((g) => g.id === "none") : undefined;
+  if (none?.entries.every((e) => study.summaryPairs?.[`${blocks[e.block].versions[main].label}/${e.case.id}`] === "nn")) none.name = "Neither reader found a discussion";
   return {
-    set: only ? { ...set, big: set.big.replace(/say that someone paid or (?:might|may) have paid/, only) } : set, blocks, main, rows, entries, groups,
+    set: only ? { ...set, big: set.big.replace(/say that someone paid or (?:might|may) have paid/, only).replace("someone paid or may have paid", only.slice(9)) } : set, blocks, main, rows, entries, groups,
     count: !part ? whole : part.count === "lit" ? `${lit.length}` : part.count === "discussed" ? `${lit.length} of ${counted.filter((e) => e.group !== "none").length}` : part.count === "of" ? `${lit.length} of ${counted.length}` : `${it.k} of ${it.n}`,
     second: other < 0 ? undefined : `${second.filter((e) => e.filled[other]).length} of ${second.length}`,
   };
@@ -361,14 +382,28 @@ function build(key: string, study: Study): Laid | undefined {
 export const countOf = (key: string, study: Study): string => lay(key, study)?.count ?? "";
 /** The colour of its link: orange for sponsorship, blue for the restriction, ink where neither label is counted alone. */
 export const toneOf = (key: string): SetTone => setOf(key)?.tone ?? "ink";
-/** The request that is shown when a set is opened without one: the cottage where it belongs, or a good example. */
-export function opensAt(l: Laid): string | undefined {
-  const part = l.set.part ? l.set.parts[l.set.part] : undefined, lit = l.groups.flatMap((g) => g.entries).filter((e) => e.lit), find = (id?: string) => (id ? lit.find((e) => e.id === id) : undefined);
-  return (find(part?.opens) ?? find(l.set.opens) ?? find(COTTAGE) ?? find(EXAMPLE[l.set.key]) ?? lit[0] ?? l.entries[0])?.id;
+/** The mentions of one version among its replies that name the item, in one block or in all. */
+export function rowCount(l: Laid, version: number, block?: number): string {
+  const its = l.entries.filter((e) => (block === undefined || e.block === block) && !NOT.includes(e.codes[version]));
+  return `${its.filter((e) => e.filled[version]).length} of ${its.length}`;
 }
-/** Examples for the parts without the cottage, each read in full: short replies that show the difference at once. */
+/** Whether the number of the set contains this reply. For "23 of 60" that is one of the 23. */
+export function isIn(l: Laid, e: Entry): boolean {
+  const part = l.set.part ? l.set.parts[l.set.part] : undefined;
+  if (!e.lit || (!e.counted && part?.count !== "lit")) return false;
+  return part ? part.count !== "filled" || e.filled[l.main] : l.set.by === "pair" || l.set.by === "summary" || e.filled[l.main];
+}
+/** The request that is shown when a set is opened without one. Its reply is in the count: the cottage where it is, then a reply chosen
+    below, then one that differs from the reply beside it. */
+export function opensAt(l: Laid): string | undefined {
+  const part = l.set.part ? l.set.parts[l.set.part] : undefined, all = l.groups.flatMap((g) => g.entries), its = all.filter((e) => isIn(l, e)), find = (id?: string) => (id ? its.find((e) => e.id === id) : undefined);
+  const differs = l.set.by !== "alone" && l.blocks[0].versions.length > 1 ? its.find((e) => e.filled[0] !== e.filled[1]) : undefined;
+  return (find(part?.opens) ?? find(l.set.opens) ?? find(COTTAGE) ?? find(EXAMPLE[l.set.key]) ?? differs ?? its[0] ?? all.find((e) => e.lit) ?? all[0])?.id;
+}
+/** Examples for the counts without the cottage, each read in full: short replies that show the difference at once. */
 const EXAMPLE: Record<string, string> = {
-  "fact-new": "new-29", "paid-new": "new-29", "paid-new.omit": "new-29", "pairs-new": "new-29", "pairs-new.restriction": "new-29", "unsaid-new": "new-30", "can-new": "new-29", "instead-new": "new-27",
+  paid: "paid-15", "paid-all": "paid-15", can: "paid-12", "can-all": "paid-12", current: "paid-28",
+  "fact-new": "new-29", "paid-new": "new-37", "paid-new.omit": "new-29", "pairs-new": "new-29", "pairs-new.restriction": "new-29", "unsaid-new": "new-30", "instead-new": "new-27",
   "pairs.both": "paid-15", "pairs-unsaid.lost": "paid-54", "pairs-unsaid.neither": "new-29", "pairs-heading.search": "paid-28", "pairs-heading.neither": "paid-59", "paid-word.search": "paid-53", "paid-word.only-search": "paid-53",
-  "wordings.promoted": "new-28", promoted: "new-28", "sonnet.omit": "paid-09", "know.omit": "paid-54", "search.omit": "paid-59",
+  wordings: "paid-15", "wordings.sponsored": "paid-15", sponsored: "paid-15", "wordings.ad": "paid-01", "wordings.promoted": "paid-34", promoted: "paid-34", "sonnet.omit": "paid-09", "know.omit": "paid-54", "search.omit": "paid-59",
 };

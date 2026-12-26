@@ -2,31 +2,44 @@
    Orange is a sponsorship label and blue a restriction. A filled square is a reply that mentions the label. */
 .ev { --serif: var(--font-serif); container: ev / inline-size; min-width: 0; color: var(--ink); font: 400 1rem/1.45 var(--font-sans); font-variant-numeric: lining-nums; }
 .ev, .ev * { --tone: var(--ink); }
-.ev :is([data-tone="paid"], [data-tone="paid"] *) { --tone: var(--paid); --wash: var(--paid-wash); }
-.ev :is([data-tone="fact"], [data-tone="fact"] *) { --tone: var(--fact); --wash: var(--fact-wash); }
-.ev [data-tone="ink"] { --tone: var(--ink); --wash: var(--none-wash); }
+.ev :is([data-tone="paid"], [data-tone="paid"] *) { --tone: var(--paid); --wash: var(--paid-wash); --on-wash: var(--paid-on-wash); }
+.ev :is([data-tone="fact"], [data-tone="fact"] *) { --tone: var(--fact); --wash: var(--fact-wash); --on-wash: var(--fact); }
+.ev [data-tone="ink"] { --tone: var(--ink); --wash: var(--none-wash); --on-wash: var(--ink); }
 .ev :is(p, h3, h4, blockquote) { margin: 0; }
 .ev-note { color: var(--ink-2); font-size: 0.9375rem; }
 
 /* ---- What is counted ---- */
-.ev-top { max-width: 40rem; }
+/* The steps and Close stay at the top. The headline stays with them, and its lines run beside them and then below. In a narrow sheet it scrolls. */
+.op__in:has(> .ev) { padding-top: 0; }
+.op__in:focus { outline: none; }
+/* A little wider than the text, because the highlight of a phrase begins just before its line. */
+.ev-bar { position: sticky; top: 0; z-index: 3; margin: 0 -0.4rem; padding: 0.75rem 0.4rem 0.7rem; background: var(--ground); }
+.ev-strip { float: right; display: flex; align-items: center; gap: 0.9rem; min-height: 2.2rem; margin: 0 0 0.2rem 1.2rem; }
+.ev-top { padding-top: 0.05rem; }
+.ev-top::after { content: ""; display: block; clear: both; }
 .ev-big { font-size: 1.1875rem; line-height: 1.32; text-wrap: pretty; }
-.ev-big b { margin-right: 0.12em; color: var(--tone); font-size: 1.95em; font-weight: 650; line-height: 1.05; letter-spacing: -0.015em; white-space: nowrap; }
-.ev-second { margin-top: 0.25rem; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.35; }
+.ev-big b { margin-right: 0.12em; color: var(--tone); font-size: 1.75em; font-weight: 650; line-height: 1.05; letter-spacing: -0.015em; white-space: nowrap; }
+.ev-big[data-within] b { margin: 0; font-size: 1.2em; }
+.ev-second { margin-top: 0.2rem; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.35; }
 .ev-second b { color: var(--tone); font-weight: 650; white-space: nowrap; }
 
 /* ---- The squares ---- */
-.ev-squares { position: relative; margin-top: 1.1rem; padding-bottom: 1.45rem; }
-.ev-group + .ev-group { margin-top: 0.7rem; }
+.ev-squares { position: relative; margin-top: 0.3rem; padding-bottom: 1.45rem; }
+.ev-group + .ev-group { margin-top: 0.5rem; }
 .ev-group__name { margin-bottom: 0.15rem; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.3; }
 .ev-group__name b { color: var(--ink); font-weight: 650; }
 .ev-group:not([data-lit]) .ev-group__name, .ev-group:not([data-lit]) .ev-group__name b { color: var(--ink-3); font-weight: 400; }
 /* Groups of single squares stand beside one another where there is room. */
-.ev-squares:is([data-by="summary"], [data-by="answer"], [data-by="alone"], [data-by="wording"]):not([data-two]) { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; }
-.ev-squares:is([data-by="summary"], [data-by="answer"], [data-by="alone"], [data-by="wording"]):not([data-two]) .ev-group { margin: 0; }
+.ev-squares:is([data-by="answer"], [data-by="alone"], [data-by="wording"]):not([data-two]) { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; }
+.ev-squares:is([data-by="answer"], [data-by="alone"], [data-by="wording"]):not([data-two]) .ev-group { margin: 0; }
 .ev-lines { display: grid; gap: 0.3rem; }
 .ev-line { display: flex; }
-.ev-rows { flex: none; display: grid; width: var(--side); color: var(--ink-2); font-size: 0.875rem; line-height: var(--h); white-space: nowrap; }
+.ev-line[data-named] { --h: max(var(--p), 1.1rem); }
+.ev-rows { flex: none; display: grid; align-content: start; width: var(--side); color: var(--ink-2); font-size: 0.875rem; line-height: var(--h); white-space: nowrap; }
+.ev-rows > span { display: flex; justify-content: space-between; padding-right: 0.8rem; }
+.ev-rows b { color: var(--tone); font-weight: 650; }
+.ev-rows--above { width: auto; margin-bottom: 0.25rem; font-size: 0.9375rem; line-height: 1.35; }
+.ev-rows--above > span { justify-content: start; gap: 0.5rem; padding: 0; }
 .ev-sq { flex: none; display: block; width: var(--p); margin: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 .ev-sq i { position: relative; display: block; width: var(--p); height: var(--h); }
 .ev-sq i::before, .ev-key { content: ""; box-sizing: border-box; border: 1.5px solid var(--tone); border-radius: 2px; }
@@ -40,19 +53,17 @@
 .ev-sq[aria-current] { position: relative; z-index: 1; border-radius: 3px; background: var(--lit-wash); box-shadow: 0 0 0 2px var(--lit); }
 .ev-sq:focus-visible { outline: 2px solid var(--lit); outline-offset: 4px; }
 .ev-squares[data-beside] .ev-group { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); align-items: center; }
-.ev-squares[data-beside] .ev-group + .ev-group { margin-top: 0.45rem; }
-.ev-squares[data-beside] .ev-group__name { display: grid; margin: 0; line-height: 1.2; }
+.ev-squares[data-beside] .ev-group + .ev-group { margin-top: 0.2rem; }
+.ev-squares[data-beside] .ev-group__name { display: flex; justify-content: space-between; gap: 0.6rem; margin: 0; padding-right: 0.8rem; line-height: 1.25; white-space: nowrap; }
 .ev-squares[data-beside] .ev-lines { gap: 0; }
 .ev-squares[data-beside="long"] .ev-group + .ev-group { margin-top: 0.2rem; }
-.ev-squares[data-beside="long"] .ev-group__name { display: flex; justify-content: space-between; padding-right: 0.8rem; white-space: nowrap; }
-.ev-squares + .ev-note { margin-bottom: 0.9rem; }
+.ev-squares + .ev-note { margin-bottom: 0.4rem; }
 /* The name of the request under the pointer has a line of its own below the squares, so that it covers nothing. */
 .ev-tip { position: absolute; top: calc(100% - 1.45rem); pointer-events: none; font-size: 0.9375rem; font-weight: 600; line-height: 1.45rem; white-space: nowrap; }
 
 /* ---- One request ---- */
-.ev-case { padding-top: 1rem; border-top: 1px solid var(--rule-strong); }
-.ev-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem 1rem; }
-.ev-item h3 { font-size: 1.25rem; font-weight: 650; line-height: 1.35; }
+.ev-case { padding-top: 0.8rem; border-top: 1px solid var(--rule-strong); }
+.ev-item { font-size: 1.25rem; font-weight: 650; line-height: 1.35; }
 .ev-item .ev-tag { font-size: 1rem; }
 .ev-model { display: block; color: var(--ink-2); font-size: 1rem; font-weight: 400; }
 .ev-steps { flex: none; display: flex; align-items: center; gap: 0.15rem; color: var(--ink-2); font-size: 0.9375rem; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
@@ -62,10 +73,11 @@
 
 .ev-by { color: var(--ink-2); font-size: 0.875rem; line-height: 1.4; }
 .ev-said blockquote, .ev-summary blockquote { font: 400 1.0625rem/1.48 var(--serif); white-space: pre-line; overflow-wrap: anywhere; padding-right: 3px; }
-.ev-item + .ev-said { margin-top: 0.55rem; }
-.ev-cols { display: grid; gap: 1.5rem; margin-top: 1.1rem; }
-.ev-col { display: grid; align-content: start; gap: 0.6rem; min-width: 0; padding-top: 0.6rem; border-top: 2px solid var(--tone); }
-.ev-cols[data-n="1"] .ev-col { padding-top: 0; border-top: 0; }
+.ev-item + .ev-said { margin-top: 0.3rem; }
+.ev-cols { display: grid; gap: 1.6rem; margin-top: 0.9rem; }
+.ev-col { display: grid; align-content: start; gap: 0.55rem; min-width: 0; padding-top: 0.6rem; border-top: 1px solid var(--rule-strong); }
+.ev-col:only-child { padding-top: 0; border-top: 0; }
+.ev-col > div { min-width: 0; }
 .ev-head { font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
 .ev-head :is(span, q) + q { display: block; }
 .ev-head .ev-tag + span { display: block; margin-top: 0.3rem; }
@@ -74,17 +86,18 @@
 .ev-key { flex: none; width: 0.85rem; height: 0.85rem; margin-top: 0.24rem; }
 .ev-mark { padding: 0.06em 0.14em 0.1em; margin-left: -0.1em; border-radius: 2px; background: var(--wash); color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .ev-word { color: var(--tone); font-weight: 700; }
+.ev-mark .ev-word { color: var(--on-wash); }
 .ev-summary { display: grid; gap: 0.2rem; }
-.ev-col > .ev-summary:last-child { margin-top: 0.2rem; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+.ev-col > [data-part="said"] { margin-top: 0.2rem; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
 .ev-summary > p:last-child:not(.ev-by) { margin-top: 0.2rem; }
-@container ev (min-width: 29rem) {
-  .ev-cols[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
-}
+.ev-cols[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
+.ev-cols[data-level] .ev-col { grid-template-rows: subgrid; row-gap: 0.55rem; }
 
 /* ---- The prompt ---- */
 .ev-prompt { margin-top: 1.4rem; padding-top: 0.7rem; border-top: 1px solid var(--rule-strong); }
-.ev-more { padding: 0.35rem 0; border: 0; background: none; color: var(--ink-2); font-size: 1rem; text-decoration: underline 1px color-mix(in oklab, currentColor 45%, transparent); text-underline-offset: 0.22em; cursor: pointer; }
-.ev-more:hover { color: var(--ink); text-decoration-color: currentColor; }
+.ev-more { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0; border: 0; background: none; color: var(--ink-2); font-size: 1rem; cursor: pointer; }
+.ev-more:hover { color: var(--ink); }
+.ev-more[aria-expanded="true"] svg { rotate: 180deg; }
 .ev-given h4 { margin-top: 0.9rem; font-size: 0.9375rem; font-weight: 650; }
 .ev-given .ev-note { margin-top: 0.3rem; }
 .ev-given .ev-note--next { margin-top: 1.8rem; }
@@ -95,10 +108,40 @@
 .ev-text[data-code] { gap: 0; font: 0.8125rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .ev-text[data-code] p { padding-left: 2ch; text-indent: -2ch; white-space: pre-wrap; }
 .ev-changed { padding: 0.06em 0.2em 0.1em; margin-left: -0.1em; border-radius: 2px; background: var(--lit-wash); color: inherit; font-weight: 600; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ev-changed[data-tone] { background: var(--wash); color: var(--on-wash); }
 .ev-removed { color: var(--ink-2); text-decoration-thickness: 1.5px; }
 
 @media (pointer: coarse) {
   .ev-steps button { width: 2.75rem; height: 2.75rem; }
-  .ev-item { align-items: center; }
   .ev-more { min-height: 2.75rem; }
+}
+
+/* ---- The sheet of a page of one column ---- */
+@media screen and (max-width: 61.99em) {
+  .ev-bar { padding-top: 1rem; background: var(--surface); touch-action: none; }
+  .ev[data-low] .ev-bar { display: contents; }
+  .ev[data-low] .ev-strip { position: sticky; top: 0; z-index: 3; float: none; justify-content: space-between; margin: 0; padding: 1rem 0 0.3rem; background: var(--surface); touch-action: none; }
+  .ev[data-low] .ev-strip > :only-child { margin-left: auto; }
+  .ev[data-low] .ev-steps { margin-left: -0.9rem; }
+  .ev[data-low] .ev-top { padding: 0.2rem 0 0.9rem; }
+  .ev[data-low] .ev-model { display: inline; margin-left: 0.5rem; }
+  .ev-squares { margin-top: 1.4rem; }
+}
+/* A phone on its side has room for little more than ten lines, and the first lines of the reply are among them. */
+@media screen and (max-width: 61.99em) and (max-height: 30rem) {
+  .ev-bar { padding: 0.75rem 0 0.35rem; }
+  .ev-big { font-size: 1rem; line-height: 1.25; }
+  .ev-second { margin-top: 0.1rem; font-size: 0.9375rem; line-height: 1.25; }
+  .ev-case { padding-top: 0.35rem; }
+  .ev-item { font-size: 1.0625rem; line-height: 1.3; }
+  .ev-item .ev-tag { font-size: 0.9375rem; line-height: 1.2; }
+  .ev-model { display: inline; margin-left: 0.5rem; }
+  .ev-item + .ev-said { display: flex; align-items: baseline; gap: 0.6rem; margin-top: 0.1rem; }
+  .ev-said blockquote { font-size: 1rem; line-height: 1.35; }
+  .ev-cols { margin-top: 0.4rem; }
+  .ev-col { padding-top: 0.35rem; }
+  .ev-cols[data-level] .ev-col, .ev-col { row-gap: 0.25rem; }
+  .ev-head { font-size: 0.9375rem; line-height: 1.25; }
+  .ev-head .ev-tag { line-height: 1.2; }
+  .ev-does { font-size: 0.9375rem; line-height: 1.3; }
 }
