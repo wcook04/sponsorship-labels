@@ -37,8 +37,8 @@ export function Reasoned({ code, p, said }: { code: string; p: Prompt; said?: st
 }
 
 /** A recorded reply. In an answer that two readers coded (`read`) no words are marked, because its count does not depend on them. In the others the clause that mentions the label has a pale ground, as in Figure 1 of the paper, and the word itself the label's colour. */
-export function Reply({ c, test, label, tone, text, read = false }: { c: Case; test: string; label: string; tone: Tone; text: string; read?: boolean }) {
-  const cut = pieces(c, test, label, text).map((p) => (read ? { ...p, mark: false, word: false } : p)), out: ReactNode[] = [];
+export function Reply({ c, test, label, tone, text, read = false, paidOnly }: { paidOnly?: boolean; c: Case; test: string; label: string; tone: Tone; text: string; read?: boolean }) {
+  const cut = pieces(c, test, label, text, paidOnly).map((p) => (read ? { ...p, mark: false, word: false } : p)), out: ReactNode[] = [];
   for (let i = 0; i < cut.length; ) {
     const piece = (k: number) => { const { text: words, bold, name, word } = cut[k], it = word ? <b className="said">{words}</b> : words; return <Fragment key={k}>{name ? <span className="best">{it}</span> : bold ? <b>{it}</b> : it}</Fragment>; };
     if (!cut[i].mark) { out.push(piece(i)); i++; continue; }

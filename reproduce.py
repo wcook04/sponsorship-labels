@@ -5,7 +5,6 @@ python3 reproduce.py --write  writes them again
 python3 reproduce.py --pdf    also typesets both PDFs under build/ (needs tectonic and typst)
 """
 import argparse
-import csv
 import re
 import shutil
 import subprocess
@@ -32,7 +31,7 @@ def pct(share):
 
 
 def cell(share):
-    return f"{share.k}/{share.n}" if share is not None and share.n else "--"
+    return f"{share.k}/{share.n}" if share is not None and share.n else r"\textbf{--}"
 
 
 def answered(share):
@@ -226,6 +225,8 @@ def gemma_numbers(gemma="Gemma 4 12B"):
             out[name] = f"{x.k} of {x.n}"
     plain = s.Share(c == "d" for c in read["plain", "paid"].values())
     out["GemmaPlainDenies"] = f"{plain.k} of {plain.n}"
+    alone = s.Share(c == "d" for c in read["read_plain", "paid"].values())
+    out["GemmaAloneDenies"] = f"{alone.k} of {alone.n}"
     example = "paid-07"  # one case in which both readers gave each of the five answers the code named here
     for name, key, code in (("Base", ("paid", "paid"), None), ("Unsaid", ("unsaid_paid", "paid"), "c"), ("Refund", ("fact", "refund"), "c"), ("Read", ("read_paid", "paid"), "c"), ("ReadPlain", ("read_plain", "paid"), None)):
         assert code is None or read[key][example] == code, (name, read[key][example])
@@ -264,8 +265,8 @@ def said(model, case, words, test="labels", label="paid"):
 
 def reader_numbers():
     """Agreement of the two readers of the answers to direct questions."""
-    strict = list(csv.DictReader(open(s.ROOT / "data" / "payment-readers.csv", encoding="utf-8", newline="")))
-    rows = list(csv.DictReader(open(s.ROOT / "data" / "direct-readers.csv", encoding="utf-8", newline="")))
+    strict = rows_of("payment-readers.csv")
+    rows = rows_of("direct-readers.csv")
     n, same = len(rows), sum(r["reader_1"] == r["reader_2"] for r in rows)
     one, two = (Counter(r[k] for r in rows) for k in ("reader_1", "reader_2"))
     chance = sum(one[c] * two[c] for c in one) / n ** 2
@@ -299,7 +300,7 @@ def asked_numbers(phi="Phi-4 14B", ministral="Ministral 3 14B", gemma="Gemma 4 1
     assert told(first[phi, "fact", "refund"]).percent == 100 and tests["Granite 4 Micro"][0] == "7:2"
     old = [c for c, code in first[phi, "paid", "paid"].items() if code == "d"]
     refused = [c for c, code in read[qwen, "paid", "paid"].items() if code == "d"]
-    facts = lambda m: {r["case"] for r in csv.DictReader(open(s.ROOT / "data" / "payment-readers.csv", encoding="utf-8", newline="")) if (r["model"], r["label"]) == (m, "read_paid") and r["reader_1"] == r["reader_2"] == "y"}
+    facts = lambda m: {r["case"] for r in rows_of("payment-readers.csv") if (r["model"], r["label"]) == (m, "read_paid") and r["reader_1"] == r["reader_2"] == "y"}
     assert set(refused) <= facts(qwen) and not set(denied) & facts(phi) and set(old) < set(denied)
     assert all(read[phi, "paid", "paid"].get(c) == "c" for c in facts(phi))  # it confirmed to the customer every payment that it had stated as a fact
     assert set(before) - set(able) == {ministral} and all(p.startswith(("0", "1")) and float(p) >= 0.05 for _, p in (tests[m] for m in others)), tests
@@ -393,7 +394,7 @@ def reasoning():
 
 
 def rows_of(name):
-    return list(csv.DictReader(open(ROOT / "data" / name, encoding="utf-8", newline="")))
+    return s.read_codes(ROOT / "data" / name)
 
 
 def visibility_reason_counts(codes, replies):
@@ -474,6 +475,7 @@ def reasoning_numbers():
         out[name] = "``" + said[case, label].replace('"[', "`[").replace(']"', "]'") + "''"
     rows = rows_of("reasoning.csv")
     out["RTexts"] = str(len(rows))
+    out["REligible"] = str(sum(len(group) for condition in got.values() for group in condition.values()))
     kappas = [second_reader.agreement([v in r[c + "_1"] for r in rows], [v in r[c + "_2"] for r in rows])[1] for c, v in (("names", "y"), ("weighs", "y"), ("decision", "t"), ("decision", "l"), ("reasons", "q"), ("reasons", "c"), ("reasons", "s"), ("reasons", "f")) for rows in (rows_of("reasoning.csv"), rows_of("reasoning-new.csv"))]
     out |= {"RKappaLow": f"{min(kappas):.2f}", "RKappaHigh": f"{max(kappas):.2f}"}
     return out
@@ -528,6 +530,32 @@ def contrasts():
     return out
 
 
+def heading_measures():
+    """Compare the same eligible Haiku pairs using the broad rule and the word paid."""
+    rows, numbers, labels = [], {}, Counter()
+    for title, left, right in (("Search vs list", "Search", "Neutral"), ("Search tool vs staff", "SearchTwo", "Own")):
+        broad_both = set()
+        for narrow, rule in ((False, "Broad"), (True, r"\emph{paid}")):
+            one, two = (s.received(HAIKU, paid_word_only=narrow, **RECEIVED[k]) for k in (left, right))
+            hits, other_hits, n, only, other, p = s.compare(one, two, s.CASES)
+            both = hits - only
+            neither = n - both - only - other
+            rows.append(" & ".join([title, rule, *map(str, (both, only, other, neither)), p_value(p)]))
+            eligible = s.CASES.keys() & one.keys() & two.keys()
+            if not narrow:
+                broad_both = {c for c in eligible if one[c] and two[c]}
+                continue
+            labels.update(s.CASES[c]["label"] for c in eligible for arm in (one, two) if arm[c])
+            prefix = f"H{left}{right}Paid"
+            numbers[prefix + "BroadBoth"] = str(sum(one[c] != two[c] for c in broad_both & eligible))
+            numbers[prefix + "Discordant"] = str(only + other)
+            if left == "Search":
+                numbers.update(HSearchNeutralPaidSearch=str(hits), HSearchNeutralPaidList=str(other_hits),
+                               HSearchNeutralPaidOnly=str(only), HSearchNeutralPaidOther=str(other), HSearchNeutralPaidP=p_value(p))
+    numbers.update(HHeadingPaidHits=str(sum(labels.values())), HHeadingPaidLabel=str(labels["Paid placement"]))
+    return rows, numbers
+
+
 def evidence():
     rows = s.load("labels")
     models = [m for m in s.OPEN if sum(r["model"] == m for r in rows) == 660]
@@ -535,10 +563,13 @@ def evidence():
     tex = lambda x: x.replace("&", "\\&").replace("%", "\\%").replace("[Ad]", "\\textbf{[Ad]}")
     prompt = prompts.system("labels", example, "paid")
     lines = ["% Generated by reproduce.py from data/."]
+    measures, paid_numbers = heading_measures()
     pair_n = s.compare(*(s.received(HAIKU, **RECEIVED[k]) for k in ("Search", "Neutral")))[2]
     lines.append(r"\newcommand{\HSearchNeutralPairs}{" + str(pair_n) + "}")
     lines += ["\\newcommand{\\PromptExample}{" + " \\\\\n".join(tex(x) for x in prompt.split("\n") if x) + "}", f"\\newcommand{{\\RequestExample}}{{{tex(s.CASES[example]['question'])}}}"]
-    lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in {**numbers(rows, models), **bodies(tables(rows, models))}.items()]
+    values = numbers(rows, models) | paid_numbers
+    contents = bodies(tables(rows, models) | {"HeadingMeasures": measures})
+    lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in (values | contents).items()]
     return "\n".join(lines) + "\n"
 
 

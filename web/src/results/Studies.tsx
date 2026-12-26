@@ -1,7 +1,8 @@
 // What earlier studies measured, with a short account and full reference for each study. The paper cites the same works.
 import { useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import { STUDIES } from "../copy";
+import { STUDIES, type Comparison } from "../copy";
+import { choose, useRoute, type Query } from "../router";
 import { wayState } from "../way/way";
 import { focusResult } from "./Overview";
 import type { Step } from "./steps";
@@ -23,30 +24,44 @@ function remember(id?: string) {
   flushSync(() => listeners.forEach((tell) => tell()));
 }
 
-function compare(id: string) {
+const originId = (local: Comparison) => `study-${local.pair?.heading ?? local.id}`;
+
+function compare(local: Comparison, q: Query) {
+  const { id, pair } = local;
   const heading = document.getElementById(`${id}-h`);
   if (!heading) return;
   const further = heading.closest("details");
   if (further) further.open = true;
-  remember(id);
+  if (id === "heading-pairs") {
+    choose({ view: "front", q: { ...q, heading: pair?.heading, headingGroup: pair?.headingGroup, headingRule: pair?.headingRule } });
+  }
+  remember(originId(local));
   focusResult(heading);
 }
 
 const related = STUDIES.groups.flatMap((g) => g.all).filter((x) => x.local);
 export function StudyReturn({ id }: { id: string }) {
   const active = useSyncExternalStore(subscribe, current, () => undefined);
-  if (active !== id) return null;
-  const work = related.find((x) => x.local?.id === id);
+  if (!active) return null;
+  const work = related.find((x) => x.local?.id === id && originId(x.local) === active);
   if (!work) return null;
-  function back() {
+  function back(originId: string) {
     remember();
-    const origin = document.getElementById(`study-${id}`);
+    const origin = document.getElementById(originId);
     if (origin) focusResult(origin, { behavior: "instant", block: "center" });
   }
-  return <button type="button" data-choice className="step__return" aria-controls={`study-${id}`} onClick={back}>{STUDIES.back(work.who)}</button>;
+  return <button type="button" data-choice className="step__return" aria-controls={active} onClick={() => back(active)}>{STUDIES.back(work.who)}</button>;
 }
 
 export function Studies({ steps }: { steps: Step[] }) {
+  const { q } = useRoute();
+  function available({ id, pair }: Comparison) {
+    if (id !== "heading-pairs") return steps.some((s) => s.id === id);
+    const side = steps.find((s) => s.side?.groups)?.side;
+    if (!side || !pair) return !!side;
+    const groups = pair.headingRule ? side.paid?.groups : side.groups;
+    return groups?.[pair.headingGroup].some((i) => side.parts[0].cases[i].id === pair.heading);
+  }
   return (
     <section className="studies" aria-labelledby="studies-h">
       <h2 id="studies-h">{STUDIES.heading}</h2>
@@ -61,10 +76,10 @@ export function Studies({ steps }: { steps: Step[] }) {
                 <li key={x.to}>
                   {x.found}
                   <cite>{x.who}. <a href={x.to}>{x.title}</a>{/[.?!]$/.test(x.title) ? " " : ". "}{x.where && <i>{x.where}</i>}{x.rest}</cite>
-                  {local && steps.some((s) => local.id === "heading-pairs" ? !!s.side?.groups : s.id === local.id) && (
+                  {local && available(local) && (
                     <p className="studies__note">
                       {local.scope}
-                      <button type="button" data-choice className="studies__jump" id={`study-${local.id}`} aria-controls={local.id} onClick={() => compare(local.id)}>{local.label}</button>
+                      <button type="button" data-choice className="studies__jump" id={originId(local)} aria-controls={local.id} onClick={() => compare(local, q)}>{local.label}</button>
                     </p>
                   )}
                 </li>

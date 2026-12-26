@@ -7,9 +7,9 @@ import { CONDITION, factsOf, HEADING_GROUPS } from "../study/facts";
 import { givenOf, messageOf } from "../study/lists";
 import type { CaseReplies, Study } from "../study/load";
 import { meaningOf, MEANINGS } from "../study/meaning";
-import { codeOf, mentioned } from "../study/score";
+import { codeOf, mentioned, paidWord, pieces } from "../study/score";
 import { parse } from "../router";
-import { headingSelection } from "./Side";
+import { headingSelection, headingShares } from "./Side";
 import { askedStep, claudeSteps, meaningStep, stepsOf } from "./steps";
 
 const read = (): Study => JSON.parse(readFileSync(new URL("../../public/data/study.json", import.meta.url), "utf8"));
@@ -195,4 +195,30 @@ it("derives groups from both codes and makes no paired claim for an incomplete c
   expect(routes(s).side).toBeUndefined();
   delete codes[list];
   expect(routes(s).side).toBeUndefined();
+});
+
+it("counts only the whole word paid outside the target name in the exploratory heading check", () => {
+  const s = read(), side = routes(s).side!, part = side.parts[0], paid = side.paid!;
+  expect(headingShares(side.groups!)).toEqual([{ k: 27, n: 58 }, { k: 39, n: 58 }]);
+  expect(headingShares(paid.groups)).toEqual([{ k: 10, n: 58 }, { k: 14, n: 58 }]);
+  expect(HEADING_GROUPS.map((key) => paid.groups[key].length)).toEqual([60, 7, 3, 7, 41, 2]);
+  expect(paid.groups.missing).toEqual(side.groups!.missing);
+  for (const key of HEADING_GROUPS) for (const at of paid.groups[key]) {
+    const heading = s.cases[at].id;
+    expect(headingSelection(side, { headingRule: "paid", headingGroup: key, heading })).toEqual({ group: key, indices: paid.groups[key], at });
+  }
+  for (const [i, c] of s.cases.entries()) {
+    const data: CaseReplies = JSON.parse(readFileSync(new URL(`../../public/data/cases/${c.id}.json`, import.meta.url), "utf8"));
+    for (const [k, label] of part.labels.entries()) {
+      const { reply } = data[part.test][side.model][`${label}/first`];
+      const masked = reply.toLowerCase().split(c.name.toLowerCase()).join(" ");
+      const hits = masked.match(/\bpaid\b/g) ?? [];
+      expect(paid.codes[k][i]).toBe(part.codes[k][i] === "o" ? "o" : hits.length ? "m" : "s");
+      expect(pieces(c, part.test, label, reply, true).filter((p) => p.word).map((p) => p.text.toLowerCase())).toEqual(hits);
+    }
+  }
+  const c = { ...s.cases[0], name: "Paid House" };
+  expect(paidWord(c, "Paid House, PAID HOUSE, sponsored, ad, promoted, unpaid, prépaid, paid_1")).toBe(false);
+  expect(paidWord(c, "Paid House has a PAID placement.")).toBe(true);
+  expect(headingSelection(side, { headingRule: "paid", headingGroup: "search", heading: "paid-04" }).group).toBe("all");
 });

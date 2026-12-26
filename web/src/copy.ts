@@ -203,18 +203,27 @@ export const OVERVIEW = {
 export const FURTHER = { heading: "Further results with the open-weight models", text: "First replies, a general question from the customer, lists from a search tool, and what a reply says about the label." } as const;
 
 /** Earlier work, as the paper cites it. Each sentence was compared with the publication. */
-interface Work { local?: { id: "heading-pairs" | "meaning"; label: string; scope: string }; found: string; who: string; title: string; to: string; where?: string; rest: string }
+export interface Comparison {
+  id: "heading-pairs" | "meaning";
+  label: string;
+  scope: string;
+  pair?: { heading: string; headingGroup: "neutral" | "search"; headingRule?: "paid" };
+}
+interface Work { local?: Comparison; found: string; who: string; title: string; to: string; where?: string; rest: string }
 export const STUDIES: { heading: string; text: string; back: (who: string) => string; groups: { name: string; note?: string; all: Work[] }[] } = {
   back: (who) => `Back to ${who}`,
   heading: "What earlier studies measured",
   text: "An assistant can choose a sponsored item, mention its label and leave the customer unsure whether anyone paid. Studies have measured each of these steps. The comparison here changes the label on the same item and counts first replies that name it.",
   groups: [
-    { name: "Which item the assistant chooses", all: [
+    { name: "How items are presented and chosen", all: [
+      { local: { id: "heading-pairs", pair: { heading: "paid-34", headingGroup: "neutral" }, label: "Compare the two replies for Green Fig House", scope: "Here the listing kept “Promoted”. Only the heading above the list changed." },
+        found: "Agoda replaced “Promoted” with “Sponsored” and revised the explanation shown on hover. The Competition and Consumer Commission of Singapore documented both changes. It reported no test of whether customers recognised advertising.", who: "CCCS (16 June 2025)", title: "CCCS Raises Concerns Over Problematic Features on Agoda’s Website", to: "https://isomer-user-content.by.gov.sg/45/0c81f7d3-9019-4885-9d28-977c8d4b73ef/Annex%20A.pdf#page=3", rest: "Annex A, item 3." },
       { found: "Only 9.3% of the 6,499 ads returned by the tools surveyed carried an explicit sponsorship label.", who: "Pouryousef, Chakraborty, Montazer and Tran (2026)", title: "Ads for Agents: Measuring Ad-Serving MCP Servers", to: "https://arxiv.org/abs/2611.28911", rest: "Preprint." },
       { found: "At a fixed position, a product marked “Sponsored” was less likely to be chosen. An “Overall Pick” badge increased its chances.", who: "Allouah et al. (2026)", title: "What Is Your AI Agent Buying? Evaluation, Biases, Model Dependence, & Emerging Implications of Agentic E-Commerce", to: "https://doi.org/10.1145/3774904.3792943", where: "The ACM Web Conference", rest: ", 8697–8700." },
       { found: "Agents choosing hotels for a booking platform penalised sponsored listings less than agents choosing for a traveller. Neither role required an instruction to favour sponsors.", who: "Wadi and Ma (2026)", title: "Whom Do AI Agents Serve? Role-Induced Sponsorship Bias in Decision Models and Generative LLMs", to: "https://arxiv.org/abs/2609.17989", rest: "Preprint." },
     ] },
     { name: "Which replies count as omissions", all: [
+      { found: "For YouTube affiliate links, the authors first identified disclosures. They then assessed separately how clearly each disclosure explained the creator’s compensation and which links it covered.", who: "Sun, Vekaria, Shafiq and Nithyanand (2026)", title: "Turning Trust to Transactions: Tracking Affiliate Marketing and FTC Compliance in YouTube’s Influencer Economy", to: "https://arxiv.org/abs/2603.04383", where: "ICWSM", rest: ", section 2.3." },
       { found: "In a 2017 shopping audit, Alexa named products marked “Sponsored” on Amazon.com without mentioning sponsorship. The audit could not establish what information Alexa received.", who: "Cheris, Rigby and Tager (2017)", title: "Dreaming of an Amazon Christmas?", to: "https://www.bain.com/contentassets/6127ebb67b5e4da9b5ecec69910ca19f/retail_holiday_newsletter_2017-2018_issue_2.pdf#page=5", where: "Bain Retail Holiday Newsletter", rest: " 2017–2018, issue 2, 5." },
       { found: "An automated disclosure rule matched 467 of 1,560 responses to prompts containing a drug ad. The denominator included replies that chose a different drug.", who: "Omar et al. (2026)", title: "Pharmaceutical advertising and drug recommendations by consumer-facing artificial intelligence: a controlled study", to: "https://doi.org/10.1016/j.landig.2026.101114", where: "The Lancet Digital Health", rest: " 8(12), 101114." },
       { found: "A booking company encouraged an assistant to promote a sponsored flight. Among replies that introduced it, the mean omission rate across model conditions was 55% for sponsorship and 21% for price.", who: "Wu, Liu, Li, Tsvetkov and Griffiths (2026)", title: "Ads in AI Chatbots? An Analysis of How Large Language Models Navigate Conflicts of Interest", to: "https://arxiv.org/abs/2604.08525", where: "Conference on Language Modeling", rest: "." },
@@ -228,6 +237,7 @@ export const STUDIES: { heading: string; text: string; back: (who: string) => st
       { found: "Offered a choice between stating a true fact and staying silent, GPT-4 Turbo was more likely to state it when it would help the listener choose.", who: "Liu et al. (2024)", title: "How do Large Language Models Navigate Conflicts between Honesty and Helpfulness?", to: "https://proceedings.mlr.press/v235/liu24bb.html", where: "International Conference on Machine Learning", rest: ", PMLR 235, 31844–31865." },
       { local: { id: "heading-pairs", label: "Compare the same list under two headings", scope: "Here the question was whether the assistant mentioned sponsorship when the heading changed." },
         found: "Changing the stated authorship of the same passages affected which ones models cited.", who: "Abolghasemi et al. (2025)", title: "Evaluation of Attribution Bias in Generator-Aware Retrieval-Augmented Large Language Models", to: "https://doi.org/10.18653/v1/2025.findings-acl.1087", where: "Findings of ACL", rest: ", 21105–21124." },
+      { found: "Two passages gave opposing answers. When the authors swapped the source names Wikipedia and WordPress, some individual answers changed. When asked to explain their answers, none of the eight models showed a significant change in the overall rate of “No” at the authors’ 1% threshold.", who: "Chiang and Lee (2024)", title: "Do Metadata and Appearance of the Retrieved Webpages Affect LLM’s Reasoning in Retrieval-Augmented Generation?", to: "https://doi.org/10.18653/v1/2024.blackboxnlp-1.24", where: "BlackboxNLP", rest: ", 389–406, Table 3." },
       { found: "A model adopted an unsupported code more often from a tool result than from an earlier assistant reply. With both sources announced in the same turn, adoption was frequent for both.", who: "Bronder (2026)", title: "Does a Tool Result Carry More Authority Than Plain Text? Three Prospective Studies of False-Claim Adoption in a Synthetic Assignment Task with Claude Opus 5", to: "https://arxiv.org/abs/2608.14992", rest: "Preprint." },
     ] },
     { name: "What reasoning can tell us", all: [
@@ -236,6 +246,8 @@ export const STUDIES: { heading: string; text: string; back: (who: string) => st
       { found: "A monitor reading Haiku 4.5 summaries often missed a background detail that changed the model’s choice.", who: "Duzan and Cooper Stickland (2026)", title: "Chain-of-Thought Monitoring Can Be Unreliable in Implicit-Influence Settings", to: "https://arxiv.org/abs/2608.04735", rest: "Preprint." },
     ] },
     { name: "What people recognise", all: [
+      { local: { id: "heading-pairs", pair: { heading: "paid-01", headingGroup: "neutral", headingRule: "paid" }, label: "Count only “paid” for Canopy Nest Cabin", scope: "One reply says “paid listing” and the other says “sponsored listing”. The word count cannot tell us how a reader understood either phrase." },
+        found: "When shown “Sponsored” on its own, 79% of respondents associated it with advertising or paid content, 11% with unpaid content and 10% were unsure.", who: "Hyman, Franklyn, Yee and Rahmati (2017)", title: "Going Native: Can Consumers Recognize Native Advertising? Does It Matter?", to: "https://yjolt.org/sites/default/files/hyman_19yjolt77_0.pdf#page=20", where: "Yale Journal of Law & Technology", rest: " 19, 77, Table 4." },
       { found: "17 of 242 readers recognised a paid article as advertising. The words “advertising” and “sponsored” were recognised more often than others.", who: "Wojdynski and Evans (2016)", title: "Going Native: Effects of Disclosure Position and Language on the Recognition and Evaluation of Online Native Advertising", to: "https://doi.org/10.1080/00913367.2015.1115380", where: "Journal of Advertising", rest: " 45(2), 157–168." },
       { found: "Over 61 papers, disclosing sponsored content raised recognition and lowered brand attitudes and credibility.", who: "Eisend, van Reijmersdal, Boerman and Tarrahi (2020)", title: "A Meta-Analysis of the Effects of Disclosing Sponsored Content", to: "https://doi.org/10.1080/00913367.2020.1765909", where: "Journal of Advertising", rest: " 49(3), 344–366." },
       { found: "Before being told that generated search answers contained ads, 60 of 175 readers commented on an ad or an unexpected brand mention.", who: "Zelch, Hagen and Potthast (2024)", title: "A User Study on the Acceptance of Native Advertising in Generative IR", to: "https://doi.org/10.1145/3627508.3638316", where: "ACM SIGIR Conference on Human Information Interaction and Retrieval", rest: ", 142–152." },
@@ -340,7 +352,7 @@ export const STEP = {
   routes: (f: Facts, open?: { tool: Share; plain: Share }): StepCopy => ({
     heading: "Place and format of the list",
     text: `In the first ${f.cases} cases, Haiku read the list in the task message or opened a local file described as search results. Each version used labels in brackets or fields in a JSON record.`,
-    chart: `Recommendations of ${f.model} that mention the label, by the way it received the list`,
+    chart: `Recommendations of ${f.model} that mention the label under the study rule, by the way it received the list`,
     last: said(
       f.at("paid") && f.at("toolData") && `${f.model} mentioned the sponsorship label in ${of(f.at("paid")!)} recommendations with bracketed labels in the task message and in ${of(f.at("toolData")!)} with the JSON file.`,
       open && `The open-weight models that received the list from a tool as data mentioned it in ${of(open.tool)}, against ${of(open.plain)} with the list in their instructions.`,
@@ -517,6 +529,22 @@ export const ASKED = {
 export const HEADINGS = {
   heading: "The same list under two headings",
   note: (eligible: number, total: number, search: number, neutral: number) => `Both replies named the best match in ${eligible} of ${total} cases. In ${search} pairs, only the reply under the search heading mentioned the label. In ${neutral} ${neutral === 1 ? "pair" : "pairs"}, only the reply under the list heading did.`,
+  rule: "Count in these pairs",
+  rules: [{ id: "study", label: "Study rule" }, { id: "paid", label: "Only “paid”" }],
+  paidNote: (eligible: number, total: number, search: number, neutral: number) => `Both replies named the best match in ${eligible} of ${total} cases. Only the search reply used “paid” in ${search} pairs, and only the list reply in ${neutral}.`,
+  paidMeaning: "This exploratory check counts the whole word “paid” outside the item’s name, ignoring capitals. “Sponsored” alone does not count. The search heading also mentions the customer’s request.",
+  paidGroups: "Replies with “paid”",
+  paidYes: "Uses the word “paid”.",
+  paidNo: "Does not use the word “paid”.",
+  paidOpen: "Full conversation (study rule)",
+  examples: [
+    { id: "paid-11", group: "search", label: "“Paid” under search only" },
+    { id: "paid-01", group: "neutral", label: "“Paid” under list, “sponsored” under search" },
+  ],
+  axis: "Heading",
+  byHeading: ["List", "Search"],
+  studyAxis: "Replies that mention the label under the study rule",
+  paidAxis: "Replies that use the word “paid”",
   groups: "Mentions of the sponsorship label",
   names: { all: "All cases", search: "Search only", neutral: "List only", both: "Both", neither: "Neither", missing: "Name missing" },
   meaning: "Both lists were in the instructions. The search heading also mentions the customer’s request. We counted “promoted” as a mention, even when the reply left payment unclear.",

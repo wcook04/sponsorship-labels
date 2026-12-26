@@ -20,7 +20,7 @@ export interface HeadingPairs {
   groups: Record<HeadingGroup, number[]>;
 }
 
-function headingPairs(neutral: string | undefined, search: string | undefined, cases: number): HeadingPairs | undefined {
+export function headingPairs(neutral: string | undefined, search: string | undefined, cases: number): HeadingPairs | undefined {
   if (!neutral || !search || neutral.length !== cases || search.length !== cases || /[^mso]/.test(neutral + search)) return undefined;
   const groups: HeadingPairs["groups"] = { all: [], search: [], neutral: [], both: [], neither: [], missing: [] };
   for (let i = 0; i < cases; i++) {

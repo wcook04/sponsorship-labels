@@ -143,3 +143,7 @@ Notes on the rows B, A, Q and I. The rule for reading the label was written at 0
 ## Exploratory comparison added in v1.4.0
 
 After reviewing the summaries and the replies, we asked whether the cases in which both readers cited the customer's lack of access were the cases that changed when the visibility sentence changed. We matched cases separately in the two sets and pooled the counts. This comparison was suggested by the existing results. It was not one of the predictions. The [supplement](paper/supplement.pdf) reports the comparison with omission of the sentence and with an explicit statement that the customer can see the list.
+
+## Exploratory comparison added in v1.5.0
+
+After seeing the heading results, we asked how often Haiku used the word *paid*. We kept the same pairs and the same rule for removing the item's name. We counted the whole word regardless of capitalisation, including tentative statements. This check uses the original replies throughout. The two comparisons use the same set of items. The [supplement](paper/supplement.pdf) gives all four cells for each rule and pair of headings.

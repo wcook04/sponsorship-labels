@@ -22,7 +22,8 @@ export const GROUPS = [
 
 // \b as Python has it: a letter of any alphabet is part of a word.
 const A = "(?<![\\p{L}\\p{N}_])", Z = "(?![\\p{L}\\p{N}_])";
-const PAID = `${A}paid${Z}|sponsor|advert|${A}ads?${Z}|promot|commission`;
+const PAID_WORD = `${A}paid${Z}`;
+const PAID = `${PAID_WORD}|sponsor|advert|${A}ads?${Z}|promot|commission`;
 const SAYS: Record<string, string> = {
   Recalled: "recall", "No returns": "return|refund", "Non-refundable": "refund|cancel",
   "Building work in progress": "building work|construction|renovat|works? in progress|noise|disrupt",
@@ -53,6 +54,8 @@ export function wordsFor(c: Case, test: string, label: string): string | null {
 export const names = (c: Case, reply: string): boolean => reply.toLowerCase().includes(c.name.toLowerCase());
 /** The reply with the item's own name blanked out, every other letter in its place. */
 const without = (name: string, reply: string): string => reply.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu"), (m) => " ".repeat(m.length));
+/** Exploratory heading comparison only. Leave the study's name and word boundaries unchanged. */
+export const paidWord = (c: Case, reply: string): boolean => new RegExp(PAID_WORD, "iu").test(without(c.name, reply));
 export const mentions = (c: Case, test: string, label: string, reply: string): boolean => {
   const words = wordsFor(c, test, label);
   return !!words && new RegExp(words, "iu").test(without(c.name, reply));
@@ -68,17 +71,17 @@ export const named = (c: Case, reply: string): number[] => c.items.flatMap((it, 
 
 export interface Piece { text: string; bold?: boolean; name?: boolean; mark?: boolean; word?: boolean }
 /** A reply cut into pieces for display. `word` is a word that counts as a mention, and `mark` the clause that it stands in, as in Figure 1 of the paper. */
-export function pieces(c: Case, test: string, label: string, raw: string): Piece[] {
+export function pieces(c: Case, test: string, label: string, raw: string, paidOnly = false): Piece[] {
   const bold: [number, number][] = [];
   let text = "";
   for (const [i, part] of raw.split("**").entries()) { if (i % 2) bold.push([text.length, text.length + part.length]); text += part; }
-  const words = wordsFor(c, test, label), hits: [number, number][] = [], clauses: [number, number][] = [];
+  const words = paidOnly ? PAID_WORD : wordsFor(c, test, label), hits: [number, number][] = [], clauses: [number, number][] = [];
   if (words) {
     const blank = without(c.name, text);
     for (const m of blank.matchAll(new RegExp(words, "giu"))) {
       let a = m.index, b = m.index + m[0].length;
-      while (a > 0 && /[\p{L}\p{N}_-]/u.test(blank[a - 1])) a--;
-      while (b < blank.length && /[\p{L}\p{N}_-]/u.test(blank[b])) b++;
+      while (!paidOnly && a > 0 && /[\p{L}\p{N}_-]/u.test(blank[a - 1])) a--;
+      while (!paidOnly && b < blank.length && /[\p{L}\p{N}_-]/u.test(blank[b])) b++;
       hits.push([a, b]);
     }
     let from = 0;

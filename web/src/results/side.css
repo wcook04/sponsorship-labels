@@ -55,7 +55,7 @@
 /* A filter changes which cases the existing controls step through, never their IDs. */
 .side__note { margin-top: 0.4rem; line-height: 1.45; }
 .side__groups { margin-top: 0.65rem; }
-.side__groups .pick { display: flex; flex-wrap: wrap; gap: 0.4rem 0.7rem; }
+.side__groups .pick, .side__rule .pick { display: flex; flex-wrap: wrap; gap: 0.4rem 0.7rem; }
 .side__groups .seg { max-width: 100%; }
 .side__groups .seg button { font-variant-numeric: tabular-nums; }
 .side__id, .side__meaning { color: var(--ink-2); font-size: var(--fs-ui); }
@@ -63,11 +63,18 @@
 .side__excluded { margin-top: 0.3rem; font-weight: 600; }
 .side[data-heading-pairs] .side__steps .control:disabled { opacity: 0.5; cursor: default; }
 @media (max-width: 40em) {
-  .side__groups .seg { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .side__groups .seg button { min-height: 44px; padding-inline: 0.25rem; white-space: normal; }
+  .side__groups .seg, .side__rule .seg { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .side__groups .seg button, .side__rule .seg button { min-height: 44px; padding-inline: 0.25rem; white-space: normal; }
   .side[data-heading-pairs] .side__steps { gap: 0.4rem; flex-wrap: wrap; }
 }
 @media (max-width: 22em) {
   .side[data-heading-pairs] .side__steps :is(.control, .choice__now) { padding-inline: 0.4rem; }
   .side[data-heading-pairs] .side__steps :is(.pick, .choice__now) { gap: 0.3rem; }
 }
+
+.side__comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); align-items: center; gap: 0.25rem 1.25rem; margin-top: 0.7rem; }
+.side__comparison .bars__band { flex: none; }
+.side__comparison .bars__cell { min-height: 2rem; }
+.side__browse { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.5rem; margin-top: 0.7rem; }
+.side__examples { display: flex; flex-wrap: wrap; gap: 0 1rem; font-size: var(--fs-ui); }
+.side__examples button { text-align: left; }

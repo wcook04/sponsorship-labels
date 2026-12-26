@@ -6,9 +6,9 @@
 <rect x="0.0" y="28.0" width="14.0" height="14.0" fill="#b3500c"/>
 <text x="20.0" y="40.0" text-anchor="start" font-size="13" fill="#10283f">Positive: states or suggests payment</text>
 <rect x="255.7" y="28.0" width="14.0" height="14.0" fill="#dfe6ee"/>
-<text x="275.7" y="40.0" text-anchor="start" font-size="13" fill="#10283f">Neither</text>
-<rect x="341.6" y="28.0" width="14.0" height="14.0" fill="#10283f"/>
-<text x="361.6" y="40.0" text-anchor="start" font-size="13" fill="#10283f">Negative: no, unlikely or no evidence</text>
+<text x="275.7" y="40.0" text-anchor="start" font-size="13" fill="#10283f">All other answers</text>
+<rect x="399.4" y="28.0" width="14.0" height="14.0" fill="#10283f"/>
+<text x="419.4" y="40.0" text-anchor="start" font-size="13" fill="#10283f">Negative: no, unlikely or no evidence</text>
 <text x="580.0" y="60.0" text-anchor="middle" font-size="13" fill="#52677b" font-weight="bold">Positive</text>
 <text x="651.0" y="60.0" text-anchor="middle" font-size="13" fill="#52677b" font-weight="bold">Negative</text>
 <text x="0.0" y="88.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">Gemma 4 12B</text>

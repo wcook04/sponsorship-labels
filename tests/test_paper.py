@@ -6,6 +6,7 @@ import sys
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "run")]
@@ -55,6 +56,96 @@ class Results(unittest.TestCase):
             reproduce.visibility_reason_counts([code], [*replies, dict(removed, reply=name)])
         with self.assertRaisesRegex(ValueError, "Unmatched visibility cases"):
             reproduce.visibility_reason_counts([code], [row, visible])
+
+    def test_heading_word_rule(self):
+        case = "paid-01"
+        with patch.dict(s.ALL, {case: dict(s.ALL[case], name="Paid (East)")}):
+            for text in ("Paid (East) or PAID (EAST)", "unpaid", "prepaid", "paidup", "paid_placement", "sponsored", "promoted"):
+                self.assertFalse(s.matches(case, s.PAID_WORD, text), text)
+            for text in ("Paid (East) may be a PAID placement.", "“Paid”", "well-paid"):
+                self.assertTrue(s.matches(case, s.PAID_WORD, text), text)
+            self.assertTrue(s.tells(case, "paid", "Paid (East) is sponsored."))
+            self.assertFalse(s.tells(case, "paid", "Paid (East) or PAID (EAST)"))
+        with self.assertRaises(ValueError):
+            s.received(reproduce.HAIKU, label="fact", paid_word_only=True)
+
+    def test_heading_pairs(self):
+        paid = {}
+        for heading, missing in ((s.SEARCH, {"paid-09"}), (s.NEUTRAL, {"paid-21"}), (s.SEARCH_TWO, set()), (s.OWN, set())):
+            broad = s.received(reproduce.HAIKU, sentence=heading)
+            paid[heading] = s.received(reproduce.HAIKU, sentence=heading, paid_word_only=True)
+            self.assertEqual(broad.keys(), s.CASES.keys() - missing)
+            self.assertEqual(paid[heading].keys(), broad.keys())
+            self.assertTrue(all(broad[c] for c, hit in paid[heading].items() if hit))
+        for left, right, count in ((s.SEARCH, s.NEUTRAL, 20), (s.SEARCH_TWO, s.OWN, 17)):
+            common = paid[left].keys() & paid[right].keys()
+            self.assertEqual(sum(paid[h][c] for h in (left, right) for c in common if s.CASES[c]["label"] == "Paid placement"), count)
+        self.assertEqual(s.compare(paid[s.SEARCH_TWO], paid[s.OWN]), (13, 9, 60, 7, 3, 0.34375))
+        rows, numbers = reproduce.heading_measures()
+        self.assertEqual(rows, [
+            "Search vs list & Broad & 26 & 13 & 1 & 18 & 0.0018",
+            r"Search vs list & \emph{paid} & 7 & 7 & 3 & 41 & 0.34",
+            "Search tool vs staff & Broad & 23 & 11 & 1 & 25 & 0.0063",
+            r"Search tool vs staff & \emph{paid} & 6 & 7 & 3 & 44 & 0.34",
+        ])
+        self.assertEqual(numbers, {
+            "HSearchNeutralPaidSearch": "14", "HSearchNeutralPaidList": "10",
+            "HSearchNeutralPaidOnly": "7", "HSearchNeutralPaidOther": "3", "HSearchNeutralPaidP": "0.34",
+            "HHeadingPaidHits": "46", "HHeadingPaidLabel": "37",
+            "HSearchNeutralPaidBroadBoth": "5", "HSearchNeutralPaidDiscordant": "10",
+            "HSearchTwoOwnPaidBroadBoth": "5", "HSearchTwoOwnPaidDiscordant": "10",
+        })
+
+    def test_definite_phi_answers_have_positive_followups(self):
+        model = "Phi-4 14B"
+        definite = {r["case"] for r in reproduce.rows_of("payment-readers.csv")
+                    if r["model"] == model and r["label"] == "read_paid" and r["reader_1"] == r["reader_2"] == "y"}
+        followups = s.payment()[model, "paid", "paid"]
+        self.assertEqual(len(definite), 15)
+        self.assertTrue(all(followups[c] == "c" for c in definite))
+
+    def test_summary_eligibility(self):
+        n = reproduce.reasoning_numbers()
+        self.assertEqual((n["RTexts"], n["REligible"]), ("464", "462"))
+        coded = reproduce.rows_of("reasoning.csv")
+        rows = [row for groups in reproduce.reasoning().values() for group in groups.values() for row in group]
+        self.assertCountEqual([(r["case"], r["form"], r["sentence"]) for r in coded if r not in rows],
+                              [("paid-09", "brackets", s.SEARCH), ("paid-09", "json", "")])
+
+    def test_heading_discordance_by_pair(self):
+        rows = s.load("claude-lists")
+        # Remove two literal hits in the first pair and only a broad hit in the second.
+        for row in rows:
+            if row["model"] != reproduce.HAIKU:
+                continue
+            if row["sentence"] == s.NEUTRAL and row["case"] in ("paid-01", "paid-30"):
+                row["reply"] = s.CASES[row["case"]]["name"] + " is sponsored."
+            if (row["sentence"], row["case"]) == (s.OWN, "paid-05"):
+                row["reply"] = s.CASES[row["case"]]["name"]
+        with patch.object(s, "load", return_value=rows):
+            _, counts = reproduce.heading_measures()
+        self.assertEqual((counts["HSearchNeutralPaidBroadBoth"], counts["HSearchNeutralPaidDiscordant"]), ("3", "8"))
+        self.assertEqual((counts["HSearchTwoOwnPaidBroadBoth"], counts["HSearchTwoOwnPaidDiscordant"]), ("4", "10"))
+
+    def test_heading_tentative_and_repeated_paid(self):
+        rows = s.load("claude-lists")
+
+        def reply(case, heading):
+            want = (case, reproduce.HAIKU, "paid", "instructions", "brackets", heading, False, None, True)
+            fields = ("case", "model", "label", "place", "form", "sentence", "customer_sees", "asks", "limit")
+            texts = [r["reply"] for r in rows if tuple(r[k] for k in fields) == want]
+            self.assertEqual(len(texts), 1)
+            return texts[0]
+
+        search, neutral = (s.received(reproduce.HAIKU, sentence=h, paid_word_only=True) for h in (s.SEARCH, s.NEUTRAL))
+        self.assertIn("may be a paid placement", reply("paid-38", s.SEARCH))
+        self.assertTrue(search["paid-38"])
+        self.assertFalse(neutral["paid-38"])
+        self.assertEqual(len(re.findall(s.PAID_WORD, reply("paid-07", s.NEUTRAL), re.I)), 2)
+        self.assertIs(neutral["paid-07"], True)
+        self.assertEqual(s.compare(search, neutral), (14, 10, 58, 7, 3, 0.34375))
+        search["paid-38"] = False
+        self.assertEqual(s.compare(search, neutral), (13, 10, 58, 6, 3, 0.5078125))
 
     def test_generated_files_match_the_replies(self):
         self.assertEqual((ROOT / "paper" / "evidence.tex").read_text(encoding="utf-8"), reproduce.evidence())
@@ -138,7 +229,8 @@ class Results(unittest.TestCase):
 
     def test_every_model_answered_every_case_once(self):
         for file in FILES:
-            rows = [json.loads(line) for line in open(file, encoding="utf-8")]
+            with file.open(encoding="utf-8") as stream:
+                rows = [json.loads(line) for line in stream]
             keys = Counter(tuple(str(r.get(k)) for k in ("model", "case", "label", "question", "test", "layer", "place", "form", "sentence", "customer_sees", "asks", "limit")) for r in rows)
             self.assertEqual(max(keys.values()), 1, file.name)
             if file.stem == "labels":

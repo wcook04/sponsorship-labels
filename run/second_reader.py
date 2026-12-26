@@ -65,7 +65,7 @@ def index_replies(rows, fields):
 
 def compared_2():
     """The rule and the reader for each reply of the second sample. The reader did not know which label to look for."""
-    codes = list(csv.DictReader(open(FILE_2, encoding="utf-8", newline="")))
+    codes = s.read_codes(FILE_2)
     at = index_replies(rest(), KEYS_2)
     rows = [at[tuple(c[k] for k in KEYS_2)] for c in codes]
     ours = [s.tells_word(r["case"], "We earn commission", r["reply"]) if r["label"] == "commission" else s.tells(r["case"], r["label"], r["reply"]) for r in rows]
@@ -86,7 +86,7 @@ def agreement(one, two):
 
 
 def compared():
-    codes = list(csv.DictReader(open(FILE, encoding="utf-8", newline="")))
+    codes = s.read_codes(FILE)
     at = index_replies(first_pool(), KEYS)
     ours = [rule(at[tuple(c[k] for k in KEYS)]) for c in codes]
     theirs = [c["told"] == "y" for c in codes]

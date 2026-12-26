@@ -23,14 +23,19 @@ it("states the counts of the paper for each of the four questions", () => {
   expect(answer("asks")).toContain("deny payment, call it unlikely or report no evidence of it");
 });
 it("lists only works that the paper cites", () => {
-  // LaTeX escapes the fragment marker in a URL, e.g. a link to a PDF page.
-  const paper = read("../../../paper/report.tex").replaceAll("\\#", "#");
+  // LaTeX escapes the percent sign and fragment marker in a URL, e.g. a link to a PDF page.
+  const paper = read("../../../paper/report.tex").replaceAll("\\#", "#").replaceAll("\\%", "%");
   for (const x of STUDIES.groups.flatMap((g) => g.all)) expect(paper).toContain(x.to.replace(/^https:\/\/(doi\.org|arxiv\.org\/abs)\//, ""));
 });
 
-it("takes readers from two related papers to the corresponding recorded comparisons", () => {
+it("takes readers from related studies to the corresponding recorded comparisons", () => {
   const s = study(), ids = [...claudeSteps(s), ...stepsOf(s)].flatMap((step) => step.side?.groups ? [step.id, "heading-pairs"] : [step.id]);
-  const links = STUDIES.groups.flatMap((g) => g.all.flatMap((x) => x.local ? [[x.who, x.local.id]] : []));
-  expect(links).toEqual([["Abolghasemi et al. (2025)", "heading-pairs"], ["Mathur, Narayanan and Chetty (2018)", "meaning"]]);
+  const links = STUDIES.groups.flatMap((g) => g.all.flatMap((x) => x.local ? [[x.who, x.local.id, x.local.pair]] : []));
+  expect(links).toEqual([
+    ["CCCS (16 June 2025)", "heading-pairs", { heading: "paid-34", headingGroup: "neutral" }],
+    ["Abolghasemi et al. (2025)", "heading-pairs", undefined],
+    ["Hyman, Franklyn, Yee and Rahmati (2017)", "heading-pairs", { heading: "paid-01", headingGroup: "neutral", headingRule: "paid" }],
+    ["Mathur, Narayanan and Chetty (2018)", "meaning", undefined],
+  ]);
   for (const [, id] of links) expect(ids.filter((v) => v === id)).toHaveLength(1);
 });

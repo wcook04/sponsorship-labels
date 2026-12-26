@@ -168,6 +168,12 @@ async function studies() {
     await settled(page, 300);
     if (!(await focused(page.locator("#" + id + "-h")))) say(where, "did not reach " + id);
     if (await page.locator(".step__return").count() !== 1) say(where, "multiple return controls");
+    if (await back.getAttribute("aria-controls") !== await jump.getAttribute("id")) say(where, "return goes to a different study");
+    if (id === "heading-pairs") {
+      const target = await jump.getAttribute("id"), params = new URLSearchParams(page.url().split("?")[1]);
+      const paid = target === "study-paid-01", expected = paid ? "paid-01" : target === "study-paid-34" ? "paid-34" : "paid-04";
+      if (await page.locator("#heading-pairs .side__id").innerText().then((s) => !s.startsWith(expected)) || paid !== (params.get("headingRule") === "paid")) say(where, "incorrect rule or example for " + target);
+    }
     await look(page, where, "at " + id + ": ");
     // Each route must also survive a visit to an individual conversation and Back.
     const link = page.locator("#" + id + (id === "heading-pairs" ? " .side__card a" : " .shown a")).first();
@@ -240,6 +246,27 @@ async function sides() {
         if (await step.locator(".side__steps > button.control:disabled").count() !== (n === 1 ? 2 : 0)) say(where, "wrong arrow state for " + label);
         if (!(await step.locator(".side__steps").innerText()).includes("of " + n)) say(where, "wrong group size for " + label);
         await compare(); await look(page, where, "after " + label + ": ");
+      }
+      if (study.headingPaid) {
+        const rules = step.locator(".side__rule [role=radio]"), pair = step.locator("#heading-pairs");
+        await rules.last().click(); pressed++;
+        for (const [j, id] of ["paid-11", "paid-01"].entries()) {
+          await pair.locator(".side__examples button").nth(j).click(); pressed++;
+          await pair.locator(".side__card .does").last().waitFor({ timeout: 4000 });
+          const params = new URLSearchParams(page.url().split("?")[1]), at = study.cases.findIndex((c) => c.id === id);
+          if (params.get("headingRule") !== "paid" || params.get("heading") !== id) say(where, "lost the word rule or case in the address");
+          const cards = await pair.locator(".side__card").evaluateAll((els) => els.map((el) => ({
+            code: el.querySelector(".does")?.dataset.code, hits: [...el.querySelectorAll(".said")].map((hit) => hit.textContent.toLowerCase()),
+          })));
+          for (const [k, card] of cards.entries()) {
+            const expected = study.headingPaid[k][at];
+            if (card.code !== expected || Boolean(card.hits.length) !== (expected === "m") || card.hits.some((word) => word !== "paid")) say(where, "wrong paid highlight or verdict for " + id);
+          }
+          await look(page, where, "word paid " + id + ": ");
+        }
+        await rules.first().click(); pressed++;
+        if (page.url().includes("headingRule") || await pair.locator(".said").count() !== 2) say(where, "study rule did not restore both hits");
+        await compare();
       }
     }
     const cells = await step.locator(".four .cell").count();

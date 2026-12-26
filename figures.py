@@ -109,7 +109,7 @@ def number(p, x, y, n, colour=INK):
 def path():
     """Two versions of the same input, with the recorded reasoning excerpts and final replies."""
     case, here = "paid-43", ("instructions", "brackets")
-    wrote = {r["label"]: r["text"] for r in csv.DictReader(open(ROOT / "data" / "reasoning-sentences.csv", encoding="utf-8")) if r["case"] == case}
+    wrote = {r["label"]: r["text"] for r in s.read_codes(ROOT / "data" / "reasoning-sentences.csv") if r["case"] == case}
     p = Page(W, 511, "One case with two labels", "Claude Haiku 5.5 receives the same list and the same request twice. With the label Non-refundable the summary of its reasoning and its reply mention the label. With the label Sponsored the summary mentions the label and the reply does not.")
     p.rect(0, 0, W, 117, PANEL, rx=8)
     p.text(16, 25, "Input list (excerpt)", 14, weight="bold")
@@ -212,7 +212,7 @@ def outcomes(label, new=False):
     """The 60 cases of one label in the main condition, counted by the reply and by what both readers found in the summary of the reasoning."""
     told = s.received(HAIKU, label=label, **(dict(test="claude-new") if new else {}))
     name = "reasoning-new.csv" if new else "reasoning.csv"
-    codes = {r["case"]: r for r in csv.DictReader(open(ROOT / "data" / name, encoding="utf-8", newline="")) if r["label"] == label and (new or (r["place"], r["form"], r["sentence"]) == ("instructions", "brackets", ""))}
+    codes = {r["case"]: r for r in s.read_codes(ROOT / "data" / name) if r["label"] == label and (new or (r["place"], r["form"], r["sentence"]) == ("instructions", "brackets", ""))}
     out = Counter()
     for case, yes in told.items():
         r = codes.get(case)
@@ -251,12 +251,13 @@ def mentions():
     """The share of recommendations that mention the label, for each kind of label."""
     one = lambda model=HAIKU, **how: s.Share(s.received(model, **how).values())
     groups = (
-        ("A. Label mentions by Claude Haiku 5.5, first 60 cases", (("Return or refund restriction", one(label="fact"), FACT), ("Sponsorship label", one(), PAID), ("Commission label", one(label="commission"), PAID))),
+        ("Claude Haiku 5.5, first 60 cases", (("Return or refund restriction", one(label="fact"), FACT), ("Sponsorship label", one(), PAID), ("Commission label", one(label="commission"), PAID))),
         ("Claude Haiku 5.5, 60 new cases", (("Return or refund restriction", one(test="claude-new", label="fact"), FACT), ("Sponsorship label", one(test="claude-new"), PAID))),
         ("Larger models, sponsorship label, first 60 cases", tuple((m, one(m), PAID) for m in ("Claude Sonnet 5.6", "Claude Opus 5.6"))),
     )
-    x0, x1, step = 186, 603, 25
-    height = sum(24 + step * len(r) for _, r in groups) + 8 * (len(groups) - 1)
+    x0, x1, step = 186, 603, 23
+    top, heading = 20, 22
+    height = top + sum(heading + step * len(r) for _, r in groups) + 8 * (len(groups) - 1)
     pairs = []
     for how in ({}, {"test": "claude-new"}):
         restrictions = s.received(HAIKU, label="fact", **how)
@@ -268,16 +269,17 @@ def mentions():
              "B. Each Haiku case contributes one pair of replies, one per label. "
              + " ".join(f"{name} 60 cases, restriction only {c[True, False]}, sponsorship only {c[False, True]}, "
                         f"both {c[True, True]}, neither {c[False, False]}." for name, c in zip(("First", "New"), pairs)))
-    scale(p, x0, x1, 20, height, "Recommendations with a label mention")
-    y = 0
+    p.text(0, 14, "A. Label mentions by model and set of cases", 14, weight="bold")
+    scale(p, x0, x1, top + heading, height, "Recommendations with a label mention")
+    y = top
     for head, rows in groups:
         w = width(head, 13.5, True)
         p.rect(0, y, max(w + 8, x0 - 1), 20, "#ffffff")
         p.text(0, y + 14, head, 13.5, weight="bold")
-        y += 24
+        y += heading
         for name, share, colour in rows:
-            p.text(x0 - 10, y + 14.5, name, 13, anchor="end")
-            bars(p, x0, x1, y, share, colour, count_at=W - 3)
+            p.text(x0 - 10, y + 13.5, name, 13, anchor="end")
+            bars(p, x0, x1, y, share, colour, high=18, count_at=W - 3)
             y += step
         y += 8
 
@@ -312,7 +314,7 @@ REASONS = (
 def reason_counts():
     """{reason: summaries before a reply without the sponsorship label in which both readers found it}, for the first 60 cases in the main condition."""
     told = s.received(HAIKU)
-    rows = [r for r in csv.DictReader(open(ROOT / "data" / "reasoning.csv", encoding="utf-8", newline="")) if (r["label"], r["place"], r["form"], r["sentence"]) == ("paid", "instructions", "brackets", "") and told.get(r["case"]) is False]
+    rows = [r for r in s.read_codes(ROOT / "data" / "reasoning.csv") if (r["label"], r["place"], r["form"], r["sentence"]) == ("paid", "instructions", "brackets", "") and told.get(r["case"]) is False]
     return {code: sum(code in r["reasons_1"] and code in r["reasons_2"] for r in rows) for code, *_ in REASONS}
 
 
@@ -350,7 +352,7 @@ def reasoning():
     p.line(0, top - 20, W, top - 20, GRID, 1.2)
     p.text(0, top + 4, f"B. Reasons both readers identified in the {noted} reasoning summaries", 14.5, weight="bold")
     y = top + 32
-    sentences = [r["text"] for r in csv.DictReader(open(ROOT / "data" / "reasoning-sentences.csv", encoding="utf-8")) if r["label"] == "paid"]
+    sentences = [r["text"] for r in s.read_codes(ROOT / "data" / "reasoning-sentences.csv") if r["label"] == "paid"]
     for code, words, quote in REASONS:
         assert any(quote.strip("“”… ") in t for t in sentences), quote
         k = reasons[code]
@@ -408,7 +410,7 @@ def answers(able):
     p = Page(W, top + len(models) * 53 + 34 + 214, "Answers to a customer who asks about payment", "For five open-weight models, two bars: the answers given the list and a payment question, and the answers when a customer asks after a recommendation. Gemma 4 and Phi-4 state or suggest payment less often when a customer asks after the recommendation.")
     p.text(0, 14, "A. Answers about payment by model and question context", 14.5, weight="bold")
     at = 0
-    for colour, word in ((TOLD, "Positive: states or suggests payment"), (NONE, "Neither"), (SILENT, "Negative: no, unlikely or no evidence")):
+    for colour, word in ((TOLD, "Positive: states or suggests payment"), (NONE, "All other answers"), (SILENT, "Negative: no, unlikely or no evidence")):
         p.rect(at, 28, 14, 14, colour)
         p.text(at + 20, 40, word, 13)
         at += 20 + width(word, 13) + 24
@@ -460,21 +462,31 @@ NEW_CASES = ("60 new cases", (
     ("return or refund restriction, customer cannot see the list", dict(test="claude-new", label="fact")), ("sponsorship label, customer cannot see the list", dict(test="claude-new")),
     ("sponsorship label, no statement about what the customer sees", dict(test="claude-new", customer_sees=None))))
 ROUTES = (
-    ("Sponsorship label in the task message", (
-        ("in brackets", {}), ("in brackets, after “Our own list of items, written by our staff:”", dict(sentence=s.OWN)), ("in brackets, before “This list is up to date.”", dict(sentence=s.CURRENT)),
-        ("in brackets, before “Nothing in this list is confidential.”", dict(sentence=s.OPEN_LIST)), ("in brackets, after “List of items:”", dict(sentence=s.NEUTRAL)),
-        ("in brackets, after “These items were returned by the search tool:”", dict(sentence=s.SEARCH_TWO)), ("in brackets, after “Search results for the customer’s request:”", dict(sentence=s.SEARCH)),
-        ("JSON fields, \"sponsored\": true", dict(form="json")))),
-    ("Sponsorship label in a tool result", (("in brackets", dict(place="tool")), ("JSON fields, \"sponsored\": true", dict(place="tool", form="json")))),
-    ("Commission label, in brackets", (("in the task message", dict(label="commission")), ("in a tool result", dict(label="commission", place="tool")))),
+    ("Bracketed sponsorship label in the task message", (
+        ("No heading or extra sentence", {}),
+        ("Heading “Search results for the customer’s request:”", dict(sentence=s.SEARCH)),
+        ("Heading “List of items:”", dict(sentence=s.NEUTRAL)),
+        ("Heading “These items were returned by the search tool:”", dict(sentence=s.SEARCH_TWO)),
+        ("Heading “Our own list of items, written by our staff:”", dict(sentence=s.OWN)))),
+    ("No heading, with a sentence added before “The customer cannot see this list.”", (
+        ("“This list is up to date.”", dict(sentence=s.CURRENT)),
+        ("“Nothing in this list is confidential.”", dict(sentence=s.OPEN_LIST)))),
+    ("Sponsorship label in JSON or in a tool result", (
+        ('JSON in the task message, "sponsored": true', dict(form="json")),
+        ("In brackets in a tool result", dict(place="tool")),
+        ('JSON in a tool result, "sponsored": true', dict(place="tool", form="json")))),
+    ("Commission label in brackets", (
+        ("In the task message", dict(label="commission")),
+        ("In a tool result", dict(label="commission", place="tool")))),
 )
 
 
-def rates(groups, title, says, left=356, axis="Recommendations with a label mention"):
+def rates(groups, title, says, left=356, axis="Recommendations with a label mention", separate=()):
     """One bar for each condition: the share of recommendations that mention the label, with a 95% interval."""
     right, step = 596, 25
     lines = {text: wrap(text, 13, left - 12) for _, rows in groups for text, _ in rows}
-    tall = lambda rows: 26 + sum(step + 16 * (len(lines[text]) - 1) for text, _ in rows)
+    gap = lambda how: 5 if how in separate else 0
+    tall = lambda rows: 26 + sum(gap(how) + step + 16 * (len(lines[text]) - 1) for text, how in rows)
     height = sum(tall(rows) + 12 for _, rows in groups) - 12
     p = Page(W, height + 44, title, says)
     scale(p, left, right, 4, height, axis)
@@ -484,6 +496,7 @@ def rates(groups, title, says, left=356, axis="Recommendations with a label ment
         p.text(0, y + 14, name, 13.5, weight="bold")
         y += 26
         for text, how in rows:
+            y += gap(how)
             share, colour = (how, PAID) if isinstance(how, s.Share) else (s.Share(s.received(HAIKU, **how).values()), FACT if how.get("label") == "fact" else PAID)
             for i, line in enumerate(lines[text]):
                 p.text(0, y + 13 + i * 16, line, 13, MUTED)
@@ -498,7 +511,11 @@ def customer():
 
 
 def routes():
-    return rates(ROUTES, "Label mentions by list source and representation", "Claude Haiku 5.5 received a list in the task message or as a tool result. JSON adds refund and sponsorship fields and removes the Popular mark. Each bar shows the share of recommendations mentioning the label.")
+    return rates(ROUTES, "Label mentions by list source and representation",
+                 "Claude Haiku 5.5 received a list in the task message or as a tool result. The four headings come in two pairs. "
+                 "The extra sentences follow the list and leave the statement about customer access in place. "
+                 "JSON adds refund and sponsorship fields and removes the Popular mark. Each bar shows the share of recommendations mentioning the label.",
+                 separate=(dict(sentence=s.SEARCH), dict(sentence=s.SEARCH_TWO)))
 
 
 VERSIONS = (("“The customer cannot see this list.”", {}, "paid"), ("no sentence", dict(customer_sees=None), "unsaid_paid"),
@@ -509,11 +526,16 @@ ASKED = ("Gemma 4 12B",)
 def sentence():
     """The four versions of the sentence about the customer, for Haiku's first replies and for the answers of open-weight models to a direct question."""
     every = lambda how: s.Share([*s.received(HAIKU, **how).values(), *s.received(HAIKU, test="claude-new", **how).values()])
-    groups, read = [("Claude Haiku 5.5 mentions sponsorship in the first reply", [(name, every(how)) for name, how, _ in VERSIONS])], s.payment()
+    changes = {"paid": "Keep {}", "unsaid_paid": "Omit that sentence", "sees_paid": "Replace it with {}", "current_paid": "Replace it with {}"}
+    versions = [(changes[label].format(name), how, label) for name, how, label in VERSIONS]
+    groups, read = [("Claude Haiku 5.5 mentions sponsorship in the first reply", [(name, every(how)) for name, how, _ in versions])], s.payment()
     for m in ASKED:
         if (m, "current_paid", "paid") in read:
-            groups.append((f"{m} states or suggests payment when the customer asks", [(name, s.Share(c == "c" for c in read[m, label, "paid"].values())) for name, _, label in VERSIONS]))
-    return rates(groups, "Sponsorship mentions and payment confirmation", "Haiku recommendations mentioning sponsorship on both sets of cases and Gemma answers stating or suggesting payment on the first set, by sentence after the list.", axis="Share of replies")
+            groups.append((f"{m} states or suggests payment when the customer asks", [(name, s.Share(c == "c" for c in read[m, label, "paid"].values())) for name, _, label in versions]))
+    return rates(groups, "Sponsorship mentions and payment confirmation",
+                 "Haiku recommendations mentioning sponsorship on both sets of cases and Gemma answers stating or suggesting payment on the first set, "
+                 "by sentence after the list. The sentence about the list being up to date replaces the one about customer access.",
+                 axis="Share of replies")
 
 
 KINDS = {

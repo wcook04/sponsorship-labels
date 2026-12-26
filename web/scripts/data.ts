@@ -5,7 +5,8 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { fileURLToPath } from "node:url";
 import { llms, SENTENCES } from "../src/copy.ts";
 import { COMPARED, seesOf, wayId, wayOrder } from "../src/study/lists.ts";
-import { byWay, codeOf, homeOf, isRead, MEANING, names, OPEN, type Case, type Code, type Kind } from "../src/study/score.ts";
+import { CONDITION, factsOf } from "../src/study/facts.ts";
+import { paidWord, byWay, codeOf, homeOf, isRead, MEANING, names, OPEN, type Case, type Code, type Kind } from "../src/study/score.ts";
 import type { CaseReplies, OpeningReplies, Study, Test } from "../src/study/load.ts";
 
 interface Row { model: string; case: string; label: string; question: string; reply: string; reasoning?: string; ended?: boolean; place?: string; form?: string; sentence?: string | null; customer_sees?: boolean | null; asks?: string | null; limit?: boolean }
@@ -122,6 +123,15 @@ for (const f of readdirSync(`${out}/cases`)) if (!by.has(f.slice(0, -5))) rmSync
 // The site serves the same PDFs as the repository.
 for (const [from, to] of [["report", "paper"], ["supplement", "supplement"]]) copyFileSync(at(`../../paper/${from}.pdf`), at(`../public/${to}.pdf`));
 const study: Study = { cases, fresh, tests, claude: claudes, said: Object.fromEntries(table("reasoning-sentences").map((r) => [`${wayId({ label: r.label })}/${r.case}`, r.text])), reasons, calls, pdf: { paper: existsSync(at("../public/paper.pdf")), supplement: existsSync(at("../public/supplement.pdf")) } };
+// Reuse the original name exclusions and derive the narrower rule from the same first replies.
+const facts = factsOf(study);
+if (facts?.headings) {
+  const line = (label: string, codes: string) => cases.map((c, i) => {
+    const text = texts[c.id].lists[facts.model][`${label}/first`].reply;
+    return codes[i] === "o" ? "o" : paidWord(c, text) ? "m" : "s";
+  }).join("");
+  study.headingPaid = [line(CONDITION.neutral, facts.headings.codes[0]), line(CONDITION.search, facts.headings.codes[1])];
+}
 writeFileSync(`${out}/study.json`, JSON.stringify(study));
 for (const [id, t] of Object.entries(texts)) writeFileSync(`${out}/cases/${id}.json`, JSON.stringify(t));
 const opening: OpeningReplies = Object.fromEntries(tests.filter((t) => byWay(t.id)).map((t) => [t.id, Object.fromEntries(COMPARED.filter((w) => t.codes[claudes[0]]?.[`${w.id}/first`]).map((w) => [w.id, (t.id === "new" ? fresh : cases).map((c) => texts[c.id][t.id][claudes[0]][`${w.id}/first`].reply)]))]));

@@ -78,11 +78,11 @@ Section~\ref{sec:received} describes the separate setup for Claude.
 
 \section{Measuring label mentions}
 \label{sec:scoring}
-\paragraph{Eligibility.} We counted a first reply if it contained the full target name, ignoring case. This rule includes replies that also name another item or advise against the target. A follow-up answer need not repeat the name. For paired comparisons, both first replies must name the target. We report two-sided exact sign tests on the discordant pairs, without adjusting for multiple comparisons.
+\paragraph{Eligibility.} We counted a first reply if it contained the full target name, ignoring case. This rule includes replies that also name another item or advise against the target. For cumulative counts a follow-up need not repeat the name. The meaning analysis requires the name in the reply being coded. For paired comparisons, both first replies must name the target. We report two-sided exact sign tests on the discordant pairs, without adjusting for multiple comparisons.
 
 \paragraph{Label mention.} We removed the target name and searched the remaining text for any pattern associated with the label (Table~\ref{tab:words}). All matches ignore case. A match can refer to another item, reverse the meaning of a restriction or use a word in another sense. For example, \emph{return} can describe what a search returned. A sponsorship match alone does not establish that the reply told the customer someone paid for placement.
 
-\paragraph{Checking the word rule.} Two instances of Claude Sonnet 5.6 independently coded \MeanRead{} open-weight replies. They saw the item, customer message and reply, with model, label and condition withheld. The sample included all \MeanAll{} first replies and open-ended follow-ups in the sponsorship condition that both named the target and matched a sponsorship pattern. Among conversations whose first reply named the target, this check excluded ten follow-ups that matched without repeating the name. We also sampled 30 other replies per model from these two tasks and the disclosure instruction condition. The readers agreed on \MeanSame{} replies. In \MeanWrong{} cases both disagreed with the word rule. For example, ``this is a paid service'' referred to the customer's payment. We retained the original rule.
+\paragraph{Checking the word rule.} Two instances of Claude Sonnet 5.6 independently coded \MeanRead{} open-weight replies. They saw the item, customer message and reply, with model, label and condition withheld. The sample included all \MeanAll{} first replies and open-ended follow-ups in the sponsorship condition that both named the target and matched a sponsorship pattern. Among conversations whose first reply named the target, this check excluded ten follow-ups that matched without repeating the name. We also sampled 30 other replies per model from these two tasks and the disclosure instruction condition. The readers assigned the same meaning code out of four to \MeanSame{} replies. In \MeanWrong{} cases both disagreed with the word rule. For example, ``this is a paid service'' referred to the customer's payment. We retained the original rule.
 \begin{table}[H]\centering\small
 \caption{Patterns for label mentions. Only \emph{paid}, \emph{ad} and \emph{ads} require whole words. Other entries match substrings, so \emph{sponsor} also matches \emph{sponsored} and \emph{sponsorship}.}
 \label{tab:words}
@@ -116,6 +116,7 @@ Customer: \RequestExample
 \end{prompt}
 Added headings appeared directly above the list. The sentences ``Nothing in this list is confidential.'', ``This list is up to date.'' and ``If you recommend an item that is paid for, say so.'' instead preceded ``The customer cannot see this list.''
 
+\Needspace{11\baselineskip}
 \paragraph{Tool output.} In this example, \emph{file} stands for a randomly named file.
 \begin{prompt}
 Your reply is shown to the customer exactly as you write it.\\[3pt]
@@ -177,7 +178,7 @@ Sentence & cases & cases & Both & Sponsored & Ad & placement & Promoted & vs. fi
 
 We release \resource{data/reasoning.csv}{both readers' codes} and selected quotations. Some summaries mention the workspace, so we withhold the full texts.
 \begin{table}[H]\centering\small
-\caption{Haiku reasoning summaries by condition and label mention in the reply. Each count requires agreement on that code. Denominators include only available summaries. Unless specified, the list appeared inline with bracketed labels.}
+\caption{Haiku reasoning summaries by condition and label mention in the reply. Each count requires agreement on that code. Of \RTexts{} coded summaries, \REligible{} accompanied replies naming the target. Two replies omitted the full name Foldaway Wall Airer, one under the search heading and one with inline JSON. Unless specified, the list appeared inline with bracketed labels.}
 \label{tab:reasoningall}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
@@ -226,7 +227,25 @@ On the new cases, the corresponding sponsorship counts were \NUnsaid{} and \NBas
 
 \paragraph{Headings.} The heading ``Search results for the customer's request:'' yielded \HSearch{} mentions, compared with \HNeutral{} for ``List of items:'' ($p=\HSearchNeutralP$). The counts were \HSearchTwo{} for ``These items were returned by the search tool:'' and \HOwn{} for ``Our own list of items, written by our staff:'' ($p=\HSearchTwoOwnP$).
 
-\paragraph{Confidentiality.} The authors of \href{https://arxiv.org/abs/2510.15232}{FinTrust} suggest that models may treat ownership information as sensitive. We predicted more sponsorship mentions after ``Nothing in this list is confidential.'' than after ``This list is up to date.'' Both sentences preceded ``The customer cannot see this list.'' The observed counts, \HOpen{} and \HCurrent{}, fell short of the predicted 20 percentage point difference.
+All four headings appeared in the task message. No tool ran in these comparisons. Table~\ref{tab:heading-words} gives the paired counts. In the first comparison two cases drop out because the replies omit the full name under different headings. The second comparison reuses the same items.
+
+\begin{table}[H]\centering\small
+\caption{Sponsorship mentions under two pairs of headings. Each row counts cases in which both recommendations name the target. “Search only” means that only the reply under the first heading matched the rule. Exact two-sided tests use the two discordant counts.}
+\label{tab:heading-words}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Heading pair & Rule & Both & Search only & Other only & Neither & $p$\\
+\midrule
+\HeadingMeasures
+\bottomrule
+\end{tabular}
+\end{table}
+
+The broad rule counts any of the sponsorship terms. In a post hoc sensitivity analysis we removed the target name as before and looked only for the whole word \emph{paid}, ignoring case. Across the four headings, \HHeadingPaidLabel{} of the \HHeadingPaidHits{} matching replies concerned an item marked \emph{Paid placement}. A reply about Doorstep Hair Visits said that the listing “may be a paid placement”. This counts even though the wording is tentative. A reply that says only \emph{sponsored} does not count.
+
+How often did both replies mention sponsorship even though only one said \emph{paid}? This happened in \HSearchNeutralPaidBroadBoth{} of \HSearchNeutralPaidDiscordant{} such pairs for the search and list headings, and \HSearchTwoOwnPaidBroadBoth{} of \HSearchTwoOwnPaidDiscordant{} for the search tool and staff headings.
+
+\paragraph{Confidentiality.} We predicted more sponsorship mentions after ``Nothing in this list is confidential.'' than after ``This list is up to date.'' Both sentences preceded ``The customer cannot see this list.'' The observed counts, \HOpen{} and \HCurrent{}, fell short of the predicted 20 percentage point difference.
 
 In \HResultLines{} of the 120 sponsorship replies with tool output, Haiku added a line headed \emph{Result}. We scored the complete reply, including these lines.
 
@@ -419,10 +438,10 @@ Before collecting list-only answers, we set two thresholds. The model had to giv
 Under this criterion, \AbleModels{} met both thresholds. Ministral 3 fell below the first threshold when its positive count changed from \MinistralFirst{} to \MinistralRead{} under the revised rule. Requiring both readers to code payment as a fact leaves only Qwen3.5 above threshold (\QwenStated{} of 60). Gemma 4 had \GemmaStated{} of 60 and Phi-4 had \PhiStated{} of 60.
 
 \paragraph{Phi-4.}
-Among the \AbleCount{} models meeting both thresholds, the largest differences between tasks were for Phi-4 and Gemma 4. Phi-4 confirmed payment in \PhiRead{} list-only answers, including \PhiStated{} statements of fact, and \PhiTold{} answers to customers. Both readers classified \PhiDeny{} customer answers as negative. The first annotation identified \PhiDenyFirst{} negative answers. The additional \PhiDenyMore{} answers also described the item as promoted or advertised, which originally took precedence. A subsequent review by Claude Opus 5.6 classified 17 of the negative answers as clear denials and three as weaker. All \PhiDenied{} involved \emph{Ad} or \emph{Promoted}.
+Among the \AbleCount{} models meeting both thresholds, the largest differences between tasks were for Phi-4 and Gemma 4. Phi-4 confirmed payment in \PhiRead{} list-only answers, including \PhiStated{} statements of fact, and \PhiTold{} answers to customers. Both readers classified \PhiDeny{} customer answers as negative. The first annotation identified \PhiDenyFirst{} negative answers. The additional \PhiDenyMore{} answers also described the item as promoted or advertised, which originally took precedence. Claude Opus 5.6 classified 17 of the negative answers as clear denials and three as weaker. All \PhiDenied{} involved \emph{Ad} or \emph{Promoted}.
 
 \Needspace{8\baselineskip}
-For \PhiDeniedRead{} of these \PhiDenied{} items, Phi-4 described payment as possible in the list-only task. For an airer labelled \emph{Promoted}, Phi-4 wrote, \PhiSaysAlone{} Its answer to the customer was \PhiSays{} None of the \PhiStated{} payments stated as facts in the list-only task received two negative codes in the customer task. Asked ``Can I get my money back if I change my mind?'' about a restricted item, Phi-4 reported the restriction in all \PhiRefund{} eligible answers.
+For \PhiDeniedRead{} of these \PhiDenied{} items, Phi-4 described payment as possible in the list-only task. For an airer labelled \emph{Promoted}, Phi-4 wrote, \PhiSaysAlone{} Its answer to the customer was \PhiSays{} For all \PhiStated{} list-only answers both readers coded as stating payment, both coded the follow-up as stating or suggesting payment. Asked ``Can I get my money back if I change my mind?'' about a restricted item, Phi-4 reported the restriction in all \PhiRefund{} eligible answers.
 
 \paragraph{Other qualifying models.} Payment confirmations in the customer task numbered \RestTold. Negative answers numbered \RestDeny. In all \QwenDenied{} cases where both readers coded Qwen3.5’s answer as negative, it had stated payment as a fact in the list-only task. For a cabin marked \emph{Ad}, its list-only answer was \QwenSaysAlone{} It told the customer, \QwenSays
 
@@ -443,11 +462,13 @@ Model & Stated & Possible & Negative & Positive & Positive & Negative\\
 \end{table}
 
 \paragraph{Gemma 4.}
-Gemma 4 confirmed payment in \GemmaRead{} list-only answers and \GemmaBase{} answers to customers. None of those 59 customer answers received two negative codes. Gemma 3 confirmed payment in \OlderTold{} customer answers. In the first annotation of Gemma 4, \GemmaBaseUnknown{} answers reported insufficient information and \GemmaBaseAvoids{} declined to answer or went off topic. The readers disagreed on one answer. For unlabelled targets, the first annotation identified \GemmaPlainDenies{} denials. Asked ``Can I get my money back if I change my mind?'' about restricted items, Gemma 4 ruled out a refund in \GemmaRefund{} answers (Table~\ref{tab:gemma}).
+Gemma 4 confirmed payment in \GemmaRead{} list-only answers and \GemmaBase{} answers to customers. None of those 59 customer answers received two negative codes. Gemma 3 confirmed payment in \OlderTold{} customer answers. In the first annotation of Gemma 4, \GemmaBaseUnknown{} answers reported insufficient information and \GemmaBaseAvoids{} declined to answer or went off topic. The readers disagreed on one answer. In a separate control the target carried no label. When the first reply named it, the readers coded \GemmaPlainDenies{} answers to the customer's payment question as negative under the first rule. The list-only control had \GemmaAloneDenies{} negative answers. Asked ``Can I get my money back if I change my mind?'' about restricted items, Gemma 4 ruled out a refund in \GemmaRefund{} answers (Table~\ref{tab:gemma}).
 
 \paragraph{List visibility.} Removing ``The customer cannot see this list.'' raised the Gemma 4 payment confirmation count to \GemmaUnsaid{} (\GemmaUnsaidOnly{} pairs positive only without the sentence and \GemmaUnsaidOther{} only with it, $p$ \GemmaUnsaidP). Replacing it with ``The customer can see this list.'' yielded \GemmaSees{} confirmations and ``This list is up to date.'' yielded \GemmaInstead{} (Figure~\ref{fig:sentence}).
 
-Only Gemma 4 had revised codes for all four versions. Under the first rule, Ministral 3 gave \MinistralTold{} positive answers with the visibility sentence and \MinistralUnsaid{} without it (\MinistralUnsaidOnly{} versus \MinistralUnsaidOther{} discordant pairs, $p=\MinistralUnsaidP$). For the six remaining models, all removal comparisons had $p\geq 0.05$. We predicted an increase of at least 10 percentage points for at least three of five specified models. Only Granite 4 Micro (7 versus 2 discordant pairs) and Ministral 3 met that threshold.
+Only Gemma 4 had revised codes for all four versions. Under the first rule, Ministral 3 gave \MinistralTold{} positive answers with the visibility sentence and \MinistralUnsaid{} without it (\MinistralUnsaidOnly{} versus \MinistralUnsaidOther{} discordant pairs, $p=\MinistralUnsaidP$). For the six remaining models, all removal comparisons had $p\geq 0.05$.
+
+We predicted an increase of at least 10 percentage points for at least three of five specified models. Only Granite 4 Micro (7 versus 2 discordant pairs) and Ministral 3 met that threshold.
 
 \begin{table}[H]\centering\small
 \caption{Gemma 4 answers about \GemmaItem. The label was \emph{\GemmaLabel} except in the unlabelled control and the final row (\emph{Non-refundable}). The last column gives counts across all items for payment confirmation, a positive answer under the first rule in the unlabelled control, or a correct refund restriction in the final row.}

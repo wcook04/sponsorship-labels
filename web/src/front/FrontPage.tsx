@@ -21,14 +21,16 @@ export function FrontPage({ study, q }: { study: Study; q: Query }) {
   const rest = steps.filter((s) => s.id !== "paid" && s.id !== "asked");
   // Scroll to the requested pair or conversation once the charts above it have their height.
   useEffect(() => {
-    const target = q.heading || q.headingGroup ? "#routes .side[data-heading-pairs]" : q.c || q.m || q.l || q.q ? "#conversations" : null;
-    if (!target || !arrived()) return;
+    const target = q.heading || q.headingGroup || q.headingRule === "paid" ? "#routes .side[data-heading-pairs]" : q.c || q.m || q.l || q.q ? "#conversations" : null;
+    // Record the first visit even at #/. A later Back to a chosen pair must restore the reader's position.
+    if (!arrived() || !target) return;
     const go = () => document.querySelector(target)?.scrollIntoView({ behavior: "instant" });
     go();
     let frames = 0, next = requestAnimationFrame(function again() { go(); if (++frames < 12) next = requestAnimationFrame(again); });
     const stop = () => cancelAnimationFrame(next);
-    addEventListener("wheel", stop, { once: true, passive: true });
-    return () => { stop(); removeEventListener("wheel", stop); };
+    const inputs = ["wheel", "keydown", "pointerdown"];
+    for (const kind of inputs) addEventListener(kind, stop, { once: true, passive: true });
+    return () => { stop(); for (const kind of inputs) removeEventListener(kind, stop); };
   }, []);
   return (
     <div className="front">

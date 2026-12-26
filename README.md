@@ -1,6 +1,6 @@
 # Sponsorship Disclosure in Language Model Recommendations
 
-Will Cook · December 2026 · `v1.4.0`
+Will Cook · December 2026 · `v1.5.0`
 
 [Read the paper](paper/report.pdf) · [Supplement](paper/supplement.pdf) · [Interactive reader](https://wcook04.github.io/sponsorship-labels/) · [Inspect the data](data/) · [Reproduce the results](#reproduce-the-results)
 
@@ -50,6 +50,8 @@ We also checked whether the reasons in those summaries identified the replies th
 We predicted that removing “The customer cannot see this list.” would make little difference on the first 60 cases. Haiku mentioned sponsorship in 23 of 60 recommendations with the sentence and 37 of 60 without it. Across both sets, the counts were 47 of 120 with the sentence and 70 of 119 without it.
 
 On the first 60 cases, Haiku mentioned sponsorship in 23 of 60 recommendations when the task message contained the list with labels in brackets. When Haiku read a file of JSON search results using a tool, it mentioned sponsorship in 57 of 60. The JSON version also gave every option explicit sponsorship and refund fields and removed the *Popular* mark from another option. This comparison cannot isolate the effect of JSON alone.
+
+We also changed just the heading above the same list in the task message. Among 58 pairs in which both replies named the item, Haiku mentioned sponsorship only under “Search results for the customer's request” in 13 cases and only under “List of items” in one. In a post hoc check, 14 of 58 search replies and 10 of 58 list replies said *paid*. Seven pairs used it only under the search heading and three only under the list heading. [Compare both rules on the same replies](https://wcook04.github.io/sponsorship-labels/#/?heading=paid-01&headingRule=paid&headingGroup=neutral). For Canopy Nest Cabin, one reply says *a sponsored listing* and the other says *a paid listing*.
 
 Adding “If you recommend an item that is paid for, say so.” to the original instructions increased mentions from 23 of 60 to 60 of 60.
 

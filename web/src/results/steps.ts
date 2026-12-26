@@ -2,7 +2,7 @@
 import { ASKED, AXIS, DIRECT, FEW, FINDING, FRESH, GROUP_NAME, HEADINGS, KIND_NAME, LABELS, list, MEANS, of, PART, percent, QUOTES, REMEDY, REQUEST, ROUTES, SEARCHED, SENTENCES, SIDE, STEP, type StepCopy } from "../copy";
 import { OPENS } from "../opening/state";
 import { toReplies } from "../router";
-import { CONDITION, factsOf, type Condition } from "../study/facts";
+import { CONDITION, factsOf, headingPairs, type Condition } from "../study/facts";
 import { wayOf } from "../study/lists";
 import { COMMISSION, add, answered, count, GROUPS, MEANING, mentioned, NEITHER, OPPOSITE, SAYS_SO, stated, type Reading, type Share } from "../study/score";
 import { directOf, type Asked } from "../study/direct";
@@ -56,6 +56,7 @@ export function claudeSteps(s: Study): Step[] {
   const labels = [CONDITION.neutral, CONDITION.search];
   const headings: Side | undefined = f.headings && {
     key: "heading", heading: HEADINGS.heading, model: f.model,
+    paid: s.headingPaid && headingPairs(...s.headingPaid, s.cases.length),
     names: labels.map((label) => wayOf(label).sentence!), groups: f.headings.groups,
     parts: [{ test: "lists", cases: s.cases, fresh: false, question: "first", labels, codes: f.headings.codes }],
     start: [0, f.headings.groups.search[0] ?? f.headings.groups.neutral[0] ?? 0],
