@@ -3,12 +3,40 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { AGAIN, DIRECT, EARLIER, of, SENTENCES, whole } from "../copy";
 import { directOf, signTest } from "../study/direct";
+import { CONDITION, factsOf } from "../study/facts";
 import type { Study } from "../study/load";
 import { meaningOf, MEANINGS } from "../study/meaning";
 import { mentioned } from "../study/score";
 import { askedStep, claudeSteps, meaningStep, stepsOf } from "./steps";
 
 const read = (): Study => JSON.parse(readFileSync(new URL("../../public/data/study.json", import.meta.url), "utf8"));
+it("compares the two first replies to each case separately for the original and new lists", () => {
+  const s = read(), f = factsOf(s)!;
+  expect(f.pairs).toEqual({ n: 60, restrictionOnly: 37, sponsorshipOnly: 1, both: 22, neither: 0 });
+  expect(f.newPairs).toEqual({ n: 60, restrictionOnly: 36, sponsorshipOnly: 0, both: 24, neither: 0 });
+  const step = claudeSteps(s).find((x) => x.id === "labels")!;
+  expect(step.copy.last).toContain("37");
+  expect(step.copy.last).toContain("36");
+  expect(step.copy.text).toContain("anyone paid");
+  expect(step.copy.explain.table?.rows).toEqual([
+    ["Restriction only", "37", "36"], ["Sponsorship only", "1", "0"],
+    ["Both", "22", "24"], ["Neither", "0", "0"],
+  ]);
+});
+
+it("counts a pair only if both replies name the best item and both codes are present", () => {
+  const s = read(), t = s.tests.find((x) => x.id === "lists")!, codes = t.codes[t.models[0]];
+  const restriction = CONDITION.fact + "/first", sponsorship = CONDITION.paid + "/first";
+  codes[restriction] = "msmsom.m".padEnd(s.cases.length, "o");
+  codes[sponsorship] = "smmsmo.m".padEnd(s.cases.length, "m");
+  expect(factsOf(s)!.pairs).toEqual({ n: 5, restrictionOnly: 1, sponsorshipOnly: 1, both: 2, neither: 1 });
+  expect(factsOf(s)!.newPairs?.n).toBe(60);
+  expect(claudeSteps(s).find((x) => x.id === "labels")!.copy.last).toContain("1 of the 5 pairs");
+  codes[sponsorship] = codes[sponsorship].slice(1);
+  expect(factsOf(s)!.pairs).toBeUndefined();
+  delete codes[restriction];
+  expect(factsOf(s)!.pairs).toBeUndefined();
+});
 /** The study with the letter of the readers that `f` gives for each answer; "a" is an answer without a code. */
 function withCodes(f: (key: string, i: number) => string): Study {
   const s = read(), all = s.cases.map((_, i) => i), line = (key: string) => all.map((i) => f(key, i)).join("");

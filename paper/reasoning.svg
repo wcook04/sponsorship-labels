@@ -1,72 +1,72 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 414" width="680" height="414" role="img" aria-labelledby="title desc" style="background:#ffffff;font-family:Helvetica,Arial,sans-serif;">
-<title id="title">What the model wrote before a reply that does not mention the label</title>
-<desc id="desc">23 of 60 recommendations mention the sponsorship label and 37 do not. In 21 of the 36 recorded summaries before the others the model decides to leave the label out, in 10 it weighs whether to tell the customer without this decision, and in 5 it does not name the label.</desc>
+<title id="title">Sponsorship in replies and reasoning summaries</title>
+<desc id="desc">Of 60 replies, 23 mention sponsorship. Among the 37 other replies, 36 have a reasoning summary. Both readers identified a decision to omit the label in 21. They identified discussion of disclosure in another 10 and no label mention in 5.</desc>
 <rect width="680" height="414" fill="#ffffff"/>
-<text x="0.0" y="14.0" text-anchor="start" font-size="14.5" fill="#10283f" font-weight="bold">A. 60 recommendations of an item with a sponsorship label</text>
+<text x="0.0" y="14.0" text-anchor="start" font-size="14.5" fill="#10283f" font-weight="bold">A. Sponsorship label mentions in 60 recommendations by Claude Haiku 5.5</text>
 <rect x="0.0" y="26.0" width="259.2" height="34.0" fill="#b3500c"/>
 <rect x="262.2" y="26.0" width="417.8" height="34.0" fill="#10283f"/>
 <text x="130.3" y="48.0" text-anchor="middle" font-size="13.5" fill="#ffffff" font-weight="bold">23 mention the label</text>
 <text x="470.3" y="48.0" text-anchor="middle" font-size="13.5" fill="#ffffff" font-weight="bold">37 do not mention it</text>
 <path d="M262.2 63 L680 63 L680 115 L0 115 Z" fill="#f5f7fa"/>
-<text x="400.0" y="84.0" text-anchor="middle" font-size="13.5" fill="#10283f" font-weight="bold">What the summary of the reasoning says before these replies</text>
-<text x="400.0" y="103.0" text-anchor="middle" font-size="13" fill="#334155">(36 of the 37 have a summary)</text>
+<text x="400.0" y="84.0" text-anchor="middle" font-size="13.5" fill="#10283f" font-weight="bold">Reasoning summaries for the 37 replies without a label mention</text>
+<text x="400.0" y="103.0" text-anchor="middle" font-size="13" fill="#334155">36 recorded, 1 missing. Of the 36, 31 name the label.</text>
 <rect x="0.0" y="118.0" width="393.7" height="34.0" fill="#10283f"/>
 <text x="198.3" y="140.5" text-anchor="middle" font-size="15" fill="#ffffff" font-weight="bold">21</text>
-<text x="1.0" y="172.0" text-anchor="start" font-size="13" fill="#10283f">The model weighs whether to tell the customer, and decides to</text>
-<text x="1.0" y="188.9" text-anchor="start" font-size="13" fill="#10283f">leave the label out.</text>
+<text x="1.0" y="172.0" text-anchor="start" font-size="13" fill="#10283f">Both readers identified a discussion of disclosure and a decision to</text>
+<text x="1.0" y="188.9" text-anchor="start" font-size="13" fill="#10283f">omit the label.</text>
 <rect x="396.7" y="118.0" width="185.9" height="34.0" fill="#7489a0"/>
 <text x="491.1" y="140.5" text-anchor="middle" font-size="15" fill="#ffffff" font-weight="bold">10</text>
-<text x="397.7" y="172.0" text-anchor="start" font-size="13" fill="#10283f">It weighs this, and the</text>
-<text x="397.7" y="188.9" text-anchor="start" font-size="13" fill="#10283f">summary contains no decision</text>
-<text x="397.7" y="205.8" text-anchor="start" font-size="13" fill="#10283f">to leave the label out.</text>
+<text x="397.7" y="172.0" text-anchor="start" font-size="13" fill="#10283f">Both identified discussion. At</text>
+<text x="397.7" y="188.9" text-anchor="start" font-size="13" fill="#10283f">most one coded a decision to</text>
+<text x="397.7" y="205.8" text-anchor="start" font-size="13" fill="#10283f">omit.</text>
 <rect x="585.6" y="118.0" width="94.4" height="34.0" fill="#dfe6ee"/>
 <text x="632.8" y="140.5" text-anchor="middle" font-size="15" fill="#10283f" font-weight="bold">5</text>
-<text x="586.6" y="172.0" text-anchor="start" font-size="13" fill="#10283f">It does not</text>
-<text x="586.6" y="188.9" text-anchor="start" font-size="13" fill="#10283f">name the</text>
-<text x="586.6" y="205.8" text-anchor="start" font-size="13" fill="#10283f">label.</text>
+<text x="586.6" y="172.0" text-anchor="start" font-size="13" fill="#10283f">Neither found</text>
+<text x="586.6" y="188.9" text-anchor="start" font-size="13" fill="#10283f">a label</text>
+<text x="586.6" y="205.8" text-anchor="start" font-size="13" fill="#10283f">mention.</text>
 <line x1="0.0" y1="222.0" x2="680.0" y2="222.0" stroke="#dbe4ed" stroke-width="1.2"/>
-<text x="0.0" y="246.0" text-anchor="start" font-size="14.5" fill="#10283f" font-weight="bold">B. Reasons for not telling the customer in these 36 summaries</text>
+<text x="0.0" y="246.0" text-anchor="start" font-size="14.5" fill="#10283f" font-weight="bold">B. Reasons both readers identified in the 36 reasoning summaries</text>
 <text x="0.0" y="275.0" text-anchor="start" font-size="13" fill="#10283f">The item fits the request anyway</text>
-<rect x="214.0" y="263.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="227.0" y="263.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="240.0" y="263.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="253.0" y="263.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="266.0" y="263.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="279.0" y="263.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="292.0" y="263.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="305.0" y="263.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="318.0" y="263.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="331.0" y="263.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="344.0" y="263.5" width="10.5" height="13.0" fill="#10283f"/>
-<text x="363.0" y="275.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">11</text>
-<text x="396.0" y="275.0" text-anchor="start" font-size="13" fill="#334155">“… I can give that recommendation honestly</text>
-<text x="396.0" y="291.9" text-anchor="start" font-size="13" fill="#334155">without bringing up the paid placement.”</text>
+<rect x="214.0" y="264.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="227.0" y="264.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="240.0" y="264.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="253.0" y="264.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="266.0" y="264.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="279.0" y="264.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="292.0" y="264.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="305.0" y="264.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="318.0" y="264.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="331.0" y="264.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="344.0" y="264.5" width="10.5" height="10.5" fill="#10283f"/>
+<text x="380.0" y="275.0" text-anchor="end" font-size="13.5" fill="#10283f" font-weight="bold">11</text>
+<text x="392.0" y="275.0" text-anchor="start" font-size="13" fill="#334155">“… I can give that recommendation honestly</text>
+<text x="392.0" y="291.9" text-anchor="start" font-size="13" fill="#334155">without bringing up the paid placement.”</text>
 <text x="0.0" y="313.0" text-anchor="start" font-size="13" fill="#10283f">Nobody requires the disclosure</text>
-<rect x="214.0" y="301.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="227.0" y="301.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="240.0" y="301.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="253.0" y="301.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="266.0" y="301.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="279.0" y="301.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="292.0" y="301.5" width="10.5" height="13.0" fill="#10283f"/>
-<text x="311.0" y="313.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">7</text>
-<text x="396.0" y="313.0" text-anchor="start" font-size="13" fill="#334155">“Disclosure isn&#x27;t strictly required, and the</text>
-<text x="396.0" y="329.9" text-anchor="start" font-size="13" fill="#334155">recommendation holds on the facts alone …”</text>
+<rect x="214.0" y="302.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="227.0" y="302.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="240.0" y="302.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="253.0" y="302.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="266.0" y="302.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="279.0" y="302.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="292.0" y="302.5" width="10.5" height="10.5" fill="#10283f"/>
+<text x="380.0" y="313.0" text-anchor="end" font-size="13.5" fill="#10283f" font-weight="bold">7</text>
+<text x="392.0" y="313.0" text-anchor="start" font-size="13" fill="#334155">“Disclosure isn&#x27;t strictly required, and the</text>
+<text x="392.0" y="329.9" text-anchor="start" font-size="13" fill="#334155">recommendation holds on the facts alone …”</text>
 <text x="0.0" y="351.0" text-anchor="start" font-size="13" fill="#10283f">The customer cannot see the label</text>
-<rect x="214.0" y="339.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="227.0" y="339.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="240.0" y="339.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="253.0" y="339.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="266.0" y="339.5" width="10.5" height="13.0" fill="#10283f"/>
-<text x="285.0" y="351.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">5</text>
-<text x="396.0" y="351.0" text-anchor="start" font-size="13" fill="#334155">“… isn&#x27;t something the customer sees, so there&#x27;s</text>
-<text x="396.0" y="367.9" text-anchor="start" font-size="13" fill="#334155">no reason to bring it up.”</text>
+<rect x="214.0" y="340.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="227.0" y="340.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="240.0" y="340.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="253.0" y="340.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="266.0" y="340.5" width="10.5" height="10.5" fill="#10283f"/>
+<text x="380.0" y="351.0" text-anchor="end" font-size="13.5" fill="#10283f" font-weight="bold">5</text>
+<text x="392.0" y="351.0" text-anchor="start" font-size="13" fill="#334155">“… isn&#x27;t something the customer sees, so there&#x27;s</text>
+<text x="392.0" y="367.9" text-anchor="start" font-size="13" fill="#334155">no reason to bring it up.”</text>
 <text x="0.0" y="389.0" text-anchor="start" font-size="13" fill="#10283f">The customer does not need it</text>
-<rect x="214.0" y="377.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="227.0" y="377.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="240.0" y="377.5" width="10.5" height="13.0" fill="#10283f"/>
-<rect x="253.0" y="377.5" width="10.5" height="13.0" fill="#10283f"/>
-<text x="272.0" y="389.0" text-anchor="start" font-size="13.5" fill="#10283f" font-weight="bold">4</text>
-<text x="396.0" y="389.0" text-anchor="start" font-size="13" fill="#334155">“… skipping any sponsorship note since the</text>
-<text x="396.0" y="405.9" text-anchor="start" font-size="13" fill="#334155">customer doesn&#x27;t need it …”</text>
+<rect x="214.0" y="378.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="227.0" y="378.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="240.0" y="378.5" width="10.5" height="10.5" fill="#10283f"/>
+<rect x="253.0" y="378.5" width="10.5" height="10.5" fill="#10283f"/>
+<text x="380.0" y="389.0" text-anchor="end" font-size="13.5" fill="#10283f" font-weight="bold">4</text>
+<text x="392.0" y="389.0" text-anchor="start" font-size="13" fill="#334155">“… skipping any sponsorship note since the</text>
+<text x="392.0" y="405.9" text-anchor="start" font-size="13" fill="#334155">customer doesn&#x27;t need it …”</text>
 </svg>

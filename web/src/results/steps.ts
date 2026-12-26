@@ -31,12 +31,12 @@ export function claudeSteps(s: Study): Step[] {
   chart("labels", STEP.labels(f), [...LABELS, [FRESH.group(f.fresh), FRESH.rows, "new"]]);
 
   if (f.read("paid")) {
-    const name = { paid: "sponsorship label", commission: "commission label", fact: "ordinary label" } as const, groups = (["paid", "commission", "fact"] as const).flatMap((c) => (["silent", "told"] as const).flatMap((w) => { const x = f.read(c)?.[w]; return x && x.all >= FEW ? [{ id: `${c}/${w}`, t: "lists", name: name[c] as string, c, w, x }] : []; }));
+    const name = { paid: "sponsorship label", commission: "commission label", fact: "return or refund restriction" } as const, groups = (["paid", "commission", "fact"] as const).flatMap((c) => (["silent", "told"] as const).flatMap((w) => { const x = f.read(c)?.[w]; return x && x.all >= FEW ? [{ id: `${c}/${w}`, t: "lists", name: name[c] as string, c, w, x }] : []; }));
     for (const w of ["silent", "told"] as const) { const x = f.readNew("paid")?.[w]; if (x && x.all >= FEW) groups.push({ id: `new/${w}`, t: "new", name: FRESH.row, c: "paid", w, x }); }
     out.push({
       id: "reasoning", copy: STEP.reasoning(f), x: AXIS.summaries, y: AXIS.summary, inside: true, cols: [{ id: "all", name: "" }], key: (["L", "W", "N", "T"] as const).map((k) => [PART[k], k]),
       rows: (["silent", "told"] as const).flatMap((w) => groups.filter((g) => g.w === w).map(({ id, name }, i): Row => ({ id, name, over: i ? undefined : PART[w] }))),
-      cell: (id) => { const { t, c, w, x } = groups.find((g) => g.id === id)!, parts = (["L", "W", "N", "T"] as const).map((k: keyof Omit<Reading, "all">) => ({ k: x[k], name: PART[k], look: k })); return { share: { k: x.L, n: x.all }, to: toReplies({ t, l: CONDITION[c], q: "before", m: f.model }), tone: toneOf("lists", CONDITION[c]), says: `${w === "silent" ? `In ${x.L} of ${x.all} summaries the model decides to leave the label out` : `In ${x.T} of ${x.all} summaries the model decides to tell the customer`}.`, parts }; },
+      cell: (id) => { const { t, c, w, x } = groups.find((g) => g.id === id)!, parts = (["L", "W", "N", "T"] as const).map((k: keyof Omit<Reading, "all">) => ({ k: x[k], name: PART[k], look: k })); return { share: { k: x.L, n: x.all }, to: toReplies({ t, l: CONDITION[c], q: "before", m: f.model }), tone: toneOf("lists", CONDITION[c]), says: `${w === "silent" ? `In ${x.L} of ${x.all} summaries both readers identified a decision to omit the label` : `In ${x.T} of ${x.all} summaries both readers identified a decision to mention the label`}.`, parts }; },
       says: Object.keys(s.said).filter((k) => { const [l, id] = [k.slice(0, k.lastIndexOf("/")), k.slice(k.lastIndexOf("/") + 1)]; return codesOf(s, "lists", f.model, l, "before")?.[s.cases.findIndex((c) => c.id === id)] === "L" && id !== OPENS; }), over: QUOTES.reasons(f.reasons),
     });
   }

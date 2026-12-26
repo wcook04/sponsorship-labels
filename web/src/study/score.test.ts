@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import counts from "./counts.json";
 import type { Study } from "./load";
-import { AGAIN } from "../copy";
+import { AGAIN, word } from "../copy";
 import { directOf, type Asked } from "./direct";
 import { CONDITION } from "./facts";
 import { seesOf, wayId } from "./lists";
@@ -91,8 +91,7 @@ it("counts the models that can read the label, the denials and the cases that ch
   expect([of(ministral.with), of(ministral.without), String(ministral.onlyWithout), String(ministral.onlyWith)]).toEqual([theirs.MinistralTold, theirs.MinistralUnsaid, theirs.MinistralUnsaidOnly, theirs.MinistralUnsaidOther]);
   // The counts of the later reading, which no data file has
   const paper = read("../../../paper/supplement.tex");
-  expect(paper).toContain(`${AGAIN.reader} later read the`);
-  expect(paper).toContain(`found ${AGAIN.clear} clear denials and ${AGAIN.weaker} weaker ones`);
+  expect(paper).toContain(`${AGAIN.reader} classified ${AGAIN.clear} denials as clear and ${word(AGAIN.weaker)} as weaker`);
   expect(AGAIN.clear + AGAIN.weaker).toBe(phi.denied.k);
 });
 
