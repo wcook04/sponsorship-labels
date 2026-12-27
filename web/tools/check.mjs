@@ -542,7 +542,7 @@ const CHECKS = {
     const say = (what, where) => p.evaluate(([a, b]) => window.T.say(a, b), [what, where]), y = () => p.evaluate(() => Math.round(scrollY));
     for (const at of ["1.4", "6.3", "s5.1", "3", "ref.6", "7.4", "7.2?r=data", "6.1?r=sonnet", "3.1?t=sources"].filter((_, i) => full || i % 2)) {
       await start(`#/${at}`); await p.evaluate(async (hash) => {
-        const { T } = window, [id, q] = hash.split("?"); T.count("addresses"); await T.arrived(id, `the address #/${hash}`);
+        const { T } = window, [id, q] = hash.split("?"); T.count("addresses"); await T.until(() => !T.$("[data-waiting]") && document.fonts.status === "loaded", 8000); await T.frame(); await T.arrived(id, `the address #/${hash}`);
         if (/^\d+\.|^ref/.test(id)) { T.about(id, `the address #/${hash}`); if (T.held() !== id) T.say("an address does not hold its passage", hash); }
         if (q?.startsWith("r=")) { await T.replies(`the address #/${hash}`); const c = T.$(".count[data-open]"); if (!c) T.say("an address with replies marks no count", hash); else T.inSight(c.getClientRects()[0], "the count of an address is", hash); }
         if (q === "t=sources" && T.$(".pane").dataset.tab !== "sources") T.say("an address does not open its tab", hash);
