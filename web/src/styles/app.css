@@ -2,7 +2,7 @@
 
 html {
   /* Type grows with the window, so that a wide monitor is not a narrow strip of small text. */
-  font-size: clamp(100%, calc(48.6% + 0.571vw), 150%);
+  font-size: clamp(100%, calc(62.5% + 0.42vw), 130%);
 }
 
 :root { --bar-over: var(--topbar-h); }
@@ -51,9 +51,11 @@ main:focus { outline: none; }
 .topbar__back { order: 1; flex: none; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0 0.75rem; border: 1px solid var(--rule-control); border-radius: 99px; background: none; color: var(--ink); white-space: nowrap; cursor: pointer; }
 .topbar__back:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); }
 
-@media (max-width: 90em) { .topbar[data-back] .where__long, .topbar[data-back] .topbar__name { display: none; } .topbar[data-back] .where__short { display: inline; } }
+/* A wide window has the sections in the left column. */
+@media (min-width: 87.41em) { .where { display: none; } }
+@media (max-width: 87.4em) { .topbar[data-back] .where__long, .topbar[data-back] .topbar__name { display: none; } .topbar[data-back] .where__short { display: inline; } }
 @media (max-width: 80em) { .topbar:has(.where) .topbar__name { display: none; } }
-@media (max-width: 61.99em) {
+@media (max-width: 56em) {
   .where__long { display: none; }
   .where__short { display: inline; }
   .where__files { display: grid; margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px solid var(--rule); }
@@ -70,5 +72,7 @@ main:focus { outline: none; }
   /* The list of sections has these three at its foot. */
   .topbar[data-back] .topbar__view { display: none; }
 }
+@media (max-width: 30em) { .topbar:has(.where) .topbar__view[data-file="supplement"] { display: none; } }
+@media (max-width: 30em) { .topbar[data-back] .where__short { display: none; } .topbar[data-back] .where__now { justify-content: center; width: 2.4rem; } .topbar[data-back] .where__now::before { content: "§"; } }
 @media (max-width: 24em) { .topbar:has(.where) .topbar__view { display: none; } }
 @media (forced-colors: active) { .topbar__rule { background: CanvasText; } }

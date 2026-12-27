@@ -5,7 +5,7 @@ import { curly } from "../study/curly";
 import { useStudy } from "../study/load";
 import { summariesOf, type Found, type One } from "./data";
 import type { DrawingProps } from "./index";
-import { Drawing, layout, Opens, Squares, Waiting } from "./parts";
+import { Drawing, layout, Opens, Squares, Waiting, type Heights } from "./parts";
 
 const SAYS: Record<Found, string> = { leave: "A decision to leave it out", none: "No decision stated", split: "Readers disagreed on the decision", tell: "A decision to mention it", absent: "No mention of the label", missing: "No summary" };
 
@@ -19,9 +19,10 @@ function Row({ found, items, pitch, lit, rest }: { found: Found; items: One[]; p
   );
 }
 
+const HEIGHTS: Heights = [[18.4, 34.9], [19.6, 33.5], [24.6, 33.5], [27.1, 30.8], [27.8, 27.3], [31, 26], [34.6, 24.8], [37, 23.4]];
 export function Summaries({ lit }: DrawingProps) {
   const { data, failed } = useStudy();
-  if (!data) return <Waiting failed={failed} height={[536, 400, 376, 376]} />;
+  if (!data) return <Waiting failed={failed} height={HEIGHTS} />;
   const s = summariesOf(data);
   return (
     <Drawing title="When Haiku left sponsorship out, did the summary discuss it?" className="fg-summaries">{({ width, em, size }) => {

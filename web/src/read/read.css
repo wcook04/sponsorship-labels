@@ -1,106 +1,80 @@
-/* The page. The text is one column. What stands beside it is placed in the second by useColumn.ts. --text, --gap and --ev are the two
-   columns and the space between. */
-:root { --side: clamp(1.25rem, calc(-3rem + 6.7vw), 4.5rem); --text: clamp(30rem, calc(11.6rem + 28.2vw), 40rem); --gap: clamp(2.4rem, 4vw, 4.75rem); }
-.rd { max-width: 126rem; margin: 0 auto; padding: 0 var(--side); }
-.rd-text { position: relative; width: var(--text); font: 400 clamp(1.0625rem, calc(var(--text) / 31), 1.25rem)/1.56 var(--font-serif); font-variant-numeric: lining-nums; }
-.rd { --ev: calc(min(100vw, 126rem) - 2 * var(--side) - var(--text) - var(--gap)); }
-.rd-text::after { content: ""; display: block; height: 8vh; }
+/* The page: sections and topics, the paper, the pane. The paper scrolls with the window, and the two columns beside it stay under the
+   bar. After the Frontier Essay Reader, whose measures these are. A topic has one colour everywhere: --topic (styles/topics.css). */
+:root {
+  --side: 1.5rem;
+  --measure: 37rem;
+  --col-contents: 13.5rem;
+  --col-gap: 4.4rem;
+}
+.read { display: grid; grid-template-columns: var(--col-contents) minmax(24rem, var(--measure)) minmax(22rem, 1fr); column-gap: var(--col-gap); align-items: start; max-width: calc(var(--col-contents) + var(--measure) + 72rem + 2 * var(--col-gap) + var(--side)); margin: 0 auto; padding-left: var(--side); }
 
-/* ---- The text ---- */
-.rd-top { padding-top: 2.6rem; }
-.rd-top h1 { font-size: clamp(1.7rem, calc(var(--text) / 18.6), 2.2rem); line-height: 1.17; letter-spacing: -0.012em; text-wrap: balance; }
-.rd-top h1 span { display: block; }
-.rd-by { margin-top: 0.9rem; font: 1rem/1.5 var(--font-sans); }
-.rd-by b { font-weight: 600; }
-.rd-by span { margin-left: 0.8em; color: var(--ink-2); }
-.rd-how { margin-top: 0.15rem; color: var(--ink-2); font: 1rem/1.5 var(--font-sans); }
-
-.sec > :is(h2, h3) { display: flex; gap: 0.6em; margin: 2.7rem 0 0.85rem; font-size: 1.5rem; line-height: 1.22; letter-spacing: -0.008em; text-wrap: balance; }
+/* ---- The paper ---- */
+.text { min-width: 0; padding: 2.6rem 0 40vh; font: 400 1.125rem/1.6 var(--font-serif); font-variant-numeric: lining-nums; }
+.top h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.top h1 span { display: block; }
+.top__by { margin-top: 0.8rem; font: 1rem/1.5 var(--font-sans); }
+.top__by b { font-weight: 600; }
+.top__by span { margin-left: 0.8em; color: var(--ink-2); }
+.top__how { color: var(--ink-3); font: 1rem/1.5 var(--font-sans); text-wrap: pretty; }
+.sec > :is(h2, h3) { display: flex; gap: 0.6em; margin: 2.6rem 0 0.9rem; font-size: 1.5rem; line-height: 1.22; letter-spacing: -0.008em; text-wrap: balance; }
 .sec > h3 { margin-top: 2.1rem; font-size: 1.25rem; }
 .sec__n { flex: none; color: var(--ink-3); }
-.sec--abstract h2 { margin: 1.5rem 0 0.35rem; font: 600 1rem/1.5 var(--font-sans); letter-spacing: 0; }
-.psg { margin-bottom: 0.95em; }
+.sec--abstract h2 { margin: 1.6rem 0 0.35rem; font: 600 1rem/1.5 var(--font-sans); letter-spacing: 0; }
+
+/* A passage. Its bar and its wash are there while the pane is about it. The bars of all passages show with the list of topics. */
+.blk { position: relative; isolation: isolate; margin: 0 0 1.05em; cursor: pointer; }
+.blk:focus, .sec :is(h2, h3):focus { outline: none; }
+.blk::before { content: ""; position: absolute; left: -1.05rem; top: 0.3em; bottom: 0.3em; width: 3px; border-radius: 2px; background: var(--topic, var(--ink-3)); opacity: 0; transition: opacity 180ms var(--ease-out); }
+.blk::after { content: ""; position: absolute; inset: -0.35em -0.6rem; z-index: -1; border-radius: 5px; background: var(--topic, var(--ink-3)); opacity: 0; transition: opacity 140ms var(--ease-out); }
+.read:has(.contents[data-passing]) .blk::before { opacity: 0.45; }
+.blk[data-lit]::before { opacity: 1 !important; }
+.blk[data-lit]::after { opacity: 0.07; }
+/* A figure and a table keep the plain ground, so that their own colours stay true. */
+.blk:is(.fig, .blk--table)::after { display: none; }
+@media (hover: hover) { .blk:not([data-lit]):hover::after { opacity: 0.045; } }
+.blk__n { position: absolute; top: 0.05em; right: calc(100% + 1.45rem); min-width: 1.6rem; padding: 0.2rem 0; border: 0; background: none; color: var(--ink-3); font: 400 0.8125rem/1.4 var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; cursor: pointer; user-select: none; }
+.blk[data-lit] .blk__n { color: color-mix(in oklab, var(--topic, var(--ink-3)) 85%, var(--ink)); }
+
 .psg p + p { margin-top: 0.7em; }
 .psg p { text-wrap: pretty; }
-.psg:focus, .sec :is(h2, h3):focus, .fig:focus { outline: none; }
 .psg .runin { font-weight: 600; }
-.psg i, .psg em { font-style: italic; }
+.psg :is(i, em) { font-style: italic; }
 .psg sup { line-height: 0; }
 .num { white-space: nowrap; }
-.rd :is(.ref, .cite) { text-decoration: underline 1px color-mix(in oklab, currentColor 40%, transparent); text-underline-offset: 0.17em; }
-.rd :is(.ref, .cite):hover { text-decoration-color: currentColor; }
-.psg--ref { margin-bottom: 0.6em; font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; }
+.psg--ref { font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; }
+.blk--ref { margin-bottom: 0.7em; }
 .psg--ref p { padding-left: 2.2em; }
 .refno { float: left; margin-left: -2.2em; color: var(--ink-2); }
-/* The place where a link arrives: a line beside it that goes away. */
-.psg, .sec > :is(h2, h3), .fig { position: relative; }
-[data-here]::before { content: ""; position: absolute; left: -0.95rem; top: 0.2em; bottom: 0.2em; width: 3px; border-radius: 2px; background: var(--lit-line); animation: here 1.8s ease-in forwards; }
-@keyframes here { 40% { opacity: 1; } to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { [data-here]::before { animation: none; } }
 
-/* ---- A count that opens its replies ---- */
-/* The padding is room for the finger. The margins take it back, so that the text stands as it would without it. The fill of an open
-   count covers its words alone. */
-.count { --tone: var(--ink); --x: 0em; padding: 0.12em var(--x); margin: 0 calc(-1 * var(--x)); background: content-box transparent; color: var(--tone); font-weight: 600; text-decoration: underline 1.5px color-mix(in oklab, var(--tone) 42%, transparent); text-underline-offset: 0.2em; white-space: nowrap; border-radius: calc(var(--x) + 3px) / calc(0.12em + 3px); }
-.rd :is(.ref, .cite, .rd-words[role]) { padding-block: 0.2em; }
-.count:not([data-case]) { --x: 0.2em; }
+/* Links and counts are plain words with a thin line until their passage is in the pane. A count then has the colour of its label:
+   orange for sponsorship, blue for a restriction. The one whose replies are in the pane has a soft ground. No weight changes, so that
+   no line of the text moves. */
+.text :is(.ref, .cite, .count) { padding-block: 0.2em; color: inherit; text-decoration: underline 1px color-mix(in oklab, currentColor 38%, transparent); text-underline-offset: 0.18em; }
+.text :is(.ref, .cite, .count):hover { text-decoration-color: currentColor; }
+.count { --tone: var(--ink); --x: 0.2em; margin-inline: calc(-1 * var(--x)); padding-inline: var(--x); border-radius: 4px; white-space: nowrap; }
 .count[data-short], .ref--cite { --x: 0.42em; }
 .ref--cite { padding-inline: var(--x); margin-inline: calc(-1 * var(--x)); }
-/* A block of its own, so that the dotted line of a note does not run under it too. */
-.rd-words .count { display: inline-block; margin-block: -0.12em; line-height: 1.25; }
-.count[data-case] { white-space: normal; }
-.count[data-tone="paid"] { --tone: var(--paid); }
-.count[data-tone="fact"] { --tone: var(--fact); }
-.count:hover { text-decoration-color: var(--tone); background-color: color-mix(in oklab, var(--tone) 11%, transparent); }
-.count[data-open] { background-color: var(--tone); color: var(--ground); text-decoration-color: transparent; }
+/* Set at all times: a line can break elsewhere when it changes. */
+.rd-words { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.rd-words .count { display: inline-block; margin-block: -0.2em; line-height: 1.25; }
+[data-tone="paid"] { --tone: var(--paid); --wash: var(--paid-wash); --on-wash: var(--paid-on-wash); }
+[data-tone="fact"] { --tone: var(--fact); --wash: var(--fact-wash); --on-wash: color-mix(in oklab, var(--fact) 86%, var(--ink)); }
+.blk[data-lit] .count { color: var(--on-wash, var(--ink)); text-decoration-color: color-mix(in oklab, var(--tone) 55%, transparent); }
+.count:hover { background: color-mix(in oklab, var(--tone) 12%, transparent); }
+/* A short count is wide enough to press. Its ground is only as wide as its figures, and covers no comma. */
+.count[data-short]:not([data-open]):hover { background-clip: content-box; }
+/* The box of a count never changes, because a line of the paragraph could then break elsewhere. Only its ground is narrower. */
+.blk[data-lit] .count[data-open] { background: linear-gradient(var(--wash, var(--none-wash)) 0 0) center / calc(100% - 2 * (var(--x) - 0.14em)) 100% no-repeat; text-decoration-color: transparent; }
+/* The words of the passage that a point is about have a ground while the pointer is on the point, or on them. */
+.rd-words[data-on] { border-radius: 2px; background: color-mix(in oklab, var(--topic) 24%, transparent); }
 
-/* ---- The words that a note is about ---- */
-.rd-words { text-decoration: underline dotted 1.5px color-mix(in oklab, var(--ink-3) 75%, transparent); text-underline-offset: 0.24em; }
-.rd-words[data-lit] { text-decoration: underline 2px var(--lit-line); }
-.rd-words[role] { cursor: pointer; }
-
-/* ---- Beside the text ---- */
-.rd-fig, .nt { position: absolute; left: calc(var(--text) + var(--gap)); width: var(--ev); }
-.rd-ties { position: absolute; top: 0; left: var(--text); width: var(--gap); height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--rule-strong); }
-.rd-ties path[data-quiet] { stroke: transparent; }
-.rd-ties path[data-lit] { stroke: var(--lit-line); stroke-width: 1.6; }
-.fig { margin: 0; font-family: var(--font-sans); }
-.fig__caption { max-width: 36rem; margin-top: 0.8rem; color: var(--ink-2); font: 1rem/1.45 var(--font-sans); text-wrap: pretty; }
+/* ---- Figures and tables ---- */
+.fig { margin: 2rem 0; font-family: var(--font-sans); }
+.fig__caption { margin-top: 0.8rem; color: var(--ink-2); font: 1rem/1.45 var(--font-sans); text-wrap: pretty; }
 .fig__caption :is(b, strong) { color: var(--ink); font-weight: 600; }
-
-.nt { container-type: inline-size; font: 1rem/1.45 var(--font-sans); }
-/* Where there is room the name of a note stands before it. */
-@container (min-width: 37rem) { .nt__in { display: grid; grid-template-columns: minmax(9.5rem, 1fr) 3.1fr; column-gap: 1.4rem; } }
-.nt__head { font-size: 1rem; font-weight: 650; line-height: 1.45; }
-.nt[data-lit] .nt__head { color: var(--lit); }
-.nt__body { max-width: 36rem; color: var(--ink-2); }
-.nt__body > * + * { margin-top: 0.45rem; }
-.nt__sums { padding: 0; list-style: none; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
-.nt__quote { margin-inline: 0; padding-left: 0.85rem; border-left: 2px solid var(--rule-strong); }
-.nt__quote p { color: var(--ink); font: 1.0625rem/1.45 var(--font-serif); }
-.nt__quote footer { margin-top: 0.15rem; font-size: 0.9375rem; }
-.nt__links { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }
-
-/* ---- As wide as both columns ---- */
-@media screen and (min-width: 62em) {
-  .rd { --both: calc(var(--text) + var(--gap) + var(--ev)); }
-  .sec--methods { padding-top: calc(var(--push, 0px) + 0.1px); }
-  .rd:not([data-narrow]) .sec--methods { display: grid; grid-template-columns: var(--text) minmax(0, var(--text)); column-gap: var(--gap); width: var(--both); }
-  .rd:not([data-narrow]) .sec--methods > h2 { grid-column: 1 / -1; }
-  .rd:not([data-narrow]) .refs { display: grid; grid-template-columns: var(--text) minmax(0, var(--text)); column-gap: var(--gap); width: var(--both); }
-}
-
-@media screen and (min-width: 62em) and (max-width: 75em) { .rd-top { padding-top: 1.6rem; } }
-/* In a smaller window the notes before the table need the room beside it. */
-@media screen and (min-width: 75em) {
-  .rd:not([data-narrow]) .psg--wide { width: var(--both); }
-  .psg--wide { padding-top: var(--push, 0px); }
-}
-
-/* ---- Tables ---- */
-.psg--table { margin-block: 1.5em; }
+.blk--table { margin-block: 2rem; }
 .psg--table table { width: 100%; border-collapse: collapse; font: 0.9375rem/1.4 var(--font-sans); font-variant-numeric: tabular-nums lining-nums; }
-.psg--table caption { padding: 0 max(0px, 100% - 36rem) 0.7rem 0; font: 1rem/1.45 var(--font-sans); color: var(--ink-2); text-align: left; text-wrap: pretty; }
+.psg--table caption { padding: 0 0 0.7rem; font: 1rem/1.45 var(--font-sans); color: var(--ink-2); text-align: left; text-wrap: pretty; }
 .psg--table caption :is(b, strong) { color: var(--ink); font-weight: 600; }
 .psg--table :is(th, td) { padding: 0.4rem 0 0.4rem 1rem; text-align: right; vertical-align: baseline; font-weight: 400; }
 .psg--table :is(th, td):first-child { padding-left: 0; text-align: left; }
@@ -110,7 +84,6 @@
 .psg--table tbody tr:first-child > *, .psg--table tbody tr.brk > * { border-top: 1px solid var(--rule-strong); }
 .psg--table tbody tr:last-child > * { border-bottom: 1px solid var(--rule-control); }
 .psg--table .tbl--words td { padding-block: 0.55rem; }
-/* On a phone each row of a table of sentences is a short paragraph under its explanation. */
 @media screen and (max-width: 34em) {
   .psg--table .tbl--words :is(table, caption, tbody, tr, th, td) { display: block; }
   .psg--table .tbl--words thead { display: none; }
@@ -120,48 +93,178 @@
   .psg--table .tbl--words tbody th { margin-bottom: 0.15rem; font-weight: 600; }
   .psg--table .tbl--words tbody td + td { margin-top: 0.3rem; }
 }
-
-/* ---- The replies, over the second column ---- */
-.rd[data-replies] :is(.rd-fig, .nt, .rd-ties) { visibility: hidden; }
-/* The squares of a figure are there from the start, so a picture of the whole page has them. They are drawn from the left as they come into view. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .rd .fg-fill { clip-path: inset(-2px); }
-  .rd .fg-fill[data-seen] { transition: none; animation: rd-draw 420ms var(--ease-move); }
+  .text .fg-fill { clip-path: inset(-2px); }
+  .text .fg-fill[data-seen] { transition: none; animation: draw 420ms var(--ease-move); }
 }
-@keyframes rd-draw { from { clip-path: inset(-2px 100% -2px -2px); } }
-/* The figures mark the case that is open with its name, which nobody sees then and which may be wider than its place. */
-.rd[data-replies] { overflow-x: clip; }
-.op-frame { position: fixed; inset: var(--topbar-h) 0 0; z-index: 10; pointer-events: none; }
-.op { position: absolute; inset: 0 max(var(--side), 50% - 63rem + var(--side)) 0 auto; width: calc(var(--ev) + var(--gap) / 2); display: flex; flex-direction: column; border-left: 1px solid var(--rule-strong); background: var(--ground); pointer-events: auto; }
-.op:focus { outline: none; }
-.op-frame { --ev: calc(min(100%, 126rem) - 2 * var(--side) - var(--text) - var(--gap)); }
-.op__in { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: -0.4rem; padding: 0 0.4rem 2rem calc(var(--gap) / 2); }
+@keyframes draw { from { clip-path: inset(-2px 100% -2px -2px); } }
 
-@media print, (max-width: 61.99em) {
-  .rd { max-width: 44rem; }
-  .rd-text { width: auto; font-size: 1.1875rem; }
-  .rd-ties { display: none; }
-  .rd-top { padding-top: 1.8rem; }
-  .rd-top h1 span { display: inline; }
-  .fig { margin: 1.8rem 0; }
-  .nt { position: static; width: auto; margin: -0.35rem 0 1.3rem; padding: 0 0 0 1rem; border-left: 2px solid var(--lit-line); }
-  .rd-words[data-shown] { text-decoration: underline 2px var(--lit-line); }
-  .op-frame { inset: auto 0 0; top: 26dvh; }
-  .op { inset: 0; width: auto; max-width: 48rem; margin: 0 auto; border: 1px solid var(--rule-strong); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--surface); box-shadow: 0 -12px 32px -18px rgb(25 21 32 / 0.45); animation: op-up 220ms var(--ease-out); }
-  .op__grip { position: absolute; top: 0.5rem; left: 50%; width: 2.6rem; height: 4px; margin-left: -1.3rem; border-radius: 2px; background: var(--rule-control); z-index: 4; touch-action: none; }
-  .op__grip::after { content: ""; position: absolute; inset: -0.5rem -3rem; }
-  .op__in { margin-right: 0; padding: 0 var(--side) 2rem; }
-  .rd-text::after { height: 45vh; }
+/* ---- The left column ---- */
+.contents { position: sticky; top: var(--bar-over); height: calc(100dvh - var(--bar-over)); min-width: 0; padding: 2.8rem 0.5rem 1.5rem 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; font-size: 0.875rem; }
+.contents::-webkit-scrollbar { display: none; }
+.contents__hold { position: relative; min-height: 8.4rem; }
+.here { display: grid; align-content: start; gap: 0.25rem; width: calc(100% - 30px); padding: 0.15rem 0.5rem 0.2rem 0.85rem; border: 0; border-left: 3px solid var(--topic, var(--rule-strong)); border-radius: 0 4px 4px 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.here:is(:hover, [aria-expanded="true"]) { background: color-mix(in oklab, var(--ink) 5%, transparent); }
+.here__name { font-size: 1rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.here__topic { color: color-mix(in oklab, var(--topic) 80%, var(--ink)); font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+.column-keep { position: absolute; top: -2px; right: -2px; display: grid; place-items: center; width: 30px; height: 32px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ink-2); cursor: pointer; }
+.column-keep:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); }
+.column-keep__bar { transition: stroke-width 260ms var(--ease-out); }
+.column-keep[aria-pressed="true"] .column-keep__bar { stroke-width: 3; }
+.contents__list { opacity: 0; visibility: hidden; transform: translateX(-14px); transition: opacity 200ms ease-in, transform 240ms cubic-bezier(0.5, 0, 0.75, 0.4), visibility 0s linear 240ms; }
+.contents[data-reveal] .contents__list { opacity: 1; visibility: visible; transform: none; transition: opacity 280ms ease-out, transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.toc { margin: 0; padding: 0; list-style: none; }
+.toc a { display: grid; grid-template-columns: 1.4rem 1fr; padding: 0.28rem 0.4rem 0.28rem 0.7rem; border-left: 2px solid var(--rule); color: var(--ink-2); line-height: 1.3; text-decoration: none; }
+.toc a span:only-child { grid-column: 1 / -1; }
+.toc [data-level="3"] a { grid-template-columns: 1.7rem 1fr; padding-left: 1.4rem; }
+.toc a:hover { color: var(--ink); }
+.toc [data-current] a { border-left-color: var(--ink); color: var(--ink); font-weight: 600; }
+.toc i { font-style: normal; font-variant-numeric: tabular-nums; }
+.contents__h { margin: 1.4rem 0 0.4rem; font: 600 0.875rem/1.4 var(--font-sans); }
+.topics { margin-left: -0.3rem; }
+.topics__row { display: flex; align-items: baseline; gap: 0.5em; width: 100%; padding: 0.24rem 0.3rem; border: 0; border-radius: 4px; background: none; color: var(--ink-2); line-height: 1.3; text-align: left; cursor: pointer; }
+.topics__row:hover { background: color-mix(in oklab, var(--topic) 12%, transparent); color: var(--ink); }
+.topics__row[data-now] { color: var(--ink); font-weight: 600; }
+.topic__dot { flex: none; align-self: center; width: 0.7em; height: 0.7em; border-radius: 2px; background: var(--topic); }
+.topics__label { flex: 1; min-width: 0; }
+.topics__n { flex: none; color: var(--ink-3); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* ---- The pane ---- */
+.pane { --pane-inset: 1.75rem; container: pane / inline-size; position: sticky; top: var(--bar-over); display: flex; flex-direction: column; height: calc(100dvh - var(--bar-over)); min-width: 0; border-left: 1px solid var(--rule); background: var(--surface); }
+.pane__top { flex: none; display: flex; align-items: stretch; border-bottom: 1px solid var(--rule-strong); }
+.tabs { flex: 1; display: flex; gap: 4px; min-width: 0; padding-left: calc(var(--pane-inset) - 0.8rem); }
+.tabs__tab { margin-bottom: -1px; padding: 0.75rem 0.8rem 0.7rem; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-2); font-size: 1rem; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+.tabs__tab:hover:not(:disabled) { color: var(--ink); }
+.tabs__tab[aria-selected="true"] { border-bottom-color: var(--ink); color: var(--ink); font-weight: 600; }
+.tabs__tab:disabled { color: color-mix(in oklab, var(--ink-3) 60%, transparent); cursor: default; }
+.tabs__tab:focus-visible { outline-offset: -3px; }
+.pane__close { flex: none; display: grid; place-items: center; align-self: center; width: 2.25rem; height: 2.25rem; margin-right: 0.6rem; border: 0; border-radius: var(--radius-m); background: none; color: var(--ink-2); cursor: pointer; }
+.pane__close:hover { background: color-mix(in oklab, var(--ink) 7%, transparent); color: var(--ink); }
+/* Where there is more below or above, a soft shade lies along that edge. */
+.pane__body { --shade: color-mix(in oklab, var(--ink) 16%, transparent); flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(var(--surface) 40%, transparent) top / 100% 22px no-repeat local, linear-gradient(transparent, var(--surface) 60%) bottom / 100% 22px no-repeat local, linear-gradient(var(--shade), transparent) top / 100% 12px no-repeat scroll, linear-gradient(transparent, var(--shade)) bottom / 100% 12px no-repeat scroll; }
+.pane__body:focus { outline: none; }
+.pane__bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.9rem; padding: 0.3rem var(--pane-inset); border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 1rem; }
+.pane__place { display: inline-flex; align-items: baseline; gap: 0.7rem; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); line-height: 1.3; text-align: left; cursor: pointer; }
+.pane__place::before { content: ""; flex: none; align-self: center; width: 3px; height: 1.15em; margin-right: -0.15rem; border-radius: 2px; background: var(--topic, var(--ink-3)); }
+.pane__place > span:first-child { white-space: nowrap; }
+.pane__place:hover > span:first-child { text-decoration: underline; text-underline-offset: 0.18em; }
+.pane__away { margin-left: 0.4em; vertical-align: -0.08em; color: var(--ink-2); }
+/* Where the name of the topic has no room beside the place, it is on a second line that is not shown. */
+.pane__place { flex-wrap: wrap; height: 1.3em; overflow: hidden; }
+.pane__topic { color: color-mix(in oklab, var(--topic) 80%, var(--ink)); font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.mode-switch { flex: none; display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--rule-strong); border-radius: var(--radius-m); }
+.mode-switch__side { min-height: 1.6rem; padding: 0 0.6rem; border: 0; border-radius: 5px; background: none; color: var(--ink-2); font-size: 1rem; line-height: 1; white-space: nowrap; cursor: pointer; }
+.mode-switch__side:hover:not([aria-pressed="true"]) { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); }
+.mode-switch__side[aria-pressed="true"] { background: color-mix(in oklab, var(--ink) 10%, transparent); color: var(--ink); font-weight: 600; cursor: default; }
+.pane__level { position: absolute; left: -1px; z-index: 3; width: 3px; border-radius: 0 2px 2px 0; background: var(--topic, var(--ink-3)); pointer-events: none; }
+.pane__level[hidden] { display: none; }
+/* The pane put away: the paper is alone, and one button brings the notes back. */
+.read[data-alone] { grid-template-columns: var(--col-contents) minmax(24rem, var(--measure)) var(--col-contents); justify-content: center; }
+.pane-open { position: sticky; top: calc(var(--bar-over) + 1rem); justify-self: end; min-height: 2.4rem; margin: 1rem 1.5rem 0 0; padding: 0 0.95rem; border: 1px solid var(--rule-control); border-radius: var(--radius-m); background: var(--surface); color: var(--ink); cursor: pointer; }
+.pane-open:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surface)); }
+
+/* ---- What is in it ---- */
+/* The type grows with the pane, so that a wide one is not a narrow strip beside a blank. */
+.view { --fs-main: clamp(1.125rem, 0.55rem + 1.95cqi, 1.625rem); --fs-side: max(1.0625rem, calc(var(--fs-main) * 0.86)); --fs-label: max(1rem, calc(var(--fs-main) * 0.68)); padding: 1.4rem var(--pane-inset) 1.5rem; font-size: var(--fs-side); line-height: 1.5; }
+.bullets { margin: 0; padding-left: 1.15em; list-style: disc; font-size: var(--fs-main); line-height: 1.48; }
+.bullets[data-one] { padding-left: 0; list-style: none; }
+.bullets li { text-wrap: pretty; border-radius: 3px; }
+.bullets li + li { margin-top: 0.6em; }
+.bullets li::marker { color: var(--topic); }
+.bullets b { font-weight: 650; }
+.bullets li[data-on] > b { text-decoration: underline 2px var(--topic); text-underline-offset: 0.2em; }
+.see { padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-side); text-align: left; text-decoration: underline 1px color-mix(in oklab, currentColor 45%, transparent); text-underline-offset: 0.18em; cursor: pointer; }
+.see:hover { color: var(--ink); text-decoration-color: currentColor; }
+.nb { white-space: nowrap; }
+.cite-n { font-size: 0.64em; line-height: 0; vertical-align: 0.6em; }
+.cite-n button { padding: 0.4em 0.18em; margin-right: -0.1em; border: 0; background: none; color: var(--ink-2); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.cite-n button:hover { color: var(--ink); text-decoration: underline; }
+.asks { margin-top: 1.3rem; border-bottom: 1px solid var(--rule); }
+.ask { border-top: 1px solid var(--rule); }
+.ask__q { display: grid; grid-template-columns: 0.9rem minmax(0, 1fr); align-items: baseline; gap: 0 0.55rem; width: 100%; padding: 0.62rem 0.1rem; border: 0; background: none; color: var(--ink); font-size: var(--fs-side); line-height: 1.35; text-align: left; cursor: pointer; }
+.ask__mark { position: relative; align-self: center; width: 0.7rem; height: 0.7rem; color: var(--ink-3); }
+.ask__mark::before, .ask__mark::after { content: ""; position: absolute; inset: calc(50% - 0.75px) 0 auto; height: 1.5px; border-radius: 1px; background: currentColor; transition: transform var(--t-hover) var(--ease-out); }
+.ask__mark::after { transform: rotate(90deg); }
+.ask[data-open] .ask__mark::after { transform: none; }
+.ask__q:hover .ask__text { text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); text-underline-offset: 0.18em; }
+.ask[data-open] .ask__text { font-weight: 650; }
+.ask__a { display: grid; gap: 0.6rem; padding: 0 0.1rem 1rem 1.45rem; text-wrap: pretty; }
+.ask__drawing .fg { --fg-small: clamp(0.9375rem, calc(var(--fs-main) * 0.72), 1.125rem); }
+.ask__sums { margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums lining-nums; }
+.ask__quote { margin: 0; padding-left: 0.85rem; border-left: 2px solid var(--topic); }
+.ask__quote p { font: 1.03em/1.45 var(--font-serif); }
+.ask__quote footer { margin-top: 0.15rem; color: var(--ink-2); font-size: var(--fs-label); }
+
+/* The counts of the paragraph, as plain words in the order of its text. The one that is shown has a line in the colour of its label. */
+.counts { display: flex; flex-wrap: wrap; gap: 0 1.15rem; margin-bottom: 1rem; }
+.counts__one { min-height: 2rem; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-2); font-size: 1rem; line-height: 1.2; cursor: pointer; }
+.counts__one:hover { color: var(--tone, var(--ink)); }
+.counts__one[aria-pressed="true"] { border-bottom-color: var(--tone, var(--ink)); color: var(--tone, var(--ink)); font-weight: 600; }
+
+.sources section + section { margin-top: 1.6rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); }
+.view__label { margin: 0 0 0.6rem; color: var(--ink-2); font: 600 var(--fs-label)/1.35 var(--font-sans); }
+.src { margin: 0; padding: 0; list-style: none; }
+.src li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); padding: 0.35rem 0.4rem; margin: 0 -0.4rem; border-radius: 4px; }
+.src li + li { margin-top: 0.5rem; }
+.src li[data-lit] { background: color-mix(in oklab, var(--topic) 13%, transparent); }
+.src__n { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.src__title { font-weight: 600; line-height: 1.35; }
+.src__title a { text-decoration: none; }
+.src__title a:hover { text-decoration: underline; }
+.src__out { width: 0.6em; height: 0.6em; margin-left: 0.35em; color: var(--ink-3); }
+.src__who { color: var(--ink-2); font-size: var(--fs-label); }
+.src__for { margin-top: 0.15rem; }
+.src__for::first-letter { text-transform: uppercase; }
+
+@container pane (min-width: 46rem) { .view { padding-top: 1.8rem; } }
+@container pane (max-width: 27rem) {
+  .pane__bar { padding-inline: 1rem; }
+  .pane__topic { display: none; }
 }
-@keyframes op-up { from { translate: 0 25%; opacity: 0.4; } }
+
+/* ---- Narrower windows: the bar has the sections, and there are two columns ---- */
+@media (max-width: 87.4em) {
+  .read { grid-template-columns: minmax(24rem, var(--measure)) minmax(22rem, 1fr); max-width: none; padding-left: calc(var(--side) + 2.4rem); column-gap: 2.6rem; }
+  .read[data-alone] { grid-template-columns: minmax(0, 1fr) minmax(24rem, var(--measure)) minmax(9rem, 1fr); }
+  .read[data-alone] .text { grid-column: 2; }
+}
+@media (min-width: 87.41em) { .pane__topic { display: none; } }
+
+/* ---- One column: the pane is a sheet over the lower part of the window ---- */
+@media print, (max-width: 56em) {
+  .read, .read[data-alone] { display: block; max-width: 42rem; padding: 0 1.25rem 0 1.6rem; }
+  .text { padding: 1.6rem 0 6rem; }
+  .read:has(.pane) .text { padding-bottom: 75dvh; }
+  .top h1 { font-size: clamp(1.5rem, 7vw, 1.95rem); }
+  .top h1 span { display: inline; }
+  .blk::before { left: -0.8rem; }
+  .blk::after { inset: -0.35em -0.4rem; }
+  .blk__n { position: absolute !important; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); right: auto; left: 0; }
+  .pane { --pane-inset: 1.25rem; position: fixed; inset: auto 0 0; z-index: 10; height: auto; max-height: 50dvh; max-width: 48rem; margin: 0 auto; border-top: 1px solid var(--rule-strong); border-left: 0; border-radius: 12px 12px 0 0; box-shadow: 0 -10px 30px -18px rgb(25 21 32 / 0.45); animation: up 220ms var(--ease-out); }
+  .pane[data-tab="replies"] { height: 66dvh; max-height: none; }
+  .pane:not([data-tab="replies"]) .pane__body { flex: 0 1 auto; }
+  .pane__top { position: relative; padding-top: 0.35rem; touch-action: none; }
+  .pane__top::before { content: ""; position: absolute; top: 0.4rem; left: 50%; width: 2.6rem; height: 4px; margin-left: -1.3rem; border-radius: 2px; background: var(--rule-control); }
+  .tabs__tab { padding-block: 0.85rem 0.75rem; }
+  .pane__close { width: 2.75rem; height: 2.75rem; margin-right: 0.35rem; }
+  .pane__bar { min-height: 2.6rem; padding-bottom: max(0.3rem, env(safe-area-inset-bottom)); }
+  .pane__topic { display: block !important; }
+  @media (max-width: 24em) { .pane__topic { display: none !important; } }
+  /* A phone on its side has room for a few lines only. */
+  @media (max-height: 30em) { .pane__bar { display: none; } .pane { max-height: 58dvh; } .pane .tabs__tab { padding-block: 0.6rem 0.5rem; } }
+  .mode-switch { display: none; }
+}
+@keyframes up { from { translate: 0 25%; opacity: 0.4; } }
 
 @media print {
   @page { margin: 16mm; }
   :root:root:root { color-scheme: light; --ground: #fff; --surface: #fff; --rule: #d9d3dd; --rule-strong: #bdb5c3; --rule-control: #8d8594; --ink: #191520; --ink-2: #453e4e; --ink-3: #5d5565; --paid: #b3500c; --fact: #174cb0; font-size: 13.5px; background: #fff; }
-  .topbar, .skip-link, .rd-how, .nt, .op-frame { display: none !important; }
-  .rd { max-width: none; padding: 0; }
-  .rd-text::after { height: 0; }
-  .rd-words, .count { text-decoration: none; }
+  .topbar, .skip-link, .top__how, .pane, .pane-open, .contents { display: none !important; }
+  .read { max-width: none; padding: 0; }
+  .text { padding: 0 !important; }
+  .blk::before, .blk::after { display: none; }
+  .text .count { color: inherit !important; font-weight: inherit !important; background: none !important; }
+  .text :is(.rd-words, .count) { text-decoration: none !important; }
   .fg-fill { clip-path: none !important; }
   .fig { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .fig, .psg--table tr { break-inside: avoid; }

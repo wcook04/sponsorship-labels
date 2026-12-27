@@ -18,8 +18,7 @@ function letterAt(el: Element, letter: number): DOMRect {
 
 export function spotNow(root: HTMLElement): Spot | undefined {
   const line = bar() + 4;
-  // In two columns the figures are beside the text.
-  const el = [...root.querySelectorAll<HTMLElement>("h1, .psg, .sec > :is(h2, h3), .fig")].find((x) => !x.closest(".rd-fig") && x.getBoundingClientRect().bottom > line + 8);
+  const el = [...root.querySelectorAll<HTMLElement>("h1, .blk, .sec > :is(h2, h3)")].find((x) => x.getBoundingClientRect().bottom > line + 8);
   if (!el || window.scrollY < 8) return;
   const box = el.getBoundingClientRect();
   if (box.top >= line || el.matches(".fig")) return { id: el.id, letter: 0, top: box.top, width: window.innerWidth };
@@ -33,13 +32,13 @@ export function goToSpot(spot: Spot | undefined): void {
   if (el) window.scrollBy({ top: (spot.letter ? letterAt(el, spot.letter) : el.getBoundingClientRect()).top - Math.max(spot.top, el.matches(".fig") ? -Infinity : bar() + 4), behavior: "instant" });
 }
 
-/** Keeps the place while `root` is on the page. `turned` is called after each return to it. */
-export function keepSpot(root: HTMLElement, turned: () => void): { stop(): void } {
+/** Keeps the place while `root` is on the page. */
+export function keepSpot(root: HTMLElement): { stop(): void } {
   let spot = spotNow(root), width = window.innerWidth, until = 0, asked = 0, timers: number[] = [];
   const save = () => { asked = 0; if (window.innerWidth === width && performance.now() > until) spot = spotNow(root); };
   const scroll = () => { if (window.innerWidth === width) asked ||= window.setTimeout(save, 60); };
-  const back = () => { if (spot) goToSpot(spot); else window.scrollTo({ top: 0, behavior: "instant" }); turned(); };
-  // The columns change, then the figures and notes take their new sizes, so the place is looked for again a few times.
+  const back = () => { if (spot) goToSpot(spot); else window.scrollTo({ top: 0, behavior: "instant" }); };
+  // The columns change, then the figures take their new sizes, so the place is looked for again a few times.
   const resize = () => {
     if (window.innerWidth === width) return;
     width = window.innerWidth; until = performance.now() + 500;

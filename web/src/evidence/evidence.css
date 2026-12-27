@@ -1,31 +1,24 @@
-/* The replies behind a count. The panel has no ground and no margin of its own, and it is as wide as the page makes it (360 to 760 px).
+/* The replies behind a count. The panel has no ground and no margin of its own, and it is as wide as the pane (320 to 1000 px).
    Orange is a sponsorship label and blue a restriction. A filled square is a reply that mentions the label. */
 .ev { --serif: var(--font-serif); container: ev / inline-size; min-width: 0; color: var(--ink); font: 400 1rem/1.45 var(--font-sans); font-variant-numeric: lining-nums; }
 .ev, .ev * { --tone: var(--ink); }
 .ev :is([data-tone="paid"], [data-tone="paid"] *) { --tone: var(--paid); --wash: var(--paid-wash); --on-wash: var(--paid-on-wash); }
-.ev :is([data-tone="fact"], [data-tone="fact"] *) { --tone: var(--fact); --wash: var(--fact-wash); --on-wash: var(--fact); }
+.ev :is([data-tone="fact"], [data-tone="fact"] *) { --tone: var(--fact); --wash: var(--fact-wash); --on-wash: color-mix(in oklab, var(--fact) 86%, var(--ink)); }
 .ev [data-tone="ink"] { --tone: var(--ink); --wash: var(--none-wash); --on-wash: var(--ink); }
 .ev :is(p, h3, h4, blockquote) { margin: 0; }
 .ev-note { color: var(--ink-2); font-size: 0.9375rem; }
 
 /* ---- What is counted ---- */
-/* The steps and Close stay at the top. The headline stays with them, and its lines run beside them and then below. In a narrow sheet it scrolls. */
-.op__in:has(> .ev) { padding-top: 0; }
-.op__in:focus { outline: none; }
-/* A little wider than the text, because the highlight of a phrase begins just before its line. */
-.ev-bar { position: sticky; top: 0; z-index: 3; margin: 0 -0.4rem; padding: 0.75rem 0.4rem 0.7rem; background: var(--ground); }
-.ev-strip { float: right; display: flex; align-items: center; gap: 0.9rem; min-height: 2.2rem; margin: 0 0 0.2rem 1.2rem; }
-.ev-top { padding-top: 0.05rem; }
-.ev-top::after { content: ""; display: block; clear: both; }
+.ev-top { margin-bottom: 0.7rem; }
 .ev-big { font-size: 1.1875rem; line-height: 1.32; text-wrap: pretty; }
-.ev-big b { margin-right: 0.12em; color: var(--tone); font-size: 1.75em; font-weight: 650; line-height: 1.05; letter-spacing: -0.015em; white-space: nowrap; }
-.ev-big[data-within] b { margin: 0; font-size: 1.2em; }
+.ev-big b { margin-right: 0.12em; color: var(--tone); font-size: 1.35em; font-weight: 650; line-height: 1.05; letter-spacing: -0.015em; white-space: nowrap; }
+.ev-big[data-within] b { margin: 0; font-size: 1.1em; }
 .ev-second { margin-top: 0.2rem; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.35; }
 .ev-second b { color: var(--tone); font-weight: 650; white-space: nowrap; }
 
 /* ---- The squares ---- */
 .ev-squares { position: relative; margin-top: 0.3rem; padding-bottom: 1.45rem; }
-.ev-group + .ev-group { margin-top: 0.5rem; }
+.ev-group + .ev-group { margin-top: 0.9rem; }
 .ev-group__name { margin-bottom: 0.15rem; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.3; }
 .ev-group__name b { color: var(--ink); font-weight: 650; }
 .ev-group:not([data-lit]) .ev-group__name, .ev-group:not([data-lit]) .ev-group__name b { color: var(--ink-3); font-weight: 400; }
@@ -37,8 +30,9 @@
 .ev-line[data-named] { --h: max(var(--p), 1.1rem); }
 .ev-rows { flex: none; display: grid; align-content: start; width: var(--side); color: var(--ink-2); font-size: 0.875rem; line-height: var(--h); white-space: nowrap; }
 .ev-rows > span { display: flex; justify-content: space-between; padding-right: 0.8rem; }
+.ev-squares:not([data-counts]) .ev-rows > span { padding-right: 0.3rem; }
 .ev-rows b { color: var(--tone); font-weight: 650; }
-.ev-rows--above { width: auto; margin-bottom: 0.25rem; font-size: 0.9375rem; line-height: 1.35; }
+.ev-rows--above { display: flex; flex-wrap: wrap; gap: 0 1.4rem; width: auto; margin-bottom: 0.25rem; font-size: 0.9375rem; line-height: 1.35; }
 .ev-rows--above > span { justify-content: start; gap: 0.5rem; padding: 0; }
 .ev-sq { flex: none; display: block; width: var(--p); margin: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 .ev-sq i { position: relative; display: block; width: var(--p); height: var(--h); }
@@ -53,7 +47,7 @@
 .ev-sq[aria-current] { position: relative; z-index: 1; border-radius: 3px; background: var(--lit-wash); box-shadow: 0 0 0 2px var(--lit); }
 .ev-sq:focus-visible { outline: 2px solid var(--lit); outline-offset: 4px; }
 .ev-squares[data-beside] .ev-group { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); align-items: center; }
-.ev-squares[data-beside] .ev-group + .ev-group { margin-top: 0.2rem; }
+.ev-squares[data-beside] .ev-group + .ev-group { margin-top: 0.45rem; }
 .ev-squares[data-beside] .ev-group__name { display: flex; justify-content: space-between; gap: 0.6rem; margin: 0; padding-right: 0.8rem; line-height: 1.25; white-space: nowrap; }
 .ev-squares[data-beside] .ev-lines { gap: 0; }
 .ev-squares[data-beside="long"] .ev-group + .ev-group { margin-top: 0.2rem; }
@@ -62,39 +56,39 @@
 .ev-tip { position: absolute; top: calc(100% - 1.45rem); pointer-events: none; font-size: 0.9375rem; font-weight: 600; line-height: 1.45rem; white-space: nowrap; }
 
 /* ---- One request ---- */
-.ev-case { padding-top: 0.8rem; border-top: 1px solid var(--rule-strong); }
+.ev-case { padding-top: 0.8rem; border-top: 1px solid var(--rule); }
 .ev-item { font-size: 1.25rem; font-weight: 650; line-height: 1.35; }
-.ev-item .ev-tag { font-size: 1rem; }
+.ev-item .ev-tag { margin-left: 0.3em; }
 .ev-model { display: block; color: var(--ink-2); font-size: 1rem; font-weight: 400; }
-.ev-steps { flex: none; display: flex; align-items: center; gap: 0.15rem; color: var(--ink-2); font-size: 0.9375rem; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.ev-steps { float: right; display: flex; margin: -0.2rem -0.5rem 0 1rem; align-items: center; gap: 0.15rem; color: var(--ink-2); font-size: 0.9375rem; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .ev-steps button { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ink); cursor: pointer; }
 .ev-steps button:hover { background: var(--lit-wash); }
-.ev-tag { display: inline-block; padding: 0 0.3em 0.06em; border: 1.5px solid var(--tone); border-radius: 3px; color: var(--tone); font-family: var(--font-sans); font-weight: 650; line-height: 1.3; white-space: nowrap; }
+.ev-tag { display: inline-block; padding: 0 0.3em 0.06em; border: 1px solid var(--tone); border-radius: 3px; color: var(--tone); font-family: var(--font-sans); font-size: 0.9375rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
 
 .ev-by { color: var(--ink-2); font-size: 0.875rem; line-height: 1.4; }
 .ev-said blockquote, .ev-summary blockquote { font: 400 1.0625rem/1.48 var(--serif); white-space: pre-line; overflow-wrap: anywhere; padding-right: 3px; }
-.ev-item + .ev-said { margin-top: 0.3rem; }
+.ev-item + .ev-said { margin-top: 0.55rem; }
 .ev-cols { display: grid; gap: 1.6rem; margin-top: 0.9rem; }
-.ev-col { display: grid; align-content: start; gap: 0.55rem; min-width: 0; padding-top: 0.6rem; border-top: 1px solid var(--rule-strong); }
+.ev-col { display: grid; align-content: start; gap: 0.55rem; min-width: 0; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
 .ev-col:only-child { padding-top: 0; border-top: 0; }
 .ev-col > div { min-width: 0; }
 .ev-head { font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
 .ev-head :is(span, q) + q { display: block; }
 .ev-head .ev-tag + span { display: block; margin-top: 0.3rem; }
 .ev-head q { quotes: "“" "”"; }
-.ev-does { display: flex; gap: 0.5rem; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.ev-does { display: flex; gap: 0.5rem; font-size: 1rem; line-height: 1.35; }
 .ev-key { flex: none; width: 0.85rem; height: 0.85rem; margin-top: 0.24rem; }
 .ev-mark { padding: 0.06em 0.14em 0.1em; margin-left: -0.1em; border-radius: 2px; background: var(--wash); color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .ev-word { color: var(--tone); font-weight: 700; }
 .ev-mark .ev-word { color: var(--on-wash); }
 .ev-summary { display: grid; gap: 0.2rem; }
-.ev-col > [data-part="said"] { margin-top: 0.2rem; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+.ev-col > [data-part="said"] { margin-top: 0.5rem; }
 .ev-summary > p:last-child:not(.ev-by) { margin-top: 0.2rem; }
 .ev-cols[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
 .ev-cols[data-level] .ev-col { grid-template-rows: subgrid; row-gap: 0.55rem; }
 
 /* ---- The prompt ---- */
-.ev-prompt { margin-top: 1.4rem; padding-top: 0.7rem; border-top: 1px solid var(--rule-strong); }
+.ev-prompt { margin-top: 1.4rem; padding-top: 0.7rem; border-top: 1px solid var(--rule); }
 .ev-more { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0; border: 0; background: none; color: var(--ink-2); font-size: 1rem; cursor: pointer; }
 .ev-more:hover { color: var(--ink); }
 .ev-more[aria-expanded="true"] svg { rotate: 180deg; }
@@ -117,31 +111,7 @@
 }
 
 /* ---- The sheet of a page of one column ---- */
-@media screen and (max-width: 61.99em) {
-  .ev-bar { padding-top: 1rem; background: var(--surface); touch-action: none; }
-  .ev[data-low] .ev-bar { display: contents; }
-  .ev[data-low] .ev-strip { position: sticky; top: -1px; z-index: 3; float: none; justify-content: space-between; margin: 0; padding: calc(1rem + 1px) 0 0.3rem; background: var(--surface); touch-action: none; }
-  .ev[data-low] .ev-strip > :only-child { margin-left: auto; }
-  .ev[data-low] .ev-steps { margin-left: -0.9rem; }
-  .ev[data-low] .ev-top { padding: 0.2rem 0 0.9rem; }
+@media screen and (max-width: 56em) {
   .ev[data-low] .ev-model { display: inline; margin-left: 0.5rem; }
   .ev-squares { margin-top: 1.4rem; }
-}
-/* A phone on its side has room for little more than ten lines, and the first lines of the reply are among them. */
-@media screen and (max-width: 61.99em) and (max-height: 30rem) {
-  .ev-bar { padding: 0.75rem 0 0.35rem; }
-  .ev-big { font-size: 1rem; line-height: 1.25; }
-  .ev-second { margin-top: 0.1rem; font-size: 0.9375rem; line-height: 1.25; }
-  .ev-case { padding-top: 0.35rem; }
-  .ev-item { font-size: 1.0625rem; line-height: 1.3; }
-  .ev-item .ev-tag { font-size: 0.9375rem; line-height: 1.2; }
-  .ev-model { display: inline; margin-left: 0.5rem; }
-  .ev-item + .ev-said { display: flex; align-items: baseline; gap: 0.6rem; margin-top: 0.1rem; }
-  .ev-said blockquote { font-size: 1rem; line-height: 1.35; }
-  .ev-cols { margin-top: 0.4rem; }
-  .ev-col { padding-top: 0.35rem; }
-  .ev-cols[data-level] .ev-col, .ev-col { row-gap: 0.25rem; }
-  .ev-head { font-size: 0.9375rem; line-height: 1.25; }
-  .ev-head .ev-tag { line-height: 1.2; }
-  .ev-does { font-size: 0.9375rem; line-height: 1.3; }
 }

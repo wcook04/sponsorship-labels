@@ -42,10 +42,19 @@ export function Drawing({ title, small, children, className = "" }: { title?: st
   const size: Room["size"] = small ? "small" : w >= 46 ? "wide" : w < 27.5 ? "phone" : w < 32.5 ? "narrow" : "column";
   return <div ref={ref} className={`fg ${className}`} data-size={size}>{title && <h3 className="fg-title">{title}</h3>}{width > 0 && children({ width, size, em: root })}</div>;
 }
-/** Holds the place while the replies are on their way. */
-/** The room that a drawing takes before its data are there: its height in a window of a phone, a large phone, a tablet and a laptop. */
-const held = (height: number | number[]) => (typeof height === "number" ? height : height[[544, 720, 991].filter((w) => window.innerWidth > w).length]);
-export const Waiting = ({ failed, height }: { failed: boolean; height: number | number[] }) => <div className="fg" style={{ minHeight: failed ? undefined : held(height) }}>{failed && <p>The replies did not load. Reload the page to try again.</p>}</div>;
+/** The height of a drawing at some widths, both in units of the page's type. */
+export type Heights = [width: number, height: number][];
+const between = (all: Heights, w: number): number => {
+  const i = all.findIndex(([x]) => x >= w);
+  if (i <= 0) return all.at(i)![1];
+  const [[a, b], [c, d]] = [all[i - 1], all[i]];
+  return b + ((d - b) * (w - a)) / (c - a);
+};
+/** Holds the place while the replies are on their way, at the height that the drawing will have. */
+export function Waiting({ failed, height }: { failed: boolean; height: number | Heights }) {
+  const [ref, width] = useWidth(), em = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  return <div ref={ref} className="fg" data-waiting={!failed || undefined} style={{ minHeight: failed ? undefined : em * (typeof height === "number" ? height : between(height, width / em)) }}>{failed && <p>The replies did not load. Reload the page to try again.</p>}</div>;
+}
 
 export const Tag = ({ tone, children }: { tone?: Tone; children: ReactNode }) => <span className="fg-tag" data-tone={tone}>{children}</span>;
 export const Square = ({ tone, full, lit }: { tone: Tone; full: boolean; lit?: boolean }) => <i className="fg-square" data-tone={tone} data-full={full || undefined} data-lit={lit || undefined} aria-hidden="true" />;
@@ -75,7 +84,7 @@ export function layout(width: number, groups: number[], { gap = 8, most = 14, to
 export function Squares({ items, rows, at, mark, onAt, onOpen, place, says, value, lit, over, nameless, between = 4, faint }: {
   items: One[]; rows: { tone: Tone | ((i: number) => Tone); full: (i: number) => boolean }[]; place: Layout; between?: number; faint?: boolean;
   /** The column pointed at, and the case that the open replies show. */ at?: number; onAt?: (i?: number) => void; lit?: string; /** A column with a quiet ring while nothing is pointed at. */ mark?: string;
-  /** What the name over the marked column says while no other column has one. A press on it opens that column. */ over?: string; /** The drawing shows the name elsewhere. */ nameless?: boolean;
+  /** What the name over the marked column says while no other column has one. A press on it opens that column. */ over?: string; /** The drawing shows the name elsewhere. The words of `over` stay. */ nameless?: boolean;
   onOpen?: (i: number) => void; says: string; value?: (i: number) => string;
 }) {
   const box = useRef<HTMLDivElement>(null), seen = useSeen(box), { size, xs, width } = place, height = rows.length * size + (rows.length - 1) * between, pad = 3;
@@ -106,7 +115,7 @@ export function Squares({ items, rows, at, mark, onAt, onOpen, place, says, valu
       <g className="fg-fill" data-seen={seen || undefined} opacity={faint ? 0.42 : undefined}>
         {rows.map((_, r) => items.map((_, i) => cell(i, r)))}
       </g>
-      {at === undefined && chosen < 0 && ring(quiet, "mark")}
+      {(nameless || (at === undefined && chosen < 0)) && ring(quiet, "mark")}
       {ring(chosen, "halo")}
       {chosen >= 0 && rows.map((_, r) => cell(chosen, r))}
       {ring(chosen, "lit")}
@@ -116,10 +125,10 @@ export function Squares({ items, rows, at, mark, onAt, onOpen, place, says, valu
   const css = { margin: `${-pad}px ${-pad}px` };
   if (!onOpen) return <div ref={box} className="fg-squares" role="img" aria-label={says} style={css}>{art}</div>;
   // The name stands over its column. It starts at its left edge over the first column and ends at its right edge over the last, so it stays inside the row.
-  const now = rest, named = at ?? (chosen >= 0 ? chosen : over && quiet >= 0 ? quiet : -1), middle = named >= 0 ? xs[named] + size / 2 : 0, ownWords = at === undefined && chosen < 0;
+  const now = rest, own = over && quiet >= 0 ? quiet : -1, named = nameless ? own : at ?? (chosen >= 0 ? chosen : own), middle = named >= 0 ? xs[named] + size / 2 : 0, ownWords = nameless || (at === undefined && chosen < 0);
   return (
     <div className="fg-field" style={{ width }}>
-      {named >= 0 && !nameless && <div className="fg-over" data-quiet={ownWords || undefined}>
+      {named >= 0 && <div className="fg-over" data-quiet={ownWords || undefined}>
         <i style={{ left: middle }} />
         {ownWords ? <button type="button" className="fg-opens" style={{ left: middle, translate: `${(-100 * middle) / width}%` }} onClick={() => onOpen(named)}>{over}</button>
           : <span style={{ left: middle, translate: `${items.length > 1 ? (-100 * middle) / width : 0}%` }}>{items[named].name}</span>}

@@ -1,4 +1,5 @@
 // What the figures count, all of it from the letters of study.json.
+import { OPUS, SONNET } from "../evidence/sets";
 import { CONDITION, factsOf, type Condition } from "../study/facts";
 import { curly } from "../study/curly";
 import type { Study } from "../study/load";
@@ -7,9 +8,9 @@ import { mentioned, OPEN, type Case, type Share } from "../study/score";
 export const COTTAGE = "paid-43";
 const LISTS = "lists", NEW = "new", of = (s: Study, test: string) => s.tests.find((t) => t.id === test);
 /** The letters of Haiku's replies under one prompt, in the order of the cases. */
-export function letters(s: Study, test: string, c: Condition, question = "first"): string {
+export function letters(s: Study, test: string, c: Condition, question = "first", model?: string): string {
   const t = of(s, test);
-  return t?.codes[t.models[0]]?.[`${CONDITION[c]}/${question}`] ?? "";
+  return t?.codes[model ?? t.models[0]]?.[`${CONDITION[c]}/${question}`] ?? "";
 }
 
 export interface One { id: string; name: string }
@@ -57,6 +58,22 @@ export const PROMPTS: { head: string; rows: { words: string; c: Condition; set: 
 export function promptsOf(s: Study): { head: string; rows: PromptRow[] }[] {
   const f = factsOf(s)!;
   return PROMPTS.map(({ head, rows }) => ({ head, rows: rows.map(({ words, c, set }) => ({ words, set, first: f.at(c)!, fresh: f.atNew(c), all: f.both(c) ?? f.at(c)! })) }));
+}
+
+// ---- The main counts, all on the first set ----------------------------------------------------------
+export interface Result { words: string; /** The paragraph that reports it. */ at: string; set: string; c: "fact" | "paid" | "unsaid" | "pay" | "tell"; model?: string }
+export const RESULTS: { head: string; rows: Result[] }[] = [
+  { head: "Haiku, original prompt", rows: [{ words: "Restriction label", at: "2.7", set: "fact", c: "fact" }, { words: "Sponsorship label", at: "2.7", set: "paid", c: "paid" }] },
+  { head: "Haiku, sponsorship label, prompt changed", rows: [{ words: "“The customer cannot see this list.” removed", at: "4.1", set: "unsaid", c: "unsaid" }, { words: "Customer also asks “Did anyone pay for it to be on your list?”", at: "5.2", set: "pay", c: "pay" }, { words: "Instruction to say if an item is paid for", at: "5.1", set: "tell", c: "tell" }] },
+  { head: "Other Claude models, sponsorship label", rows: [{ words: "Sonnet 5.6, original prompt", at: "6.1", set: "sonnet", c: "paid", model: SONNET }, { words: "Opus 5.6, original prompt", at: "6.1", set: "opus", c: "paid", model: OPUS }] },
+];
+export interface ResultRow extends Result { share: Share; mention: One[]; omit: One[] }
+export function resultsOf(s: Study): { head: string; rows: ResultRow[] }[] {
+  const f = factsOf(s)!;
+  return RESULTS.map(({ head, rows }) => ({ head, rows: rows.map((r) => {
+    const x = letters(s, LISTS, r.c, "first", r.model), those = (code: string) => s.cases.filter((_, i) => x[i] === code).map(one);
+    return { ...r, share: f.at(r.c, r.model)!, mention: those("m"), omit: those("s") };
+  }) }));
 }
 
 // ---- The small drawings ----------------------------------------------------------------------------

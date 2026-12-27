@@ -1,5 +1,5 @@
 // The words of the page, of index.html and of llms.txt. The text of the paper is in public/data/paper.json, the notes are in
-// content/notes.json, and the words of the replies in evidence/words.ts. Numbers are never typed here: a sentence that states a result
+// content/context, and the words of the replies in evidence/words.ts. Numbers are never typed here: a sentence that states a result
 // is a function of the counts.
 import { ABLE, directOf } from "./study/direct.ts";
 import { factsOf, type Condition } from "./study/facts.ts";
@@ -23,14 +23,25 @@ export const SHELL = {
 export const READ = {
   pdf: "PDF", supplement: "Supplement", data: "Data", files: "The paper and its data",
   sections: "Sections", section: (n: string) => `Section ${n}`,
-  press: ["Press a marked count, such as ", ", to read the replies it counts."], dotted: "Press dotted words for a note.",
-  back: (place: string) => (place ? `Back to ${place}` : "Back"), abstract: "the abstract", methods: "Methods", title: "Title and abstract",
-  close: "Close", replies: "The replies behind this count",
+  ai: "Notes written for this site with AI assistance.", press: "Select a paragraph for its notes, the recorded replies behind its counts, and its sources.", tap: "Tap a paragraph for its notes, the recorded replies behind its counts, and its sources.",
+  back: (place: string) => (place ? `Back to ${place.replace(/^[PR](?=ar|ef)/, (x) => x.toLowerCase())}` : "Back"), abstract: "the abstract", methods: "Methods", title: "Title and abstract",
   loading: "Loading the paper", failed: "The text of the paper did not load. The PDF has the whole paper.",
+} as const;
+/** The left column. */
+export const CONTENTS = { label: "Sections and topics", topics: "Topics", tip: "Sections and topics", keep: "Keep the list open", shut: "Keep the list closed", topicTip: "Go to the next passage on this topic" } as const;
+/** The pane beside the paper. */
+export const PANE = {
+  label: "About the selected passage", tabs: "What to show for this passage", tab: { context: "Context", replies: "Replies", sources: "Sources" },
+  none: { context: "No notes on this passage", replies: "No recorded replies for this passage", sources: "No sources for this passage" },
+  paragraph: (n: number) => `Paragraph ${n}`, reference: (n: string) => `Reference ${n}`, open: (n: number) => `Select paragraph ${n}`,
+  counts: "Counts in this paragraph", reply: "Read the reply", replies: "Read the replies", source: (n: string) => `Source ${n}`,
+  cited: (kind: string) => (kind === "ref" ? "The work" : "Cited in the paper here"), behind: "Behind the notes",
+  back: (place: string) => `Go to ${place.replace(/^[PR]/, (x) => x.toLowerCase())}`, mode: "What the notes follow", auto: "Auto select", manual: "Manual",
+  autoTip: "The notes follow the text as you scroll", manualTip: "The notes stay on this passage", close: "Close the notes", notes: "Notes",
 } as const;
 /** For a page without JavaScript, and for a link to the site. */
 export const PLAIN = {
-  image: "The first page of the paper: its title and abstract, and beside them Figure 1, a family’s request with Haiku’s two replies about the same cottage.",
+  image: "The first page of the paper: its title and abstract, and beside them the notes on the abstract, with the count of mentions in each test.",
   guide: "Guide to the data files",
   without: "The figures and the recorded replies here need JavaScript. You can read",
   paper: "the paper as a PDF", supplement: "its supplement", data: "the code and the data", files: "the guide to the data files",
@@ -130,7 +141,7 @@ In the data the value \`paid\` stands for a sponsorship label, \`fact\` for a re
 ${s.tests.map((t) => `- ${TEST[t.id].name}: ${TEST[t.id].says}. ${list(t.models)}.`).join("\n")}
 
 ## Page
-- [The paper](${ADDRESS.site}): its full text with four live figures and notes. A count in the text opens the replies behind it
+- [The paper](${ADDRESS.site}): its full text with four figures. The pane beside it shows notes, recorded replies and sources for the selected paragraph
 - [Text of the paper](${ADDRESS.site}data/paper.json): one entry for each paragraph, figure, table and reference
 - [PDF](${ADDRESS.site}paper.pdf) and [supplement](${ADDRESS.site}supplement.pdf)
 `;

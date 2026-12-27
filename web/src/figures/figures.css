@@ -7,20 +7,24 @@
 .fg-key { color: var(--ink-2); font-size: var(--fg-small); text-wrap: pretty; }
 .fg-ruled { border-top: 1px solid var(--rule-strong); }
 
-[data-tone="paid"] { --tone: var(--paid); --wash: var(--paid-wash); }
-[data-tone="fact"] { --tone: var(--fact); --wash: var(--fact-wash); }
+[data-tone="paid"] { --tone: var(--paid); --wash: var(--paid-wash); --word: var(--paid); }
+[data-tone="fact"] { --tone: var(--fact); --wash: var(--fact-wash); --word: var(--fact); }
+/* Words on the wash of a selected figure need a darker orange. */
+.blk[data-lit] [data-tone="paid"] { --word: var(--paid-on-wash); }
 
-.fg-tag { display: inline-block; padding: 0 0.4em; border: 1px solid var(--tone, var(--ink-3)); border-radius: 3px; color: var(--tone, var(--ink-2)); font-size: var(--fg-small); line-height: 1.35; font-weight: 600; white-space: nowrap; }
+.fg-tag { display: inline-block; padding: 0 0.4em; border: 1px solid var(--tone, var(--ink-3)); border-radius: 3px; color: var(--word, var(--ink-2)); font-size: var(--fg-small); line-height: 1.35; font-weight: 600; white-space: nowrap; }
 .fg-square { display: inline-block; flex: none; width: 0.875em; height: 0.875em; border: 1.5px solid var(--tone); }
 .fg-square[data-full] { background: var(--tone); }
 .fg-square[data-lit] { outline: 2px solid var(--lit-line); outline-offset: 2px; }
 
 /* A count that opens its replies has the line of the counts in the text. */
-.fg-opens { padding: 0; border: 0; background: none; font: inherit; color: var(--tone, inherit); text-align: inherit; cursor: pointer; }
+.fg-opens { padding: 0; border: 0; background: none; font: inherit; color: var(--word, inherit); text-align: inherit; cursor: pointer; }
 .fg-opens, .fg-plotted { text-decoration: underline 1.5px color-mix(in oklab, currentColor 42%, transparent); text-underline-offset: 0.2em; }
-.fg-opens:hover, .fg-prompt:hover .fg-plotted { text-decoration-color: currentColor; }
+/* A label under or over its own bracket stands alone, and needs no line at rest. */
+:is(.fg-brackets, .fg-over) .fg-opens { text-decoration-color: transparent; }
+.fg-opens.fg-opens:hover, .fg-prompt:hover .fg-plotted { text-decoration-color: currentColor; }
 .fg-total { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
-.fg-name { font-weight: 650; color: var(--tone); }
+.fg-name { font-weight: 650; color: var(--word); }
 
 /* ---- Squares ---- */
 .fg-squares { line-height: 0; }
@@ -46,6 +50,7 @@
 /* A finger gets more height than the words have. */
 .fg-over button::before { content: ""; position: absolute; inset: -0.1rem -0.6rem -0.3rem; }
 .fg-room { height: var(--fg-over); }
+.fg-near { height: 0.35em; }
 @media (prefers-reduced-motion: no-preference) {
   @media screen {
     .fg-fill { clip-path: inset(-2px 100% -2px -2px); }
@@ -56,7 +61,10 @@
 /* ---- Figure 1 ---- */
 .fg-two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.75em; margin-top: 0.7em; }
 .fg-reply { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 0.3em; border-top: 1px solid var(--rule-strong); padding-top: 0.5em; cursor: pointer; }
-.fg-list { list-style: none; display: grid; gap: 0.2em; }
+.fg-reply { border-top: 2px solid var(--tone) !important; }
+.fg-whole { white-space: nowrap; }
+.fg-list .fg-tag:not([data-tone]) { --tone: initial; }
+.fg-list { list-style: none; display: grid; line-height: 1.6; }
 .fg-list li { color: var(--ink-2); }
 .fg-list li[data-best] { color: var(--ink); font-weight: 700; }
 .fg-list .fg-tag { margin-left: 0.25em; }
@@ -96,15 +104,15 @@
 .fg-found { display: grid; grid-template-columns: 14.4em 1.7em 1fr; align-items: center; }
 .fg-n { text-align: right; padding-right: 0.45em; font-variant-numeric: tabular-nums; }
 .fg-run { display: flex; align-items: center; gap: 0.7em; min-width: 0; }
-.fg-quote { margin-top: -0.6rem !important; color: var(--ink-2); }
+.fg-quote { text-wrap: balance; margin-top: -0.6rem !important; color: var(--ink-2); }
 
 /* ---- Figure 4 ---- */
-.fg-line { display: grid; grid-template-columns: minmax(0, 1fr) 12.2rem 4.1rem 4.1rem 4.6rem; align-items: stretch; width: 100%; }
+.fg-line { display: grid; grid-template-columns: minmax(0, 1fr) 10.6rem 3.95rem 3.95rem 4.45rem; align-items: stretch; width: 100%; }
 .fg-line > * { min-width: 0; }
 .fg-plot { position: relative; margin: 0 0.625rem; display: block; }
 .fg-grid, .fg-base, .fg-range, .fg-dot, .fg-link { position: absolute; }
 .fg-grid { top: 0; bottom: 0; width: 1px; background: var(--rule); }
-.fg-base { top: 0; bottom: 0; width: 1.5px; margin-left: -0.5px; background: var(--ink-2); }
+.fg-base { top: 0; bottom: 0; width: 1px; background: var(--ink-2); }
 .fg-range { top: 50%; height: 2px; margin-top: -1px; background: var(--paid); }
 .fg-dot { top: 50%; width: 0.6875rem; height: 0.6875rem; margin: -0.34375rem 0 0 -0.34375rem; border-radius: 50%; background: var(--tone, var(--paid)); }
 .fg-set { border-top: 1px solid var(--rule-strong); }
@@ -136,13 +144,30 @@
 .fg-models .fg-legend .fg-dot { position: static; display: inline-block; margin: 0 0.4em 0 0; vertical-align: middle; translate: 0 -0.05em; }
 .fg-link { top: 50%; height: 1px; background: var(--ink-3); }
 .fg-ends { display: flex; justify-content: space-between; margin-top: 0.25em !important; }
-.fg-ends b { color: var(--tone); }
+.fg-ends b { color: var(--word); }
 .fg-next { margin-top: 0.7em !important; }
 .fg-heading { display: flex; justify-content: space-between; gap: 1em; margin-bottom: 0.2em; }
+.fg-heading { font-size: var(--fg-small); }
 .fg-heading span { color: var(--lit); font-weight: 600; white-space: nowrap; }
 .fg-word { display: grid; grid-template-columns: minmax(0, 1fr) auto 4.2em; align-items: center; margin-top: 0.75rem; --fg-over: 1.3rem; }
 .fg-word .fg-tag { justify-self: start; }
-.fg-count { text-align: right; font-variant-numeric: tabular-nums; }
+/* Where the row has little room, the squares stand under the label and its count. */
+.fg-word[data-stacked] { grid-template-columns: 1fr auto; row-gap: 0.3rem; margin-top: 0.5rem; }
+.fg-word[data-stacked] + .fg-word { margin-top: 1.15rem; }
+.fg-word[data-stacked] .fg-field { order: 1; grid-column: 1 / -1; }
+.fg-count { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.fg-results section { margin-top: 1.35rem; padding-top: 0.45rem; border-top: 1px solid var(--rule-strong); }
+.fg-results .fg-key + section { margin-top: 0.7rem; }
+.fg-result { margin-top: 0.3rem; }
+/* The name of a request stands under its square, in the space before the next line. */
+.fg-result + .fg-result { margin-top: 1.05rem; }
+/* The words and the count keep their own presses above the reach of the squares. */
+:is(.fg-result p, .fg-row) { position: relative; z-index: 2; }
+.fg-result p { display: flex; justify-content: space-between; align-items: baseline; gap: 1.2em; margin-bottom: 0.25rem; }
+:is(.fg-results, .fg-word[data-stacked]) .fg-over { bottom: auto; top: 100%; height: 1.3rem; }
+:is(.fg-results, .fg-word[data-stacked]) .fg-over i { top: 0; bottom: auto; height: 0.2rem; }
+:is(.fg-results, .fg-word[data-stacked]) .fg-over span { top: 0.15rem; line-height: 1rem; }
+.fg-words { text-wrap: balance; }
 /* ---- Phone ---- */
 .fg[data-size="phone"] .fg-found { grid-template-columns: auto 1fr; }
 .fg[data-size="phone"] .fg-found .fg-n { order: -1; padding-right: 0.4em; }
@@ -155,16 +180,19 @@
 .fg[data-size="phone"] .fg-line .fg-plot { grid-column: 1 / -1; order: 3; margin-inline: 1.1rem; }
 .fg[data-size="phone"] .fg-prompt .fg-plot { min-height: 1.25rem; padding: 0; margin-bottom: 0.35em; }
 .fg[data-size="phone"] .fg-prompt > :not(.fg-plot) { padding: 0.15em 0 0; align-self: start; }
+.fg[data-size="phone"] .fg-prompt > span:first-child { padding-right: 1em; }
 .fg[data-size="phone"] .fg-sethead .fg-plot, .fg[data-size="phone"] .fg-top > span { display: none; }
 
 /* ---- Wide ---- */
 .fg[data-size="wide"] .fg-part { display: grid; grid-template-columns: 11em 1fr; column-gap: 1em; }
 .fg[data-size="wide"] .fg-lead .fg-total { display: block; }
 .fg[data-size="wide"] .fg-line { grid-template-columns: minmax(0, 1fr) 17rem 5rem 5rem 5.4rem; }
-.fg[data-size="narrow"] .fg-line { grid-template-columns: minmax(0, 1fr) 7rem 3.9rem 3.9rem 4.4rem; }
+.fg[data-size="narrow"] .fg-line { grid-template-columns: minmax(0, 1fr) 7.6rem 3.8rem 3.8rem 4.3rem; }
+/* A smaller dot leaves the interval of 60 of 60 in sight. */
+.fg[data-size="narrow"] .fg-prompt .fg-dot { width: 0.5rem; height: 0.5rem; margin: -0.25rem 0 0 -0.25rem; }
 
 /* ---- The prompt of Figure 1 ---- */
 .fg-message blockquote { display: grid; gap: 0.35em; margin: 0; padding-left: 0.95rem; border-left: 2px solid var(--rule-strong); }
-.fg-message p[data-item] { padding-left: 0.8em; text-indent: -0.8em; }
+.fg-message p[data-item] { padding-left: 0.5em; text-indent: -0.5em; }
 .fg-message b { font-weight: 650; }
 .fg-message mark { padding: 0.06em 0.2em 0.1em; border-radius: 2px; background: var(--paid-wash); color: var(--paid-on-wash); font-weight: 600; }

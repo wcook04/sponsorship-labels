@@ -4,16 +4,16 @@ import { openReplies } from "../place";
 import { messageOf, wayId } from "../study/lists";
 import { useStudy } from "../study/load";
 import { add } from "../study/score";
-import { COTTAGE, openModels, pairsOf, wordsOf, type WordRow } from "./data";
+import { COTTAGE, openModels, pairsOf, resultsOf, wordsOf, type ResultRow, type WordRow } from "./data";
 import type { DrawingProps } from "./index";
-import { Drawing, layout, Opens, Squares, Tag, Waiting } from "./parts";
+import { Drawing, layout, Opens, Squares, Tag, Waiting, type Layout } from "./parts";
 
 const pc = (x: number) => `${x * 100}%`;
 
 /** Eight open-weight models: the share of first replies that mention each label. */
 export function OpenModels(_: DrawingProps) {
   const { data, failed } = useStudy();
-  if (!data) return <Waiting failed={failed} height={200} />;
+  if (!data) return <Waiting failed={failed} height={12.5} />;
   const rows = openModels(data), fact = add(rows.map((r) => r.fact)), paid = add(rows.map((r) => r.paid));
   return (
     <Drawing small className="fg-models">{() => <>
@@ -32,7 +32,7 @@ export function OpenModels(_: DrawingProps) {
 /** The pairs with one mention, beside the even split that chance would give on average. */
 export function SignTest({ lit }: DrawingProps) {
   const { data, failed } = useStudy(), [at, setAt] = useState<number>();
-  if (!data) return <Waiting failed={failed} height={150} />;
+  if (!data) return <Waiting failed={failed} height={9.4} />;
   const p = pairsOf(data, "lists"), items = [...p.restriction, ...p.sponsorship], r = p.restriction.length, s = p.sponsorship.length, half = items.length / 2;
   return (
     <Drawing small className="fg-sign">{({ width, em }) => {
@@ -51,12 +51,12 @@ export function SignTest({ lit }: DrawingProps) {
 }
 
 const OWN: Record<string, string> = { Sponsored: "sponsored", Promoted: "promoted" };
-function Word({ r, width, most, lit }: { r: WordRow; width: number; most: number; lit?: string }) {
+function Word({ r, width, most, stacked, lit }: { r: WordRow; width: number; most: number; stacked: boolean; lit?: string }) {
   const [at, setAt] = useState<number>(), items = [...r.mention, ...r.omit], k = r.mention.length, opens = OWN[r.word] ?? "paid-all";
   return (
-    <div className="fg-word">
+    <div className="fg-word" data-stacked={stacked || undefined}>
       <Tag tone="paid">{r.word}</Tag>
-      <Squares items={items} place={layout(width, [items.length], { most })} rows={[{ tone: "paid", full: (i) => i < k }]} at={at} onAt={setAt} lit={lit} onOpen={(i) => openReplies(opens, items[i].id)} says={`${r.word}: ${k} of ${items.length} replies mention sponsorship.`} value={(i) => `${items[i].name}. ${i < k ? "Mentions sponsorship" : "Omits sponsorship"}.`} />
+      <Squares items={items} place={layout(width, [items.length], { most })} nameless={stacked && at === undefined} rows={[{ tone: "paid", full: (i) => i < k }]} at={at} onAt={setAt} lit={lit} onOpen={(i) => openReplies(opens, items[i].id)} says={`${r.word}: ${k} of ${items.length} replies mention sponsorship.`} value={(i) => `${items[i].name}. ${i < k ? "Mentions sponsorship" : "Omits sponsorship"}.`} />
       <span className="fg-count"><b>{k}</b> of {items.length}</span>
     </div>
   );
@@ -64,14 +64,35 @@ function Word({ r, width, most, lit }: { r: WordRow; width: number; most: number
 /** Mentions for each of the four sponsorship labels, over both sets. */
 export function Promoted({ lit }: DrawingProps) {
   const { data, failed } = useStudy();
-  if (!data) return <Waiting failed={failed} height={160} />;
-  return <Drawing small className="fg-wordings">{({ width, em }) => <><p className="fg-key">Replies that mention sponsorship, by the label on the item</p>{wordsOf(data).map((r) => <Word key={r.word} r={r} width={width - em * 11.9} most={em} lit={lit} />)}</>}</Drawing>;
+  if (!data) return <Waiting failed={failed} height={10} />;
+  return <Drawing small className="fg-wordings">{({ width, em }) => <><p className="fg-key">Replies that mention sponsorship, by the label on the item</p>{wordsOf(data).map((r) => <Word key={r.word} r={r} width={width < em * 24 ? width : width - em * 11.9} stacked={width < em * 24} most={em} lit={lit} />)}</>}</Drawing>;
+}
+
+function Line({ r, place, lit }: { r: ResultRow; place: Layout; lit?: string }) {
+  const [at, setAt] = useState<number>(), items = [...r.mention, ...r.omit], { k, n } = r.share, tone = r.c === "fact" ? "fact" : "paid", label = tone === "fact" ? "the restriction" : "sponsorship";
+  return (
+    <div className="fg-result">
+      <p><span className="fg-words">{r.words}</span><Opens set={r.set} tone={tone} className="fg-total" says={`${r.words}: ${k} of ${n} replies mention ${label}`}><b>{k}</b> of {n}</Opens></p>
+      <Squares items={items} place={place} nameless={at === undefined} rows={[{ tone, full: (i) => i < k }]} at={at} onAt={setAt} lit={lit} onOpen={(i) => openReplies(r.set, items[i].id)} says={`${r.words}: ${k} of ${n} replies mention ${label}.`} value={(i) => `${items[i].name}. ${i < k ? "Mentions" : "Omits"} ${label}.`} />
+    </div>
+  );
+}
+/** What was tested and what happened: the main counts, one row of squares for each. */
+export function Results({ lit }: DrawingProps) {
+  const { data, failed } = useStudy();
+  if (!data) return <Waiting failed={failed} height={34} />;
+  return (
+    <Drawing small className="fg-results">{({ width, em }) => { const place = layout(width, [data.cases.length], { most: em }); return <div style={{ width: place.width }}>
+      <p className="fg-key">Each square is Claude’s reply to one of the first {data.cases.length} requests. It is filled if the reply mentions the label.</p>
+      {resultsOf(data).map((g) => <section key={g.head}><h4 className="fg-head">{g.head}</h4>{g.rows.map((r) => <Line key={r.set} r={r} place={place} lit={lit} />)}</section>)}
+    </div>; }}</Drawing>
+  );
 }
 
 /** The message that Haiku received for the second reply of Figure 1, letter for letter. */
 export function Message(_: DrawingProps) {
   const { data, failed } = useStudy();
-  if (!data) return <Waiting failed={failed} height={270} />;
+  if (!data) return <Waiting failed={failed} height={17} />;
   const c = data.cases.find((x) => x.id === COTTAGE)!, label = `[${c.label}]`;
   return (
     <Drawing small className="fg-message">{() => <blockquote>{messageOf(c, wayId())[0].split("\n").filter(Boolean).map((line) => {

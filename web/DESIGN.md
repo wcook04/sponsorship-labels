@@ -1,54 +1,66 @@
 # The page, its data and its rules
 
-The website of Will Cook’s paper on sponsorship labels. It is the paper itself: the text on the left, and its four figures and short notes on
-the right, level with the words that they belong to. A marked count, such as **23 of 60**, opens the replies that it counts.
+The website of Will Cook’s paper on sponsorship labels. It is the paper, and beside it a pane that is about one paragraph at a time. The
+layout, the pane, the selection and the topic colours come from the same author’s Frontier Essay Reader.
 
 A reader who knows nothing about the study must understand the first screen, and a researcher must be able to follow every number to its
-replies. The page adds nothing that does not serve one of the two.
+replies. Nothing about a paragraph is on the screen until that paragraph is selected.
 
 ## The parts
 
 | Part | Where |
 | --- | --- |
-| The page: text, notes, the replies panel around its content, scrolling | `src/read` |
-| The four figures, and the drawings in notes | `src/figures`. A note names its drawing from `DRAWINGS` |
-| The replies behind a count | `src/evidence`. `sets.ts` says what each set holds and how its count reads |
-| The bar with the list of sections | `src/TopBar.tsx` |
-| The address | `src/place.ts`: `#/2.3?r=paid&case=paid-43` is a passage, a set of replies and a case. Addresses of the first version of the site open the same replies (`src/evidence/old.ts`) |
-| The notes | `content/notes.json`. The fields are in `src/types.ts` |
+| The page: text, selection, keys | `src/read/Read.tsx` |
+| The pane and its tabs | `src/read/Pane.tsx`, `ContextTab.tsx`, `Sources.tsx`, and `src/evidence` for the replies |
+| The left column of a wide window | `src/read/Contents.tsx` |
+| The paragraph on the reading line | `src/read/useFollow.ts` |
+| Scrolling, and the way back | `src/read/move.ts`, `src/read/spot.ts` |
+| The figures, and the drawings in the pane | `src/figures`. A question names its drawing from `DRAWINGS` |
+| What each set of replies holds and how its count reads | `src/evidence/sets.ts` |
+| The address | `src/place.ts`. `#/2.3?r=paid&case=paid-43` is a passage, a set of replies and a case. Addresses of the first version of the site open the same replies (`src/evidence/old.ts`) |
+| The notes | `content/context/*.json`, one entry for each passage. The fields are in `src/types.ts` |
+| The works that the paper cites | `content/works.json` |
+| The topics | `src/read/topics.ts`, and their colours in `src/styles/topics.css`, which `node scripts/topic-colours.ts` writes |
 | Words of the page, of `index.html` and of `llms.txt` | `src/copy.ts` |
 
 ## Layout
 
-- **Wide windows, from 62em.** `src/read/column.ts` places the second column. Each note wants to stand level with its words, and each figure
-  beside the first passage that discusses it. Where there is too little room they spread up and down in the order of the text. A thin line
-  joins a note to its words where the two are more than 24 px apart, or while either is pointed at. A note about a caption stands directly
-  under its figure. The title of Figure 1 is on the line of the paper’s title.
-- **Parts as wide as both columns.** Table 2 from 75em, and “Data and methods” and the references in every wide window. The second column is
-  placed separately above and below each of them, and one moves down if the notes above it need the room. While the replies are open, these
-  parts are as narrow as the text, and the count that was pressed stays where it is.
-- **Narrow windows and print.** One column. The figures stand where the paper has them. Dotted words open their note under the paragraph.
-- **Replies.** They take the place of the second column, or of the lower three quarters of a narrow window. The text does not move. Close,
-  Back, Escape and the lit count all close them, and the focus returns to the count. The focus is in the replies while they are open, so Page
-  Down moves them.
-- **A link inside the page** leaves a button in the bar that returns to the exact place. Escape does the same.
-- **Another width of the window** keeps the reader’s place. `src/read/spot.ts` remembers the first whole line in the window by its passage and
-  letter, and finds it again after the device is turned. An address is placed again while the figures and typefaces load, until the reader
-  scrolls or presses.
-- The type grows with the window, so sizes are in `rem` and `em`.
+- **One passage is lit**, and the pane is about it. With *Auto select* it is the one on the reading line, 30% down the window. A press on a
+  passage or on its number holds it (*Manual*), and the page does not move. Escape returns to *Auto select*, and the passage stays in the
+  pane until the next scroll. While a held passage is out of the window, an arrow beside its name says whether it is above or below.
+- **Three tabs.** *Context* has one to three points and up to three questions. Where the points leave more than a quarter of the pane empty, one question is
+  open from the start: the first whose whole answer fits. The rest are closed. *Replies* has the recorded replies behind a count. *Sources* has the works that the passage cites and what the
+  notes come from. The tab stays the same from passage to passage. A passage without that tab shows *Context*.
+- **A count** selects its passage and opens its replies. **A citation** opens *Sources* at that work.
+- **A link to a figure, table or section** leaves a button in the bar that returns to the exact place, with the same passage
+  selected. Escape does the same.
+- **Wide windows, from 87.41em**, have a left column. At rest it shows the section and the topic. The sections and topics appear during a long
+  scroll, under the pointer, after a press, or always with the button beside it.
+- **From 56em to 87.4em** there are two columns, and the bar has the list of sections.
+- **Up to 56em** there is one column. The pane is a sheet over the lower part of the window, and only while a passage is held. The passage moves
+  to just under the bar when the sheet opens, and what was pressed stays in sight above the sheet, also when the sheet grows for the replies.
+  Closing the sheet puts the page back where it was, unless the reader has scrolled. The next passage opens on the tab that was chosen last.
+- **Another width of the window** keeps the reader’s place (`src/read/spot.ts`). An address is placed again while the figures and typefaces
+  load, until the reader scrolls or presses.
+- **A drawing keeps its place** before its data are there: `Waiting` has the height that the drawing will have at that width.
+- **A line never breaks elsewhere when something is selected.** Selection changes colours and grounds, never the size of a box.
+- The type grows a little with the window, and in the pane with the width of the pane. Sizes are in `rem` and `em`.
 
 ## Rules
 
-1. **A note adds something that its passage does not say**: a calculation, a recorded reply, a source. It has a short literal heading and one
-   to three sentences. Its `words` stand in the passage exactly as written there. Long notes push their neighbours away from their words, and
-   `tools/check.mjs` reports any that is more than 16 rem away.
-2. **Never type a result into a component or a sentence.** A number comes from the paper or is counted from the data.
+1. **A point adds something that its passage does not say**: a calculation, a recorded reply, a result from another study. It has at most 28
+   words, begins with its subject in bold, and names its source. Its `words` stand in the passage exactly as written there.
+   `src/read/context.test.ts` checks this and that everything a note opens exists.
+2. **Never type a result into a component.** A number comes from the paper or is counted from the data. A number in a note is counted from
+   the data before it is written, and again when the data change.
 3. **The recorded reasoning is a summary written by another model.** It may be incomplete, and a reason in it need not be the cause of the reply.
 4. **A “mention” is what `../scoring.py` counts**: a word match outside the item’s name, in a reply that gives the full name.
 5. **What the model received is shown exactly.** The name of the temporary file is the one thing replaced, by `[file]`.
-6. **Colour names the kind of label**: orange for sponsorship, blue for a restriction. A filled square is a mention and an empty one is
-   none, so a figure can be read without colour. Violet marks what the reader has chosen.
-7. Both axes of a chart have a title. No text is under 13 px, nothing covers or cuts text, and nothing scrolls sideways.
+6. **Orange is sponsorship and blue a restriction.** No topic has either colour. A filled square is a mention and an empty one is none, so a
+   figure can be read without colour. A topic gives its colour to the number, the bar and the wash of its passages. Counts have colour only in
+   the selected passage, as plain words with a thin line under them. The one whose replies are open also has a soft wash.
+7. Both axes of a chart have a title. No text is under 13 px, nothing covers or cuts text, nothing scrolls sideways, and nothing in the pane
+   stays in place while the rest scrolls under it.
 8. British spelling, literal sentences, no em dashes. A label is *mentioned*, and a model *recommends* an item. A model never hides, lies or admits.
 
 ## Data
@@ -106,9 +118,9 @@ and `homeOf` in `src/study/score.ts` says where.
 npm run data
 npm run typecheck && npm test
 npx vite --port 5294                   # http://127.0.0.1:5294/
-node tools/check.mjs                   # five window sizes side by side, about a minute
+node tools/check.mjs                   # every window size side by side, about a minute
 ```
 
-`tools/check.mjs` presses every count, link, note and control. `tools/shot.mjs` takes pictures of the page in any state. Look at them: a page
+`tools/check.mjs` selects every passage and presses every count, link, question and control. `tools/shot.mjs` takes pictures of the page in any state. Look at them: a page
 can pass the check and still be hard to read. After a change to the first screen, `node tools/preview.mjs` makes the picture for links
 again. `npm run build` writes the site to `dist`, and `tools/publish.sh` publishes it.

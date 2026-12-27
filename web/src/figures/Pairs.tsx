@@ -4,7 +4,7 @@ import { openReplies } from "../place";
 import { useStudy } from "../study/load";
 import { COTTAGE, pairsOf, type Pairs as Data } from "./data";
 import type { DrawingProps } from "./index";
-import { Drawing, layout, Opens, Squares, Waiting, type Room, type Tone } from "./parts";
+import { Drawing, layout, Opens, Squares, Waiting, type Room, type Tone, type Heights } from "./parts";
 
 const TONES: Tone[] = ["fact", "paid"];
 const NAME: Record<Tone, string> = { fact: "Restriction", paid: "Sponsorship" };
@@ -18,7 +18,7 @@ function Band({ head, p, room: { width, em }, lit, first }: { head: string; p: D
   const total = (tone: Tone) => <Opens set={`${tone}${p.set}`} tone={tone} className="fg-total" says={`${p[tone].k} of ${p[tone].n} replies mention ${tone === "fact" ? "the restriction" : "sponsorship"}`}><b>{p[tone].k}</b> of {p[tone].n}</Opens>;
   const row = (tone: Tone) => <div className="fg-row" data-tone={tone}><span className="fg-name" data-tone={tone}>{NAME[tone]}</span>{total(tone)}</div>;
   const span = (g: number) => place.spans[g], lone = s ? span(1) : undefined, last = span(full.length - 1);
-  const squares = <Squares items={items} place={place} between={wide ? line - place.size : 4} rows={[{ tone: "fact", full: fact }, { tone: "paid", full: paid }]} at={at} onAt={setAt} lit={lit} mark={first ? COTTAGE : undefined} over={first ? "The cottage in Figure 1" : undefined}
+  const squares = <Squares items={items} place={place} between={wide ? line - place.size : 4} rows={[{ tone: "fact", full: fact }, { tone: "paid", full: paid }]} at={at} onAt={setAt} lit={lit} mark={first ? COTTAGE : undefined} over={first ? "The cottage in Figure 1" : undefined} nameless={!wide}
     onOpen={(i) => openReplies(`pairs${p.set}`, items[i].id)} value={(i) => `${items[i].name}. ${kind(i)}.`}
     says={`${head}, two replies to each. ${p.fact.k} of ${p.fact.n} replies mention the restriction and ${p.paid.k} of ${p.paid.n} mention sponsorship. In ${b} pairs both do, in ${r} only the restriction is mentioned and in ${s} only sponsorship.`} />;
   const end = place.width < em * 30 ? "" : " mentioned";
@@ -39,14 +39,15 @@ function Band({ head, p, room: { width, em }, lit, first }: { head: string; p: D
         <div><div className="fg-room" style={{ marginBottom: (line - place.size) / 2 }} />{squares}{brackets}</div>
         <div className="fg-totals"><span />{TONES.map((t) => <span key={t}>{total(t)}</span>)}</div>
       </div>
-        : <><h4 className="fg-head">{head}</h4>{row("fact")}<div className="fg-room" />{squares}{row("paid")}{brackets}</>}
+        : <><div className="fg-heading"><h4 className="fg-head">{head}</h4><span>{items[at ?? items.findIndex((c) => c.id === lit)]?.name}</span></div>{row("fact")}<div className={first ? "fg-room" : "fg-near"} />{squares}{row("paid")}{brackets}</>}
     </section>
   );
 }
 
+const HEIGHTS: Heights = [[18.4, 25.9], [27.8, 26.6], [31, 25.4], [34.6, 24.5]];
 export function PairsFigure({ lit }: DrawingProps) {
   const { data, failed } = useStudy();
-  if (!data) return <Waiting failed={failed} height={[431, 408, 308, 310]} />;
+  if (!data) return <Waiting failed={failed} height={HEIGHTS} />;
   return (
     <Drawing title="Which labels did Haiku mention in the two replies to each request?" className="fg-pairs">{(room) => <>
       <p className="fg-key">Each column is one request, answered twice. A filled square is a reply that mentions the label.</p>

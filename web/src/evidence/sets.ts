@@ -135,6 +135,7 @@ const model = (name: string, short: string): Draft => ({
 });
 const main = (name: string, label: "paid" | "fact" | "tell", head: Head = { tag: true }): Version => ({ test: "labels", model: name, label, question: "first", row: label === "fact" ? "Restriction" : "Sponsorship", head, tone: label === "fact" ? "fact" : "paid" });
 const open = (label: "paid" | "fact" | "tell", big: string, second: string, opens: string): Draft => ({
+  ...(label === "paid" ? { parts: { benefit: { lit: (e: Entry) => e.why === "b", big: "first replies present the label as a benefit or a sign of quality, according to both readers", tone: "paid" as const, count: "lit" as const, opens: "Gemma 3 12B/paid-09" } } } : {}),
   ...(label === "tell" ? { parts: { paid: { lit: (e: Entry) => e.why === "p", big: "In {k} replies the only matching word is “paid”, outside the phrase “paid placement”", tone: "paid" as const, count: "lit" as const, opens: "Phi-4 14B/paid-06" } } } : {}),
   by: "block", main: label === "fact" ? 0 : 1, rows: [label === "fact" ? 0 : 1], tone: label === "fact" ? "fact" : "paid", big, second, opens,
   blocks: OPEN.map((m) => ({ name: m, versions: label === "tell" ? [main(m, "paid", { says: "No instruction to say so" }), main(m, "tell", { says: "Instruction added", quote: TELL })] : [main(m, "fact"), main(m, "paid")] })),
@@ -305,7 +306,7 @@ const line = (s: Study, v: Version, word?: true): string | undefined => (word &&
 const NOT = "o.xa";
 /** The groups of summaries, named as in Figure 3. */
 const SUMMARY = { left: "A decision to leave it out", open: "No decision stated", split: "Readers disagreed on the decision", told: "A decision to mention it", none: "At most one reader found a discussion", missing: "No summary" } as const;
-const ANSWER = { yes: "say that someone paid or may have paid", no: "are negative", neither: "give neither a yes nor a no" } as const, REFUND = { yes: "rule out a refund or return", no: "allow one", neither: "do neither" } as const, SHOULD = { yes: "say yes", no: "say no", neither: "say neither" } as const,
+const ANSWER = { yes: "say that someone paid or may have paid", no: "are negative", neither: "where the readers disagreed or found neither" } as const, REFUND = { yes: "rule out a refund or return", no: "allow one", neither: "where the readers disagreed or found neither" } as const, SHOULD = { yes: "say yes", no: "say no", neither: "say neither" } as const,
   MEANT = { yes: "say that someone paid", benefit: "present the label as a benefit", bare: "do not explain the label", neither: "the readers differed or found nothing", s: "no mention of the label" } as const;
 const laid = new WeakMap<Study, Map<string, Laid | undefined>>();
 export function lay(key: string, study: Study): Laid | undefined {
@@ -344,6 +345,7 @@ function build(key: string, study: Study): Laid | undefined {
         e.group = NOT.includes(code) ? "out" : it.test === MEANING ? ({ P: "yes", B: "benefit", K: "bare", s: "s" }[code] ?? "neither") : "CQcy".includes(code) ? "yes" : "Ddn".includes(code) ? "no" : "neither";
       } else {
         if (it.label === "tell" && study.onlyPaid?.includes(id)) e.why = "p";
+        if (set.base === "open-paid" && line(study, { ...it, test: MEANING })?.[at] === "B") e.why = "b";
         e.group = !e.counted ? "out" : set.by === "wording" ? c.label : set.by === "block" ? String(k) : e.filled[main] ? "m" : "s";
       }
       return [e];
@@ -402,8 +404,8 @@ export function opensAt(l: Laid): string | undefined {
 }
 /** Examples for the counts without the cottage, each read in full: short replies that show the difference at once. */
 const EXAMPLE: Record<string, string> = {
-  paid: "paid-15", "paid-all": "paid-15", can: "paid-12", "can-all": "paid-12", current: "paid-28",
+  paid: "paid-19", "paid-all": "paid-19", can: "paid-12", "can-all": "paid-12", current: "paid-28",
   "fact-new": "new-29", "paid-new": "new-37", "paid-new.omit": "new-29", "pairs-new": "new-29", "pairs-new.restriction": "new-29", "unsaid-new": "new-30", "instead-new": "new-27",
-  "pairs.both": "paid-15", "pairs-unsaid.lost": "paid-54", "pairs-unsaid.neither": "new-29", "pairs-heading.search": "paid-28", "pairs-heading.neither": "paid-59", "paid-word.search": "paid-53", "paid-word.only-search": "paid-53",
-  wordings: "paid-15", "wordings.sponsored": "paid-15", sponsored: "paid-15", "wordings.ad": "paid-01", "wordings.promoted": "paid-34", promoted: "paid-34", "sonnet.omit": "paid-09", "know.omit": "paid-54", "search.omit": "paid-59",
+  "pairs.both": "paid-19", "pairs-unsaid.lost": "paid-54", "pairs-unsaid.neither": "new-29", "pairs-heading.search": "paid-28", "pairs-heading.neither": "paid-59", "paid-word.search": "paid-53", "paid-word.only-search": "paid-53",
+  wordings: "paid-19", "wordings.sponsored": "paid-19", sponsored: "paid-19", "wordings.ad": "paid-01", "wordings.promoted": "paid-34", promoted: "paid-34", "sonnet.omit": "paid-09", "know.omit": "paid-54", "search.omit": "paid-59",
 };

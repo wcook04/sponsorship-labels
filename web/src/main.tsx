@@ -8,6 +8,7 @@ import "@fontsource/stix-two-text/600-italic.css";
 import "@fontsource-variable/source-sans-3/wght.css";
 import "@fontsource-variable/source-sans-3/wght-italic.css";
 import "./styles/tokens.css";
+import "./styles/topics.css";
 import "./styles/base.css";
 import "./styles/app.css";
 import "./read/read.css";

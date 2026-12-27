@@ -4,14 +4,15 @@ import { useStudy } from "../study/load";
 import type { Share } from "../study/score";
 import { promptsOf, wilson } from "./data";
 import type { DrawingProps } from "./index";
-import { Drawing, Waiting } from "./parts";
+import { Drawing, Waiting, type Heights } from "./parts";
 
 const pc = (x: number) => `${x * 100}%`, words = ({ k, n }: Share) => `${k} of ${n}`;
 const Lines = ({ base }: { base: number }) => <>{[0, 0.25, 0.5, 0.75, 1].map((x) => <i key={x} className="fg-grid" style={{ left: pc(x) }} />)}<i className="fg-base" style={{ left: pc(base) }} /></>;
 
+const HEIGHTS: Heights = [[18.4, 62.6], [21.5, 60], [23, 57.4], [27.1, 56.1], [27.8, 50.8], [30.9, 39.4], [34.6, 39.4], [37, 38.1], [39.1, 36.8]];
 export function Prompts(_: DrawingProps) {
   const { data, failed } = useStudy();
-  if (!data) return <Waiting failed={failed} height={[950, 689, 588, 526]} />;
+  if (!data) return <Waiting failed={failed} height={HEIGHTS} />;
   const groups = promptsOf(data), start = groups[0].rows[0].all, base = start.k / start.n;
   return (
     <Drawing title="How often did Haiku mention sponsorship under each prompt?" className="fg-prompts">{({ size }) => {

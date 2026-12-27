@@ -12,13 +12,15 @@ export function Squares({ laid, at, choose, w, rem }: { laid: Laid; at?: string;
   const box = useRef<HTMLDivElement>(null), [over, setOver] = useState<{ e: Entry; x: number } | null>(null);
   const { set, rows, groups, blocks } = laid, part = set.part ? set.parts[set.part] : undefined, two = rows.length > 1, models = !two && set.by === "block", long = models && (w - 11.2 * rem) / 60 >= 0.6 * rem;
   const narrow = w < 27 * rem, counts = two && set.by !== "pair", above = counts && narrow, beside = (models || set.by === "summary") && !narrow;
-  const side = counts ? (above ? 0 : 10.8 * rem) : two ? 6.9 * rem : long ? 11.6 * rem : beside ? (models ? 11.6 : 17.8) * rem : 0, most = Math.max(...groups.map((g) => g.entries.length));
+  const side = counts ? (above ? 0 : 10.8 * rem) : two ? 6.3 * rem : long ? 11.6 * rem : beside ? (models ? 11.6 : 17.8) * rem : 0, most = Math.max(...groups.map((g) => g.entries.length));
   const room = w - side, fits = (n: number, least: number) => room / n >= least * rem;
   const cols = long ? 60 : set.by === "summary" ? (fits(most, 0.62) ? Math.max(most, 20) : fits(30, 0.62) ? 30 : 20) : set.by === "pair" && fits(45, 0.66) ? 45 : fits(30, 0.62) ? 30 : 20, pitch = Math.min((models ? 0.78 : 1.05) * rem, Math.floor((10 * room) / cols) / 10);
   const style = { "--p": `${pitch}px`, "--side": `${side}px`, "--h": long ? `max(${pitch}px, 1.05rem)` : `${pitch}px` } as CSSProperties;
-  /** The rows have their names once, beside the first of them, and a set of replies has them with their counts in each of its groups. */
-  const named = (g: number, line: number) => two && !above && line === 0 && (counts || g === 0);
-  const label = (i: number, id: string) => { const v = blocks[0].versions[i]; return <span key={v.row}><span>{v.row}</span>{counts && <b data-tone={v.tone}>{rowCount(laid, i, set.by === "block" ? Number(id) : undefined)}</b>}</span>; };
+  /** The rows of each group have their names beside the first of them, and a set of replies has the counts there too. */
+  const named = (line: number) => two && !above && line === 0;
+  /** A version whose replies nobody judged has no count. */
+  const countIn = (i: number, id: string) => { const n = rowCount(laid, i, set.by === "block" ? Number(id) : undefined); return n.endsWith(" of 0") ? SAYS.unjudged : n; };
+  const label = (i: number, id: string) => { const v = blocks[0].versions[i]; return <span key={v.row}><span>{v.row}</span>{counts && <b data-tone={v.tone}>{countIn(i, id)}</b>}</span>; };
   const show = useCallback((e: Entry, el: HTMLElement) => { const a = el.getBoundingClientRect(), b = box.current!.getBoundingClientRect(); setOver({ e, x: a.left + a.width / 2 - b.left }); }, [box]);
   const key = (ev: KeyboardEvent) => {
     const all = [...box.current!.querySelectorAll<HTMLElement>("[data-id]")], now = all.findIndex((x) => x.dataset.id === at);
@@ -63,14 +65,14 @@ export function Squares({ laid, at, choose, w, rem }: { laid: Laid; at?: string;
   };
   return (
     <div ref={box} className="ev-squares" style={style} role="group" aria-label={SAYS.squares} data-by={set.by} data-beside={(long ? "long" : beside) || undefined} data-two={two || undefined} data-counts={counts || undefined} onKeyDown={key} onClick={near}>
-      {strips.filter((g) => g.entries.length).map((g, n) => (
+      {strips.filter((g) => g.entries.length).map((g) => (
         <div key={g.id} className="ev-group" data-lit={g.entries.some((e) => e.lit) || undefined}>
           {title(g) && <p className="ev-group__name">{title(g)}</p>}
           {above && !g.out && <div className="ev-rows ev-rows--above">{rows.map((i) => label(i, g.id))}</div>}
           <div className="ev-lines">
             {chunks(g.entries, cols).map((line, i) => (
-              <div key={i} className="ev-line" data-named={(named(n, i) && !g.out) || undefined}>
-                {side > 0 && two && <span className="ev-rows">{named(n, i) && !g.out && rows.map((k) => label(k, g.id))}</span>}
+              <div key={i} className="ev-line" data-named={(named(i) && !g.out) || undefined}>
+                {side > 0 && two && <span className="ev-rows">{named(i) && !g.out && rows.map((k) => label(k, g.id))}</span>}
                 {line.map(column)}
               </div>
             ))}

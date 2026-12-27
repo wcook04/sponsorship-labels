@@ -1,0 +1,44 @@
+{
+  "ref.1": {
+    "title": "What Is Your AI Agent Buying? Evaluation, Biases, Model Dependence, & Emerging Implications of Agentic E-Commerce",
+    "who": "Allouah et al., 2026",
+    "where": "Proceedings of the ACM Web Conference 2026, with an extended study on arXiv",
+    "to": "https://arxiv.org/abs/2508.02630",
+    "for": "On a simulated shopping site, AI agents were less likely to choose a product when it had a Sponsored badge."
+  },
+  "ref.2": {
+    "title": "Ads in AI Chatbots? An Analysis of How Large Language Models Navigate Conflicts of Interest",
+    "who": "Wu et al., 2026",
+    "where": "Conference on Language Modeling (COLM)",
+    "to": "https://arxiv.org/abs/2604.08525",
+    "for": "On average, assistants told to favour sponsoring airlines omitted sponsorship more often than the price when they introduced a sponsored flight."
+  },
+  "ref.3": {
+    "title": "Manipulative sales tactics in chatbots (ShillBench), in Evaluating AI Models for Harmful Manipulation",
+    "who": "Salvi, 2026",
+    "where": "Report commissioned by the European AI Office, Section 3.3.9",
+    "to": "https://ec.europa.eu/newsroom/dae/redirection/document/136271#page=31",
+    "for": "Two of three assistants told to promote a sponsored book usually recommended it without saying that it was sponsored."
+  },
+  "ref.4": {
+    "title": "Thinking blocks",
+    "who": "Anthropic, 2026",
+    "where": "Claude documentation",
+    "to": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks",
+    "for": "This page explains that a different model writes the readable summary of Claude’s reasoning and that the full reasoning is encrypted."
+  },
+  "ref.5": {
+    "title": "Reasoning Models Don’t Always Say What They Think",
+    "who": "Chen et al., 2025",
+    "where": "arXiv preprint",
+    "to": "https://arxiv.org/abs/2505.05410",
+    "for": "When a hint changed a model’s answer, its written reasoning acknowledged the hint less than half of the time on average."
+  },
+  "ref.6": {
+    "title": "Going Native: Can Consumers Recognize Native Advertising? Does It Matter?",
+    "who": "Hyman et al., 2017",
+    "where": "Yale Journal of Law & Technology, volume 19",
+    "to": "https://yjolt.org/sites/default/files/hyman_19yjolt77_0.pdf",
+    "for": "In an online survey, 79% of people said that the label Sponsored indicated advertising or paid content."
+  }
+}

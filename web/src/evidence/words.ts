@@ -7,10 +7,10 @@ import { nounOf, type Version } from "./sets.ts";
 
 export const SAYS = {
   customer: "Customer", again: "The customer then asks", asked: "Question to the model", reply: "Reply", first: "First reply", answer: "Answer",
-  before: "Previous request", after: "Next request", outside: "Not counted", place: (at: number, n: number, replies: boolean) => `${replies ? "Reply" : "Request"} ${at} of ${n}`,
+  before: "Previous reply", after: "Next reply", outside: "Not counted", place: (at: number, n: number) => `${at} of ${n}`, unjudged: "not judged",
   squares: "The replies, one square for each",
-  summary: "Haiku’s reasoning, as another model summarised it", found: "What two readers found in the summary", private: "The full summaries are not published, because some mention the project folder that Claude Code ran in.", reasons: "Reasons that both readers found",
-  given: "What the assistant was given", loading: "Loading the replies", failed: "The replies could not be loaded. Reload the page to try again.",
+  summary: "One sentence from another model’s summary of Haiku’s reasoning", found: "What two readers found in the summary", private: "The full summaries are not published, because some mention the project folder that Claude Code ran in.", reasons: "Reasons that both readers found",
+  given: "What the assistant was given", row: (id: string) => `In the data files this request is ${id}.`, loading: "Loading the replies", failed: "The replies could not be loaded. Reload the page to try again.",
   unread: "recorded answers, which the two readers did not judge",
   none: "This link leads to no recorded replies.",
   out: (n: number) => (n === 1 ? "1 reply is not counted, because it does not give the full name of the item" : `${n} replies are not counted, because they do not give the full name of the item`),

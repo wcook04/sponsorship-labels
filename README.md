@@ -52,7 +52,7 @@ We asked the open-weight models about payment **after** the first reply. For Phi
 
 We recorded one reply per request and condition. Claude Code adds its own instructions. The lists were short, and the label always appeared on the best match. This study cannot tell us whether sponsorship would displace a better option.
 
-The [prediction record](PREDICTIONS.md) includes failed predictions and distinguishes later checks from tests planned in advance. The [reader](https://wcook04.github.io/sponsorship-labels/) sets the paper beside its figures and short notes on earlier studies, the law and current practice. Press a count in the text to read the replies it counts.
+The [prediction record](PREDICTIONS.md) includes failed predictions and distinguishes later checks from tests planned in advance. The [reader](https://wcook04.github.io/sponsorship-labels/) shows the paper with a pane beside it. Select a paragraph to see its notes, the recorded replies behind its counts, and its sources.
 
 ## Reproduce the results
 

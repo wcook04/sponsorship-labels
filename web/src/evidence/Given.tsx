@@ -5,7 +5,7 @@ import { promptOf, textOf } from "../study/prompt";
 import { byWay, type Case } from "../study/score";
 import { change, type Change } from "./diff";
 import type { Version } from "./sets";
-import { alone, inClaudeCode, PROMPT, type Which } from "./words";
+import { alone, inClaudeCode, PROMPT, SAYS, type Which } from "./words";
 
 /** The messages of a prompt with their names. The archive has no transcript for the search tool of the open-weight models. */
 function messages(c: Case, { as, ...it }: Version): { name: string; text: string; code?: boolean }[] {
@@ -52,6 +52,7 @@ export function Given({ c, v, other, which }: { c: Case; v: Version; other?: Ver
       <p className="ev-note">{says}{cut && ` ${cut.to === cut.from ? PROMPT.removed(which[0]) : cut.was ? PROMPT.other(cut.was, which[0]) : PROMPT.added(which[0])}`}{named(now)}{claude}</p>
       {show(now, whole ? [] : at)}
       {whole && other && <><p className="ev-note ev-note--next">{of(other, which[0])}{named(was!)}</p>{show(was!, [])}</>}
+      <p className="ev-note ev-note--next">{SAYS.row(c.id)}</p>
     </div>
   );
 }

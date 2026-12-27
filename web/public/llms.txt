@@ -50,6 +50,6 @@ In the data the value `paid` stands for a sponsorship label, `fact` for a return
 - List as search data (incomplete): The list as a search result with the fields sponsored and refundable. Granite 4 Micro and Qwen3.5 9B.
 
 ## Page
-- [The paper](https://wcook04.github.io/sponsorship-labels/): its full text with four live figures and notes. A count in the text opens the replies behind it
+- [The paper](https://wcook04.github.io/sponsorship-labels/): its full text with four figures. The pane beside it shows notes, recorded replies and sources for the selected paragraph
 - [Text of the paper](https://wcook04.github.io/sponsorship-labels/data/paper.json): one entry for each paragraph, figure, table and reference
 - [PDF](https://wcook04.github.io/sponsorship-labels/paper.pdf) and [supplement](https://wcook04.github.io/sponsorship-labels/supplement.pdf)

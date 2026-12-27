@@ -1,54 +1,41 @@
-// Where the page scrolls, and when. Opening and closing the replies never moves it. A link inside the page does, and Back returns to
-// the place that was left. The page keeps its own scroll positions, because the browser would also restore one when the replies close.
+// Where the page scrolls, and when. Holding a passage never moves it. A link inside the page does, and Back returns to the place that
+// was left. The page keeps its own scroll positions, because the browser would also restore one when the sheet of a phone closes.
 import { useEffect, useLayoutEffect, type RefObject } from "react";
-import { read } from "../place";
-import type { Place } from "../types";
+import { passageOf } from "../evidence/old";
+import { left, ONE_COLUMN, read, type Left } from "../place";
 import { goToSpot, spotNow, type Spot } from "./spot";
 
-export const ONE_COLUMN = "print, (max-width: 61.99em)";
-
-const base = (set: string) => set.split(".")[0];
-/** The count in the text that opens these replies: in the passage of the address where it has one, and otherwise the first. */
-export function countAt(root: HTMLElement | null, { at, r, id }: Place): HTMLElement | undefined {
-  if (!root || !r) return;
-  const all = [...root.querySelectorAll<HTMLElement>(".count")], here = at ? root.querySelector(`#${CSS.escape(`p-${at}`)}`) : null;
-  const best = (list: HTMLElement[]) => list.find((x) => x.dataset.set === r && (!id || x.dataset.case === id)) ?? list.find((x) => x.dataset.set === r) ?? list.find((x) => base(x.dataset.set!) === base(r));
-  return best(all.filter((x) => here?.contains(x))) ?? (at ? undefined : best(all.filter((x) => !x.closest(".rd-how"))));
-}
 /** "5.1" is the first passage of Section 5, and "s5.1" the heading of Section 5.1. */
 const target = (root: HTMLElement | null, at: string) => root?.querySelector<HTMLElement>(at.startsWith("s") ? `#${CSS.escape(`h-${at.slice(1)}`)}` : `#${CSS.escape(`p-${at}`)}, #${CSS.escape(`h-${at}`)}`);
+/** The first passage of a section begins at the heading. */
+export const beginning = (el: HTMLElement): number => { const h = el.previousElementSibling; return (h?.matches("h2, h3") ? h : el).getBoundingClientRect().top; };
 const bar = () => document.querySelector(".topbar")?.getBoundingClientRect().height ?? 0;
 
-/** Scrolls to a passage or a heading, and shows a line beside it for a moment. What is whole in the window stays where it is, unless
-    the page has only just opened. */
-export function show(root: HTMLElement | null, at: string, first = false): void {
+/** Scrolls to a passage or a heading. What is whole in the window stays where it is, unless the page has only just opened. */
+function arrive(root: HTMLElement | null, at: string, first = false): void {
   const el = target(root, at);
-  if (at === "abstract") return window.scrollTo({ top: 0, behavior: "instant" });
   if (!el) return;
-  const box = el.getBoundingClientRect(), whole = box.top >= bar() + 8 && box.bottom <= window.innerHeight - 8;
-  if (first || !whole) window.scrollTo({ top: Math.max(0, window.scrollY + box.top - bar() - 24), behavior: "instant" });
+  // On a phone the sheet covers the lower part of the window, and more of it with replies.
+  const set = read(window.location.hash).r, one = window.matchMedia(ONE_COLUMN).matches, sheet = one && el.matches(".blk") ? Math.max(document.querySelector<HTMLElement>(".pane")?.offsetHeight ?? 0, window.innerHeight * (set ? 0.66 : 0.3)) : 0, low = window.innerHeight - sheet;
+  // The abstract is under the title, and has the top of the page where some of it shows.
+  if (at === "abstract") { window.scrollTo({ top: 0, behavior: "instant" }); if (el.getBoundingClientRect().top < low - 60) return; }
+  const box = el.getBoundingClientRect(), whole = box.top >= bar() + 8 && box.bottom <= low - 8;
+  if (first || !whole) window.scrollTo({ top: Math.max(0, window.scrollY + beginning(el) - bar() - 24), behavior: "instant" });
+  // The count whose replies are asked for is in sight too.
+  const count = sheet && set ? el.querySelector(`.count[data-set="${CSS.escape(set)}"]`)?.getBoundingClientRect() : undefined;
+  if (count && count.bottom > low - 16) window.scrollBy({ top: count.top - (bar() + low) / 2, behavior: "instant" });
   el.focus({ preventScroll: true });
-  for (const old of root!.querySelectorAll("[data-here]")) old.removeAttribute("data-here");
-  void el.offsetWidth; el.setAttribute("data-here", "");
-  window.setTimeout(() => el.removeAttribute("data-here"), 1900);
 }
 
-interface Left { opened?: boolean; from?: string; y?: number; spot?: Spot }
-const state = () => (window.history.state ?? {}) as Left;
 /** The place that was left: the same scroll position, or the same line where the window has another width now. */
-const back = ({ y, spot }: Left) => (spot && spot.width !== window.innerWidth ? goToSpot(spot) : window.scrollTo({ top: y, behavior: "instant" }));
+const back = ({ y, spot }: Left) => (spot && (spot as Spot).width !== window.innerWidth ? goToSpot(spot as Spot) : window.scrollTo({ top: y, behavior: "instant" }));
 
-export function useMoves(root: RefObject<HTMLElement | null>, one: boolean): void {
-  // The first place: a passage, a count with its replies open, or where the reader was before a reload.
+export function useMoves(root: RefObject<HTMLElement | null>): void {
+  // The first place: the passage of the address, or where the reader was before a reload.
   useLayoutEffect(() => {
     window.history.scrollRestoration = "manual";
-    const here = read(window.location.hash), left = state();
-    const go = () => {
-      const count = here.r ? countAt(root.current, here) : undefined;
-      if (left.y !== undefined) back(left);
-      else if (count) window.scrollTo({ top: Math.max(0, window.scrollY + count.getBoundingClientRect().top - window.innerHeight * (one ? 0.16 : 0.3)), behavior: "instant" });
-      else if (here.at) show(root.current, here.at, true);
-    };
+    const here = read(window.location.hash), was = left(), at = here.at ?? (here.r && passageOf(here.r));
+    const go = () => { if (was.y !== undefined) back(was); else if (at) arrive(root.current, at, true); };
     go();
     // The typefaces and the figures change the heights as they arrive, so the place is found again each time the page grows or shrinks,
     // until the reader scrolls, presses or types, or the window or the address changes. A page that is shorter for a moment scrolls
@@ -66,19 +53,18 @@ export function useMoves(root: RefObject<HTMLElement | null>, one: boolean): voi
     return () => { stop(); clearTimeout(rest); window.removeEventListener("pagehide", leave); window.removeEventListener("scroll", scroll); };
   }, []);
   useEffect(() => {
-    let was = read(window.location.hash);
-    const move = (e: Event) => {
-      const now = read(window.location.hash), before = was, left = state();
-      was = now;
-      // Closing the replies leaves the page where it is. A link that is followed while they are open closes them and arrives.
-      if (e.type === "place") { if (!now.r && now.at && (!before.r || left.from !== undefined)) show(root.current, now.at); return; }
-      if (before.r || (now.r && left.opened && left.y === undefined)) return;
-      if (left.y !== undefined) back(left);
-      else if (now.r) { const c = countAt(root.current, now); if (c) window.scrollTo({ top: window.scrollY + c.getBoundingClientRect().top - window.innerHeight * (one ? 0.16 : 0.3), behavior: "instant" }); }
-      else if (now.at) show(root.current, now.at);
-      else window.scrollTo({ top: 0, behavior: "instant" });
+    // The sheet of a phone closes, and opens again, without a move.
+    let sheet = left().sheet;
+    const go = () => { const { at } = read(window.location.hash); if (at) arrive(root.current, at); };
+    const place = () => { sheet = left().sheet; };
+    const pop = () => {
+      const was = sheet, now = left(), { at } = read(window.location.hash);
+      sheet = now.sheet;
+      // Closing the sheet moves the page back by itself (Read.tsx). An entry that had a sheet and was left by a link has its own place.
+      if (was && !now.sheet) return;
+      if (now.y !== undefined) back(now); else if (at) arrive(root.current, at); else window.scrollTo({ top: 0, behavior: "instant" });
     };
-    window.addEventListener("place", move); window.addEventListener("popstate", move);
-    return () => { window.removeEventListener("place", move); window.removeEventListener("popstate", move); };
-  }, [one]);
+    window.addEventListener("go", go); window.addEventListener("place", place); window.addEventListener("popstate", pop);
+    return () => { window.removeEventListener("go", go); window.removeEventListener("place", place); window.removeEventListener("popstate", pop); };
+  }, []);
 }

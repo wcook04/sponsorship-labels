@@ -44,7 +44,7 @@ function summaryOf({ study, v, c, at, full, why }: { study: Study; v: Version; c
       <p className="ev-by">{said ? SAYS.summary : SAYS.found}</p>
       {said && <blockquote>“{curly(said)}”</blockquote>}
       {full && <p>{found(code, study.summaryPairs?.[key], nounOf(v))}{why && ` ${SAYS.reasons}: ${[...why].map((x) => WHY[x]).join("; ")}.`}</p>}
-      {full && !said && code !== "." && <p className="ev-note">{SAYS.private}</p>}
+      {full && code !== "." && <p className="ev-note">{SAYS.private}</p>}
     </div>
   );
 }
@@ -84,14 +84,12 @@ function Big({ words, count, tone }: { words: string; count: string; tone: strin
   return <p className="ev-big" data-within>{words.split(/(\{[kn]\})/).map((x, i) => (x === "{k}" ? <b key={i} data-tone={tone}>{k}</b> : x === "{n}" ? n : curly(x)))}</p>;
 }
 
-/** `close` stands at the end of the strip that stays at the top, and `one` says that the panel is a sheet over a page of one column. */
-export function Replies({ set, id, close, one = false }: { set: string; id?: string; close?: ReactNode; one?: boolean }) {
+/** `one` says that the panel is a sheet over a page of one column. */
+export function Replies({ set, id, one = false }: { set: string; id?: string; one?: boolean }) {
   const { data: study, failed } = useStudy(), laid = study && lay(set, study);
-  if (!laid?.entries.length) return <div className="ev" data-low={one || undefined}><Bar close={close} /><p className="ev-note" role="status">{!study ? (failed ? SAYS.failed : SAYS.loading) : SAYS.none}</p></div>;
-  return <Panel key={laid.set.base} study={study!} laid={laid} set={set} id={id} close={close} one={one} />;
+  if (!laid?.entries.length) return <div className="ev" data-low={one || undefined}><p className="ev-note" role="status">{!study ? (failed ? SAYS.failed : SAYS.loading) : SAYS.none}</p></div>;
+  return <Panel key={laid.set.base} study={study!} laid={laid} set={set} id={id} one={one} />;
 }
-const Bar = ({ steps, close, children }: { steps?: ReactNode; close?: ReactNode; children?: ReactNode }) => <header className="ev-bar"><div className="ev-strip">{steps}{close}</div>{children}</header>;
-
 /** The width of the panel, and the size of the page's type. */
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null), [size, set] = useState({ w: 0, rem: 16 });
@@ -103,7 +101,7 @@ function useWidth() {
   return [ref, size] as const;
 }
 
-function Panel({ study, laid, set, id, close, one }: { study: Study; laid: Laid; set: string; id?: string; close?: ReactNode; one: boolean }) {
+function Panel({ study, laid, set, id, one }: { study: Study; laid: Laid; set: string; id?: string; one: boolean }) {
   const { blocks, main } = laid, order = laid.groups.flatMap((g) => g.entries), find = (x?: string) => order.find((e) => e.id === x), wanted = find(id) ?? find(opensAt(laid)) ?? order[0];
   // The request stays until the replies to the next one are there, so that nothing goes blank between the two.
   const { data, id: here, failed } = useCase(wanted.case.id), last = useRef<{ e: Entry; data: CaseReplies } | null>(null), [open, setOpen] = useState(false);
@@ -121,44 +119,43 @@ function Panel({ study, laid, set, id, close, one }: { study: Study; laid: Laid;
   // The reply comes into sight whenever another one is shown, with the name of its item. A move with the arrow keys in the squares stays there.
   const item = useRef<HTMLDivElement>(null), byKey = useRef(false), shown = useRef<string>(undefined), ready = w > 0 && now?.e === wanted;
   const choose = (x: string, key = false) => { byKey.current = key; openReplies(set, x); };
+  const view = () => box.current!.closest<HTMLElement>(".pane__body")!;
   useLayoutEffect(() => {
     if (!ready) return;
-    const view = box.current!.parentElement!, stay = byKey.current;
-    byKey.current = false;
-    if (shown.current !== set) view.scrollTop = 0;
-    shown.current = set;
+    const stay = byKey.current || shown.current === undefined;
+    byKey.current = false; shown.current = wanted.id;
     if (stay) return;
-    const strip = box.current!.querySelector<HTMLElement>(one && stacked ? ".ev-strip" : ".ev-bar")!, top = strip.getBoundingClientRect().bottom, end = view.getBoundingClientRect().bottom, it = item.current!.getBoundingClientRect();
+    const v = view(), { top, bottom } = v.getBoundingClientRect(), it = item.current!.getBoundingClientRect();
     const reply = item.current!.querySelector("article:first-child :is([data-part='reply'], [data-part='summary'], [data-part='first'])")!.getBoundingClientRect();
-    if (it.top < top || Math.min(reply.bottom, reply.top + 2.8 * rem) > end) view.scrollTop += it.top - top - 0.6 * rem;
-  }, [ready, wanted.id, set]);
+    if (it.top < top || Math.min(reply.bottom, reply.top + 2.8 * rem) > bottom) v.scrollTop += it.top - top - 0.6 * rem;
+  }, [ready, wanted.id]);
   // The prompt opens below the button, which moves up so that its beginning is in sight.
   const more = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     if (!open) return;
-    const view = box.current!.parentElement!, a = more.current!.getBoundingClientRect(), b = view.getBoundingClientRect();
-    if (a.bottom > b.top + b.height * 0.5) view.scrollTop += a.top - b.top - b.height * 0.35;
+    const v = view(), a = more.current!.getBoundingClientRect(), b = v.getBoundingClientRect();
+    if (a.bottom > b.top + b.height * 0.5) v.scrollTop += a.top - b.top - b.height * 0.35;
   }, [open]);
 
   const squares = w > 0 && <><Squares laid={laid} at={wanted.id} choose={choose} w={w} rem={rem} />{dashed > 0 && <p className="ev-note">{SAYS.dashed(dashed)}</p>}</>;
   // One above the other, the reply that the count is about stands first, and of a pair the one that mentions the label.
   const turned = stacked && main === 1 && !(now && laid.set.by === "pair" && now.e.filled[0] && !now.e.filled[1]), place = (k: number) => (stacked ? ((k === 1) !== turned ? "second" : "first") : k ? "right" : "left");
+  const steps = round.length > 1 && (
+    <span className="ev-steps">
+      <button type="button" aria-label={SAYS.before} title={SAYS.before} onClick={() => choose(step(-1).id)}><Arrow back /></button>
+      <span>{at < 0 ? SAYS.outside : SAYS.place(at + 1, round.length)}</span>
+      <button type="button" aria-label={SAYS.after} title={SAYS.after} onClick={() => choose(step(1).id)}><Arrow /></button>
+    </span>
+  );
   return (
     <div className="ev" ref={box} data-low={(one && stacked) || undefined}>
-      <Bar close={close} steps={round.length > 1 && (
-        <span className="ev-steps">
-          <button type="button" aria-label={SAYS.before} title={SAYS.before} onClick={() => choose(step(-1).id)}><Arrow back /></button>
-          <span>{at < 0 ? SAYS.outside : SAYS.place(at + 1, round.length, many)}</span>
-          <button type="button" aria-label={SAYS.after} title={SAYS.after} onClick={() => choose(step(1).id)}><Arrow /></button>
-        </span>
-      )}>
-        <div className="ev-top">
+      <div className="ev-top">
           {empty ? <Big count={String(unread ? order.length : 0)} words={unread ? SAYS.unread : SAYS.noMention} tone={laid.set.tone} /> : <Big count={laid.count} words={big} tone={part?.tone ?? laid.set.tone} />}
           {second && <p className="ev-second"><b data-tone={blocks[0].versions[1 - main].tone}>{laid.second}</b> <span>{curly(laid.set.second!)}</span></p>}
-        </div>
-      </Bar>
+      </div>
       {!one && squares}
       <div className="ev-case" ref={item}>
+        {steps}
         {now && <CaseOf study={study} laid={laid} now={now} many={many} stacked={stacked} turned={turned} />}
         {(!now || failed) && <p className="ev-note" role="status">{failed ? SAYS.failed : SAYS.loading}</p>}
       </div>

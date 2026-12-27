@@ -14,11 +14,11 @@ const FILES: [words: string, to: string][] = [[READ.pdf, `${import.meta.env.BASE
 export const short = (s: Section): string => (s.number ? READ.section(s.number) : s.id === "abstract" ? READ.abstract : s.id === "methods" ? READ.methods : s.title);
 
 /** Goes to a passage from the bar. */
-const leave = (at: string, now: Section) => goTo(at, short(now), spotNow(document.querySelector<HTMLElement>(".rd")!));
+const leave = (at: string, now: Section) => goTo(at, short(now), spotNow(document.querySelector<HTMLElement>(".text")!));
 
 const addressOf = (s: Section): string => (s.level === 3 ? `s${s.id}` : s.id);
 
-/** The section that the reader is in, once the title has scrolled away. */
+/** The section that the reader is in, once the title has scrolled away: that of the lit passage, or of the reading line while that passage is out of the window. */
 function useSection(paper?: Paper): Section | undefined {
   const [id, set] = useState<string>();
   useEffect(() => {
@@ -30,12 +30,15 @@ function useSection(paper?: Paper): Section | undefined {
       let now: string | undefined;
       if (title && title.getBoundingClientRect().bottom < 60) for (const el of document.querySelectorAll<HTMLElement>("[data-section]")) if (el.getBoundingClientRect().top <= line || !now) now = el.dataset.section;
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && now) now = paper.sections.at(-1)!.id;
+      const lit = document.querySelector<HTMLElement>(".blk[data-lit]"), at = lit?.getBoundingClientRect();
+      if (now && at && at.bottom > 60 && at.top < window.innerHeight) now = lit!.closest<HTMLElement>("[data-section]")?.dataset.section ?? now;
       set(now);
     };
     const ask = () => { asked ||= requestAnimationFrame(look); };
     look();
+    const seen = new MutationObserver(ask); seen.observe(document.body, { subtree: true, attributeFilter: ["data-lit"] });
     window.addEventListener("scroll", ask, { passive: true }); window.addEventListener("resize", ask);
-    return () => { cancelAnimationFrame(asked); window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); };
+    return () => { cancelAnimationFrame(asked); seen.disconnect(); window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); };
   }, [paper]);
   return paper?.sections.find((s) => s.id === id);
 }
@@ -63,7 +66,7 @@ function Sections({ paper, now }: { paper: Paper; now: Section }) {
     <div className="where">
       <button ref={button} type="button" className="where__now" aria-haspopup="menu" aria-expanded={open} aria-label={`${READ.sections}: ${short(now)}`} onClick={() => setOpen(!open)}>
         <span className="where__long">{now.number && <i>{now.number}</i>}<span>{now.title}</span></span>
-        <span className="where__short">{short(now)}</span>
+        <span className="where__short">{now.id === "abstract" ? now.title : short(now)}</span>
         <svg viewBox="0 0 12 12" className="where__arrow" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       {open && (
@@ -89,13 +92,13 @@ export function TopBar({ paper }: { paper?: Paper }) {
     return () => { cancelAnimationFrame(first); window.removeEventListener("scroll", look); };
   }, [place, left]);
   const from = passed ? undefined : left;
-  // Escape goes back too, unless the replies or the list of sections are open and take it.
+  // Escape goes back too, unless the list of sections is open and takes it.
   useEffect(() => {
     if (from === undefined) return;
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !place.r && !document.querySelector(".where__list")) { e.preventDefault(); window.history.back(); } };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".where__list")) { e.preventDefault(); window.history.back(); } };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [from, place.r]);
+  }, [from]);
   const base = import.meta.env.BASE_URL;
   return (
     <header className="topbar" data-back={from !== undefined ? "" : undefined}>
@@ -107,14 +110,14 @@ export function TopBar({ paper }: { paper?: Paper }) {
           <span className="fam-lockup__owner" translate="no">{AUTHOR}</span>
         </a>
         <span className="fam-lockup__rule topbar__rule" aria-hidden="true" />
-        <a className="fam-lockup__site topbar__mark" href="#/" translate="no" aria-label={SITE_NAME} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || !now) return; e.preventDefault(); leave("abstract", now); }}>
+        <a className="fam-lockup__site topbar__mark" href="#/" translate="no" aria-label={SITE_NAME} title={SITE_NAME} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || !now) return; e.preventDefault(); leave("abstract", now); }}>
           <SiteMark />
           <span className="fam-lockup__name topbar__name">{SITE_NAME}</span>
         </a>
       </span>
       {paper && now && <Sections paper={paper} now={now} />}
       <nav className="topbar__views" aria-label={READ.files}>
-        {FILES.map(([words, to]) => <a key={to} className="topbar__view" href={to}>{words}</a>)}
+        {FILES.map(([words, to]) => <a key={to} className="topbar__view" data-file={words.toLowerCase()} href={to}>{words}</a>)}
         <button type="button" className="control control--plain topbar__scheme" onClick={() => setScheme(scheme === "dark" ? "light" : "dark")} aria-label={scheme === "dark" ? SHELL.toLight : SHELL.toDark} title={scheme === "dark" ? SHELL.light : SHELL.dark}>
           <svg viewBox="0 0 16 16" aria-hidden="true">
             {scheme === "dark" ? (

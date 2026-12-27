@@ -1,0 +1,13 @@
+/* Written by scripts/topic-colours.ts. */
+:root { --topic-labels: #068c73; --topic-design: #8c2549; --topic-counting: #be515d; --topic-reasoning: #6b2d7d; --topic-prompt: #3b7c22; --topic-payment: #b35c9e; --topic-models: #055e6c; --topic-studies: #0d88ab; --topic-advice: #4f5102; }
+:root[data-theme="dark"] { --topic-labels: #20d5b8; --topic-design: #cb5f7e; --topic-counting: #ff8b94; --topic-reasoning: #b77cd4; --topic-prompt: #9be48b; --topic-payment: #feb1e7; --topic-models: #1199b1; --topic-studies: #27c5f8; --topic-advice: #a7b03a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --topic-labels: #20d5b8; --topic-design: #cb5f7e; --topic-counting: #ff8b94; --topic-reasoning: #b77cd4; --topic-prompt: #9be48b; --topic-payment: #feb1e7; --topic-models: #1199b1; --topic-studies: #27c5f8; --topic-advice: #a7b03a; } }
+[data-topic="labels"] { --topic: var(--topic-labels); }
+[data-topic="design"] { --topic: var(--topic-design); }
+[data-topic="counting"] { --topic: var(--topic-counting); }
+[data-topic="reasoning"] { --topic: var(--topic-reasoning); }
+[data-topic="prompt"] { --topic: var(--topic-prompt); }
+[data-topic="payment"] { --topic: var(--topic-payment); }
+[data-topic="models"] { --topic: var(--topic-models); }
+[data-topic="studies"] { --topic: var(--topic-studies); }
+[data-topic="advice"] { --topic: var(--topic-advice); }

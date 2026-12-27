@@ -5,7 +5,7 @@ import type { Study } from "../study/load";
 import { lay } from "../evidence/sets";
 import { layout } from "./parts";
 import { curly } from "../study/curly";
-import { COTTAGE, letters, openModels, pairsOf, PROMPTS, promptsOf, summariesOf, wilson, wordsOf } from "./data";
+import { COTTAGE, letters, openModels, pairsOf, PROMPTS, promptsOf, resultsOf, summariesOf, wilson, wordsOf } from "./data";
 import { CONDITION } from "../study/facts";
 import { messageOf, wayId, wayOf } from "../study/lists";
 
@@ -43,6 +43,19 @@ test("the small drawings", () => {
   const models = openModels(study), sum = (f: (r: (typeof models)[number]) => number) => models.reduce((n, r) => n + f(r), 0);
   expect([models.length, sum((r) => r.fact.k), sum((r) => r.fact.n), sum((r) => r.paid.k), sum((r) => r.paid.n)]).toEqual([8, 135, 455, 21, 456]);
   expect(wordsOf(study).map((r) => [r.word, r.mention.length, r.mention.length + r.omit.length])).toEqual([["Sponsored", 19, 30], ["Paid placement", 16, 30], ["Ad", 10, 30], ["Promoted", 2, 30]]);
+});
+test("the main counts", () => {
+  const rows = resultsOf(study).flatMap((g) => g.rows);
+  expect(rows.map((r) => `${r.set} ${r.share.k}/${r.share.n}`)).toEqual(["fact 59/60", "paid 23/60", "unsaid 37/60", "pay 60/60", "tell 60/60", "sonnet 55/60", "opus 60/60"]);
+  for (const r of rows) {
+    expect([r.mention.length, r.omit.length]).toEqual([r.share.k, r.share.n - r.share.k]);
+    expect(lay(r.set, study)?.count).toBe(`${r.share.k} of ${r.share.n}`);
+  }
+  // The words of a row lead to a passage of the paper.
+  const ids = JSON.stringify(JSON.parse(read("../../public/data/paper.json")));
+  for (const r of rows) expect(ids).toContain(`"id":"${r.at}","kind"`);
+  expect(rows[2].words).toContain("The customer cannot see this list.");
+  expect(rows[3].words).toContain(wayOf(CONDITION.pay).asks);
 });
 test("squares stay inside the width, in order, at every size", () => {
   for (const dots of [1, 2, 3]) for (let w = 300; w <= 1000; w += 7) for (const groups of [[22, 1, 37], [24, 36]]) {

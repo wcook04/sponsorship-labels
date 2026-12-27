@@ -1,4 +1,5 @@
 // What the parts of the page give each other.
+import type { TopicId } from "./read/topics";
 
 /** The paper as tools/paper.py writes it from the TeX: public/data/paper.json. */
 export interface Paper { title: string[]; author: string; date: string; sections: Section[] }
@@ -10,26 +11,39 @@ export interface Section { /** "abstract", "1" to "7", "5.1", "methods" or "ref"
  */
 export interface Passage { id: string; kind: "text" | "figure" | "table" | "ref"; html: string; /** The number of a figure or a table. */ n?: string; /** The page of the PDF. */ page: number }
 
-/** A note beside the text: content/notes.json. */
-export interface Note {
-  id: string;
-  /** The passage that it stands beside. */
-  at: string;
-  /** The words of the passage that it is about, exactly as they stand there. */
-  words: string;
-  head: string;
-  /** One to three short sentences. `<em>`, `<b>` and links are allowed. */
-  html: string;
+/** What the pane has to say about one passage: content/context/*.json, by the id of the passage. */
+export interface Context {
+  topic: TopicId;
+  /** One to three sentences, each with a bold opening. */
+  points: Point[];
+  /** Up to three questions with short answers, closed at first. */
+  rows?: Row[];
+  /** The set of replies shown for a passage, where that is not the first one that its text counts. */
+  replies?: string;
+}
+export interface Point {
+  lead: string; text: string;
+  /** Words of the passage, exactly as they stand there. They are lit while the point is pointed at. */
+  words?: string;
+  source?: Source;
+  /** A set of recorded replies, and one case in it, that shows it. */
+  opens?: { set: string; id?: string };
+}
+export interface Row {
+  q: string; html?: string;
   /** Lines of a calculation, set one under the other. */
   sums?: string[];
-  /** Something recorded: what a reply says, in its own words. */
+  /** Something recorded, word for word. */
   quote?: { text: string; by: string };
-  /** A set of replies, and one case in it, that the note opens. */
-  opens?: { set: string; id?: string; words: string };
-  source?: { words: string; to: string };
   /** A drawing from src/figures, by its name in DRAWINGS. */
   drawing?: string;
+  opens?: { set: string; id?: string; words: string };
+  source?: Source;
 }
+export interface Source { title: string; who: string; where?: string; to: string; /** What it is cited for here. */ for: string }
+/** A work that the paper cites: content/works.json, by the id of its passage in the references. */
+export interface Work { title: string; who: string; where: string; to: string; for: string }
 
-/** What is open: the passage in the address, and a set of replies with the case shown. */
-export interface Place { at?: string; r?: string; id?: string }
+export type Tab = "context" | "replies" | "sources";
+/** The passage that is held, the tab, the set of replies with the case shown, and the source pointed at. */
+export interface Place { at?: string; t?: "replies" | "sources"; r?: string; id?: string; s?: string }
