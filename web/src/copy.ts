@@ -34,6 +34,7 @@ export const PANE = {
   label: "About the selected passage", tabs: "What to show for this passage", tab: { context: "Context", replies: "Replies", sources: "Sources" },
   none: { context: "No notes on this passage", replies: "No recorded replies for this passage", sources: "No sources for this passage" },
   paragraph: (n: number) => `Paragraph ${n}`, reference: (n: string) => `Reference ${n}`, open: (n: number) => `Select paragraph ${n}`,
+  step: (n: number) => `Show step ${n} in the figure`,
   counts: "Counts in this paragraph", reply: "Read the reply", replies: "Read the replies", source: (n: string) => `Source ${n}`,
   cited: (kind: string) => (kind === "ref" ? "The work" : "Cited in the paper here"), behind: "Behind the notes",
   back: (place: string) => `Go to ${place.replace(/^[PR]/, (x) => x.toLowerCase())}`, mode: "What the notes follow", auto: "Auto select", manual: "Manual",

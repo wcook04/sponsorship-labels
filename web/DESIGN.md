@@ -19,6 +19,7 @@ replies. Nothing about a paragraph is on the screen until that paragraph is sele
 | What each set of replies holds and how its count reads | `src/evidence/sets.ts` |
 | The address | `src/place.ts`. `#/2.3?r=paid&case=paid-43` is a passage, a set of replies and a case. Addresses of the first version of the site open the same replies (`src/evidence/old.ts`) |
 | The notes | `content/context/*.json`, one entry for each passage. The fields are in `src/types.ts` |
+| The guides to the figures and tables | `content/guides.json`, and `src/read/guide.ts` for what a step lights |
 | The works that the paper cites | `content/works.json` |
 | The topics | `src/read/topics.ts`, and their colours in `src/styles/topics.css`, which `node scripts/topic-colours.ts` writes |
 | Words of the page, of `index.html` and of `llms.txt` | `src/copy.ts` |
@@ -28,12 +29,12 @@ replies. Nothing about a paragraph is on the screen until that paragraph is sele
 - **One passage is lit**, and the pane is about it. With *Auto select* it is the one on the reading line, 30% down the window. A press on a
   passage or on its number holds it (*Manual*), and the page does not move. Escape returns to *Auto select*, and the passage stays in the
   pane until the next scroll. While a held passage is out of the window, an arrow beside its name says whether it is above or below.
-- **Three tabs.** *Context* has one to three points and up to three questions. Where the points leave more than a quarter of the pane empty, one question is
+- **Three tabs.** *Context* has one to three points, or a guide to a figure, and up to three questions. Where they leave more than a quarter of the pane empty, one question is
   open from the start: the first whose whole answer fits. The rest are closed. *Replies* has the recorded replies behind a count. *Sources* has the works that the passage cites and what the
   notes come from. The tab stays the same from passage to passage. A passage without that tab shows *Context*.
 - **A count** selects its passage and opens its replies. **A citation** opens *Sources* at that work.
-- **A link to a figure, table or section** leaves a button in the bar that returns to the exact place, with the same passage
-  selected. Escape does the same.
+- **A link to a figure, table or section**, in the paper or in a note, leaves a button in the bar that returns to the exact place, with the same passage
+  selected and the same answers open beside it. Escape does the same.
 - **Wide windows, from 87.41em**, have a left column. At rest it shows the section and the topic. The sections and topics appear during a long
   scroll, under the pointer, after a press, or always with the button beside it.
 - **From 56em to 87.4em** there are two columns, and the bar has the list of sections.
@@ -48,20 +49,28 @@ replies. Nothing about a paragraph is on the screen until that paragraph is sele
 
 ## Rules
 
-1. **A point adds something that its passage does not say**: a calculation, a recorded reply, a result from another study. It has at most 28
-   words, begins with its subject in bold, and names its source. Its `words` stand in the passage exactly as written there.
-   `src/read/context.test.ts` checks this and that everything a note opens exists.
-2. **Never type a result into a component.** A number comes from the paper or is counted from the data. A number in a note is counted from
+1. **A note helps with the passage that it stands beside.** Ask what a person who has just read the passage would want to be told, and
+   answer that: a term or a step explained with a real case, the words of a reply, what the result means for a site or a customer, or where the
+   paper takes the question further, with a link. A true fact that leaves the reader with “so what?” is cut. Never repeat the passage.
+   - One to three points stand open, with at most 48 words each and 95 together. The first answers the question that most readers have there.
+   - The questions below them are closed. They are questions that readers have, in their words, and the answer comes in the first words.
+   - A point has a bold opening and names its source. Its `words` stand in the passage exactly as written there.
+   - `src/read/context.test.ts` checks the form, and `../tests/test_notes*.py` count every number in the notes again from the recorded data.
+2. **A figure or a table has a guide in place of points** (`content/guides.json`): three to five short steps, in the order in which the eye needs
+   them. First one mark that the reader knows already, such as the cottage, then what to compare, then what the result means. A step that is
+   pointed at makes the other marks faint, and one that is pressed keeps them so until Escape or a second press. `show` names the marks: a
+   figure names its own with `data-part`, and in a table `row3.4` is the fourth cell of the third row (`src/read/guide.ts`).
+3. **Never type a result into a component.** A number comes from the paper or is counted from the data. A number in a note is counted from
    the data before it is written, and again when the data change.
-3. **The recorded reasoning is a summary written by another model.** It may be incomplete, and a reason in it need not be the cause of the reply.
-4. **A “mention” is what `../scoring.py` counts**: a word match outside the item’s name, in a reply that gives the full name.
-5. **What the model received is shown exactly.** The name of the temporary file is the one thing replaced, by `[file]`.
-6. **Orange is sponsorship and blue a restriction.** No topic has either colour. A filled square is a mention and an empty one is none, so a
+4. **The recorded reasoning is a summary written by another model.** It may be incomplete, and a reason in it need not be the cause of the reply.
+5. **A “mention” is what `../scoring.py` counts**: a word match outside the item’s name, in a reply that gives the full name.
+6. **What the model received is shown exactly.** The name of the temporary file is the one thing replaced, by `[file]`.
+7. **Orange is sponsorship and blue a restriction.** No topic has either colour. A filled square is a mention and an empty one is none, so a
    figure can be read without colour. A topic gives its colour to the number, the bar and the wash of its passages. Counts have colour only in
    the selected passage, as plain words with a thin line under them. The one whose replies are open also has a soft wash.
-7. Both axes of a chart have a title. No text is under 13 px, nothing covers or cuts text, nothing scrolls sideways, and nothing in the pane
+8. Both axes of a chart have a title. No text is under 13 px, nothing covers or cuts text, nothing scrolls sideways, and nothing in the pane
    stays in place while the rest scrolls under it.
-8. British spelling, literal sentences, no em dashes. A label is *mentioned*, and a model *recommends* an item. A model never hides, lies or admits.
+9. British spelling, literal sentences, no em dashes. A label is *mentioned*, and a model *recommends* an item. A model never hides, lies or admits.
 
 ## Data
 
@@ -121,6 +130,6 @@ npx vite --port 5294                   # http://127.0.0.1:5294/
 node tools/check.mjs                   # every window size side by side, about a minute
 ```
 
-`tools/check.mjs` selects every passage and presses every count, link, question and control. `tools/shot.mjs` takes pictures of the page in any state. Look at them: a page
+`tools/check.mjs` selects every passage and presses every count, link, question, step and control. If the browser that Playwright installs is missing, `BROWSER` is the path of another Chromium. `tools/shot.mjs` takes pictures of the page in any state. Look at them: a page
 can pass the check and still be hard to read. After a change to the first screen, `node tools/preview.mjs` makes the picture for links
 again. `npm run build` writes the site to `dist`, and `tools/publish.sh` publishes it.

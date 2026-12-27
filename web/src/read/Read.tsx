@@ -9,6 +9,7 @@ import { reducedMotion } from "../theme";
 import type { Paper, Section, Tab } from "../types";
 import { Contents, topicsIn } from "./Contents";
 import { CONTEXT, repliesOf } from "./context";
+import { fades, usePointed } from "./guide";
 import { Html } from "./Html";
 import { marked } from "./mark";
 import { beginning, useMoves } from "./move";
@@ -37,6 +38,9 @@ const Block = memo(function Block({ seat: { passage: p, n }, lit }: { seat: Seat
   if (p.kind === "figure") return <figure className="blk fig" id={`p-${p.id}`} data-n={p.n} data-topic={c?.topic} tabIndex={-1}>{Drawing && <Drawing lit={lit} />}<Html as="figcaption" className="fig__caption" html={html} /></figure>;
   return <div className={`blk blk--${p.kind}`} id={`p-${p.id}`} data-topic={c?.topic} tabIndex={-1}>{number}<Html className={`psg psg--${p.kind}`} html={html} /></div>;
 });
+
+/** While a step of a guide is pointed at, the marks of the figure that it is not about are faint. */
+function Fades() { const on = usePointed(); return on ? <style>{fades(on)}</style> : null; }
 
 /** How a passage came to be held by the keyboard, so that Escape gives the focus back. */
 let byKeys = false;
@@ -209,8 +213,10 @@ export function Read({ paper, where }: { paper: Paper; where(s: Section): string
         {body}
       </article>
       {!hidden && <Pane passage={seat.passage} where={placeName(seat)} tab={tab} set={set} id={place.id ?? (place.r ? undefined : own?.id)} source={place.s} held={!!held} away={away} one={one}
+        onGo={(to) => { if (!one) hold(at!); goTo(to, placeName(seat), spotNow(root.current!)); }}
         onAuto={() => { if (away) opener.current = null; letGo(); }} onManual={() => hold(at!)} onReturn={() => bring(at!, true)} onClose={() => { if (one) letGo(); else turn(() => { if (held) release(); setAlone(true); }); }} />}
       {alone && !one && <button type="button" className="pane-open" onClick={() => turn(() => setAlone(false))}>{PANE.notes}</button>}
+      <Fades />
       {over && <style>{`.blk[data-topic="${over}"]::before { opacity: 1 !important; }`}</style>}
     </div>
   );

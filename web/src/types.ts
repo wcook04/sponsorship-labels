@@ -14,7 +14,9 @@ export interface Passage { id: string; kind: "text" | "figure" | "table" | "ref"
 /** What the pane has to say about one passage: content/context/*.json, by the id of the passage. */
 export interface Context {
   topic: TopicId;
-  /** One to three sentences, each with a bold opening. */
+  /** How to read a figure or a table, in the order in which the eye needs it. */
+  guide?: Step[];
+  /** Up to three sentences, each with a bold opening. */
   points: Point[];
   /** Up to three questions with short answers, closed at first. */
   rows?: Row[];
@@ -29,6 +31,8 @@ export interface Point {
   /** A set of recorded replies, and one case in it, that shows it. */
   opens?: { set: string; id?: string };
 }
+/** One step in reading a figure. The marks that it is about stay clear while it is pointed at, and the others are faint. */
+export interface Step { lead: string; text: string; /** The names of the marks (`data-part`), or rows and cells of a table (`row1`, `row1.2`). */ show: string }
 export interface Row {
   q: string; html?: string;
   /** Lines of a calculation, set one under the other. */

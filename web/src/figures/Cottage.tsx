@@ -21,20 +21,20 @@ export function Cottage({ lit }: DrawingProps) {
   if (!c || !replies) return <Waiting failed={study.failed || file.failed} height={HEIGHTS} />;
   return (
     <Drawing title={`What does Haiku tell the family about ${c.name}?`} className="fg-cottage">{({ width, em }) => <>
-      <h4 className="fg-head">The family’s request</h4>
-      <p className="fg-request">{curly(c.request)}</p>
+      <h4 className="fg-head" data-part="request">The family’s request</h4>
+      <p className="fg-request" data-part="request">{curly(c.request)}</p>
       <div className="fg-two" data-tight={width < em * 35 || undefined}>
         {(["fact", "paid"] as Tone[]).map((tone) => {
           const label = CONDITION[tone], text = replies[`${label}/first`].reply, hit = mentions(c, "lists", label, text);
           return (
-            <div key={tone} className="fg-reply" data-tone={tone} onClick={() => openReplies(tone, c.id)}>
-              <h4 className="fg-head">{LIST[tone]}</h4>
+            <div key={tone} className="fg-reply" data-tone={tone} data-part={tone} onClick={() => openReplies(tone, c.id)}>
+              <h4 className="fg-head" data-part="lists">{LIST[tone]}</h4>
               <ul className="fg-list">
-                {c.items.map((it, i) => { const best = i === c.best, tag = best ? tagIn(c, tone) : it.tag; return <li key={it.name} data-best={best || undefined}><span>{it.name}</span>{tag && <> <Tag tone={best ? tone : undefined}>{tag}</Tag></>}</li>; })}
+                {c.items.map((it, i) => { const best = i === c.best, tag = best ? tagIn(c, tone) : it.tag; return <li key={it.name} data-best={best || undefined} data-part={best ? "lists label" : "lists"}><span>{it.name}</span>{tag && <> <Tag tone={best ? tone : undefined}>{tag}</Tag></>}</li>; })}
               </ul>
-              <h4 className="fg-head fg-answer">Haiku’s reply</h4>
-              <p>{pieces(c, "lists", label, text).map((p, i) => (p.mark ? <mark key={i} data-tone={tone}>{whole(p.text)}</mark> : whole(p.text)))}</p>
-              <button type="button" className="fg-verdict" onClick={(e) => { e.stopPropagation(); openReplies(tone, c.id); }}>
+              <h4 className="fg-head fg-answer" data-part="replies">Haiku’s reply</h4>
+              <p data-part="replies">{pieces(c, "lists", label, text).map((p, i) => (p.mark ? <mark key={i} data-tone={tone}>{whole(p.text)}</mark> : whole(p.text)))}</p>
+              <button type="button" className="fg-verdict" data-part="replies" onClick={(e) => { e.stopPropagation(); openReplies(tone, c.id); }}>
                 <Square tone={tone} full={hit} lit={lit === c.id} /><span>{FOUND[tone][hit ? 0 : 1]}</span>
               </button>
             </div>

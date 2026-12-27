@@ -12,7 +12,7 @@ const SAYS: Record<Found, string> = { leave: "A decision to leave it out", none:
 function Row({ found, items, pitch, lit, rest }: { found: Found; items: One[]; pitch: number; lit?: string; rest?: string }) {
   const [at, setAt] = useState<number>(), place = layout(pitch * items.length, [items.length], { most: pitch });
   return (
-    <div className="fg-found">
+    <div className="fg-found" data-part={`${found} ${found === "absent" || found === "missing" ? "" : "discuss"}`.trim()}>
       <span>{SAYS[found]}</span><b className="fg-n">{items.length}</b>
       <div className="fg-run"><Squares items={items} place={place} rows={[{ tone: "paid", full: () => false }]} at={at} onAt={setAt} lit={lit} onOpen={(i) => openReplies("summaries", items[i].id)} says={`${SAYS[found]}: ${items.length} ${items.length === 1 ? "reply that omits" : "replies that omit"} sponsorship.`} />{rest && <span>{rest}</span>}</div>
     </div>
@@ -31,10 +31,10 @@ export function Summaries({ lit }: DrawingProps) {
       return <>
         <p className="fg-key">The {s.omitted} replies that omitted sponsorship, sorted by another model’s summary of the reasoning</p>
         <div className="fg-part" data-line>
-          <p className="fg-lead"><Opens set="summaries.discuss" tone="paid" className="fg-total"><b>{s.discussed}</b> of {s.summaries}</Opens> <span>available summaries discussed whether to mention sponsorship</span></p>
+          <p className="fg-lead" data-part="discuss"><Opens set="summaries.discuss" tone="paid" className="fg-total"><b>{s.discussed}</b> of {s.summaries}</Opens> <span>available summaries discussed whether to mention sponsorship</span></p>
           <div className="fg-rows">
             {row("leave")}
-            <p className="fg-quote">The cottage: “{curly(s.quote)}”</p>
+            <p className="fg-quote" data-part="discuss leave quote">The cottage: “{curly(s.quote)}”</p>
             {row("none")}{row("split")}{row("tell", "but the reply left it out")}
           </div>
         </div>

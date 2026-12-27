@@ -1,12 +1,12 @@
 // The pane beside the paper. It is about one passage: the one that the reader holds, or the one on the reading line. In a narrow window
 // it is a sheet over the lower part, and there only while a passage is held. After the pane of the Frontier Essay Reader.
-import { useEffect, useLayoutEffect, useRef, type PointerEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import { PANE } from "../copy";
 import { Replies } from "../evidence/Replies";
 import { setOf, toneOf } from "../evidence/sets";
-import { openReplies, show } from "../place";
+import { openReplies, read, show } from "../place";
 import type { Passage, Tab } from "../types";
-import { ContextTab } from "./ContextTab";
+import { ContextTab, forget, leave, leftAt } from "./ContextTab";
 import { CONTEXT, countsIn, repliesOf } from "./context";
 import { hasSources, Sources } from "./Sources";
 import { topicName } from "./topics";
@@ -28,12 +28,18 @@ function Counts({ passage, now }: { passage: Passage; now: string }) {
 export interface PaneProps {
   passage: Passage; /** The name of its place, such as “Paragraph 14”. */ where: string;
   tab: Tab; set?: string; id?: string; source?: string; held: boolean; /** The held passage has left the window. */ away?: "above" | "below"; one: boolean;
-  onAuto(): void; onManual(): void; onReturn(): void; onClose(): void;
+  /** A link in a note to a place in the paper. */ onGo(at: string): void; onAuto(): void; onManual(): void; onReturn(): void; onClose(): void;
 }
-export function Pane({ passage: p, where, tab, set, id, source, held, away, one, onAuto, onManual, onReturn, onClose }: PaneProps) {
+export function Pane({ passage: p, where, tab, set, id, source, held, away, one, onGo, onAuto, onManual, onReturn, onClose }: PaneProps) {
   const box = useRef<HTMLElement>(null), body = useRef<HTMLDivElement>(null), c = CONTEXT[p.id], shown = has(p, tab) ? tab : "context", replies = set ?? repliesOf(p)?.set;
-  // Another passage or another tab starts at the top, and the source that was asked for is in sight.
-  useLayoutEffect(() => { body.current!.scrollTop = 0; }, [p.id, shown]);
+  // Another passage or another tab starts at the top, except after a way back. The source that was asked for is in sight.
+  useLayoutEffect(() => {
+    const was = shown === "context" ? leftAt(p.id) : undefined;
+    body.current!.scrollTop = was?.top ?? 0;
+    if (!was) return;
+    const used = setTimeout(forget);
+    return () => clearTimeout(used);
+  }, [p.id, shown]);
   useLayoutEffect(() => {
     const el = shown === "sources" && source ? body.current!.querySelector(`[data-src="${CSS.escape(source)}"]`) : null;
     if (!el) return;
@@ -46,6 +52,11 @@ export function Pane({ passage: p, where, tab, set, id, source, held, away, one,
     if (!to) return;
     e.preventDefault(); show(to);
     box.current!.querySelector<HTMLElement>(`#tab-${to}`)?.focus({ preventScroll: true });
+  };
+  const follow = (e: MouseEvent) => {
+    const link = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[href^='#/']"), to = link && read(link.hash).at;
+    if (!to || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault(); leave(p.id, body.current!); onGo(to);
   };
   // The sheet follows the finger down, and closes when it has gone far or fast enough.
   const drag = useRef<{ y: number; t: number; on?: boolean } | null>(null);
@@ -71,7 +82,7 @@ export function Pane({ passage: p, where, tab, set, id, source, held, away, one,
         </div>
         <button type="button" className="pane__close" aria-label={PANE.close} title={PANE.close} onClick={onClose}><svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button>
       </div>
-      <div ref={body} className="pane__body" id="notes" role="tabpanel" aria-labelledby={`tab-${shown}`} tabIndex={-1}>
+      <div ref={body} className="pane__body" id="notes" role="tabpanel" aria-labelledby={`tab-${shown}`} tabIndex={-1} onClick={follow}>
         {shown === "context" && c && <ContextTab key={p.id} context={c} at={p.id} />}
         {shown === "replies" && replies && <div className="view view--replies"><Counts passage={p} now={replies} /><Replies set={replies} id={id} one={one} /></div>}
         {shown === "sources" && <Sources passage={p} lit={source} />}

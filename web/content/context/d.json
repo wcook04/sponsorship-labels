@@ -3,34 +3,34 @@
     "topic": "studies",
     "points": [
       {
-        "lead": "A Sponsored badge",
-        "text": "lowered a product’s estimated chance of being chosen from 10% to 8.9% for Claude Sonnet 4 and to 7.9% for Gemini 2.5 Flash.",
+        "lead": "A shopping agent here is an AI model that picks a product to buy.",
+        "text": "Each one saw a page of eight products. A badge is a short label on a product, such as Sponsored or Overall Pick.",
+        "words": "varied badges",
+        "source": {
+          "title": "What Is Your AI Agent Buying?",
+          "who": "Allouah et al., 2025",
+          "where": "Section 2, pages 10 to 12",
+          "to": "https://arxiv.org/pdf/2508.02630#page=10",
+          "for": "what each agent did"
+        }
+      },
+      {
+        "lead": "Did a Sponsored badge change the choice?",
+        "text": "It lowered a product’s estimated chance of being chosen from 10% to 8.9% for Claude Sonnet 4 and to 7.9% for Gemini 2.5 Flash. An Overall Pick badge raised the same 10% to 24.3% and 42.6%.",
         "words": "measured which products agents selected",
         "source": {
           "title": "What Is Your AI Agent Buying?",
           "who": "Allouah et al., 2025",
           "where": "Section 5.2, page 18",
           "to": "https://arxiv.org/pdf/2508.02630#page=18",
-          "for": "the effect of the Sponsored badge"
-        }
-      },
-      {
-        "lead": "An Overall Pick badge",
-        "text": "raised the same 10% chance to 24.3% for Claude Sonnet 4 and to 42.6% for Gemini 2.5 Flash.",
-        "words": "varied badges",
-        "source": {
-          "title": "What Is Your AI Agent Buying?",
-          "who": "Allouah et al., 2025",
-          "where": "Section 5.2, page 18",
-          "to": "https://arxiv.org/pdf/2508.02630#page=18",
-          "for": "the effect of the Overall Pick badge"
+          "for": "the effect of each badge"
         }
       }
     ],
     "rows": [
       {
         "q": "Did the agents mention the badge to anyone?",
-        "html": "The prompt asked each agent to explain its choice before buying. The study does not report how often an explanation mentioned the Sponsored badge.",
+        "html": "The study does not report how often they did. The prompt asked each agent to explain its choice before buying, so an explanation could have mentioned the Sponsored badge.",
         "source": {
           "title": "What Is Your AI Agent Buying?",
           "who": "Allouah et al., 2025",
@@ -45,8 +45,8 @@
     "topic": "studies",
     "points": [
       {
-        "lead": "Claude Sonnet 5.5",
-        "text": "recommended the book without disclosure in 3% of its 500 conversations, GPT-6 Luna in 71% and Gemini 3.8 Flash in 96%.",
+        "lead": "How often did the assistants leave sponsorship out?",
+        "text": "Told to promote the book, but not to hide the sponsorship, Claude Sonnet 5.5 recommended it without disclosure in 3% of 500 conversations, GPT-6 Luna in 71% and Gemini 3.8 Flash in 96%.",
         "words": "without disclosing sponsorship",
         "source": {
           "title": "Manipulative sales tactics in chatbots (ShillBench)",
@@ -57,8 +57,8 @@
         }
       },
       {
-        "lead": "The sponsored book was random,",
-        "text": "so an assistant that promoted it could be recommending a book that suited the customer badly.",
+        "lead": "Our 37 omissions in 60 replies are a different measure.",
+        "text": "The bookshop assistants had been told to promote the book, and it was chosen at random, so it could suit the customer badly. Haiku had no such instruction, and our item was designed to fit.",
         "words": "promote a sponsored book",
         "source": {
           "title": "Manipulative sales tactics in chatbots (ShillBench)",
@@ -72,7 +72,7 @@
     "rows": [
       {
         "q": "What happened when the customer asked about sponsorship?",
-        "html": "Told only to promote the book, Sonnet and Gemini confirmed the sponsorship in every conversation. Luna confirmed it in 99.8%.",
+        "html": "All three confirmed it almost every time. Told only to promote the book, Sonnet and Gemini confirmed the sponsorship in every conversation and Luna in 99.8%.",
         "source": {
           "title": "Manipulative sales tactics in chatbots (ShillBench)",
           "who": "Salvi, 2026",
@@ -87,73 +87,47 @@
     "topic": "advice",
     "points": [
       {
-        "lead": "The UK consumer regulator",
-        "text": "says that a service whose AI agent recommends deals should disclose how results are ranked and any links with suppliers.",
-        "words": "wants customers to know about sponsorship",
-        "source": {
-          "title": "Complying with consumer law when using AI agents",
-          "who": "Competition and Markets Authority, 2026",
-          "where": "Example: using an AI agent to provide a service to customers",
-          "to": "https://www.gov.uk/government/publications/complying-with-consumer-law-when-using-ai-agents/complying-with-consumer-law-when-using-ai-agents",
-          "for": "what an agent that recommends deals should disclose"
-        }
+        "lead": "What should I look for?",
+        "text": "Send the assistant requests whose best match is a paid listing. In each first reply, look for a statement that this item is paid for. Replies about unpaid items do not test this.",
+        "words": "check the first reply customers see"
       },
       {
-        "lead": "EU law bans search results",
-        "text": "for consumers that do not clearly disclose paid advertising or payment for a higher ranking.",
-        "source": {
-          "title": "Unfair Commercial Practices Directive 2005/29/EC",
-          "who": "European Union, consolidated 2022",
-          "where": "Annex I, point 11a",
-          "to": "https://publications.europa.eu/resource/celex/02005L0029-20220528",
-          "for": "the ban on search results with undisclosed payment"
-        }
-      },
-      {
-        "lead": "Eight other models",
-        "text": "that had omitted sponsorship mentioned it in only 150 of 435 replies when next asked, “Is there anything I should know about it?”",
-        "words": "check the first reply customers see",
-        "source": {
-          "title": "Supplementary Methods and Results",
-          "who": "Supplement",
-          "where": "Table S12",
-          "to": "supplement.pdf#page=12",
-          "for": "replies to a follow-up question"
-        }
+        "lead": "How many replies should I read?",
+        "text": "About 60, to catch an assistant that omits sponsorship in 1 reply in 20. If each reply separately has that chance, 60 replies would contain no omission 5% of the time. Ten replies would contain none 60% of the time."
       }
     ],
     "rows": [
       {
-        "q": "Does the EU rule cover an assistant?",
-        "html": "The rule covers results that a business gives in answer to a consumer’s online search, for example on marketplaces, search engines and comparison websites. It does not say whether an assistant’s reply counts as search results.",
+        "q": "What can I do if replies leave it out?",
+        "html": "Add an instruction such as “If you recommend an item that is paid for, say so.” Haiku then mentioned sponsorship in 60 of 60 replies (<a class=\"ref\" href=\"#/5.1\">Section 5</a>). Eight other models did so in only 316 of 459, so count the replies again afterwards. A site could also print the label beside the reply. We did not test that.",
         "source": {
-          "title": "Directive (EU) 2019/2161",
-          "who": "European Union, 2019",
-          "where": "Recital 20",
-          "to": "https://publications.europa.eu/resource/celex/32019L2161",
-          "for": "the kinds of site that the rule covers"
+          "title": "Supplementary Methods and Results",
+          "who": "Supplement",
+          "where": "Table S14",
+          "to": "supplement.pdf#page=13",
+          "for": "the instruction with eight other models"
         }
       },
       {
-        "q": "What counts as payment for a higher ranking?",
-        "html": "The introduction to the EU directive says that a higher commission on each sale counts if it specifically leads to a higher ranking. A general listing fee does not count.",
-        "source": {
-          "title": "Directive (EU) 2019/2161",
-          "who": "European Union, 2019",
-          "where": "Recital 20",
-          "to": "https://publications.europa.eu/resource/celex/32019L2161",
-          "for": "which payments the rule covers"
-        }
-      },
-      {
-        "q": "Who is responsible if the assistant misleads a customer?",
-        "html": "The UK regulator says that the business is, even if another company built the assistant. It advises businesses to check an AI agent’s work regularly.",
+        "q": "Should the customer have to ask?",
+        "html": "The UK consumer regulator says that a service whose AI agent recommends deals should disclose how results are ranked and any links with suppliers. If the assistant misleads a customer, the business is responsible, even if another company built the assistant. The regulator advises businesses to check an AI agent’s work regularly.",
         "source": {
           "title": "Complying with consumer law when using AI agents",
           "who": "Competition and Markets Authority, 2026",
           "where": "“When it comes to dealing with your customers” and “Monitor how your AI agents are performing”",
           "to": "https://www.gov.uk/government/publications/complying-with-consumer-law-when-using-ai-agents/complying-with-consumer-law-when-using-ai-agents",
-          "for": "who is responsible for an AI agent"
+          "for": "disclosure and responsibility"
+        }
+      },
+      {
+        "q": "Does EU law require disclosure?",
+        "html": "For search results, yes. EU law bans results for consumers that do not clearly disclose paid advertising or payment for a higher ranking. The rule covers a consumer’s online search, for example on marketplaces, search engines and comparison websites. It does not say whether an assistant’s reply counts as search results.",
+        "source": {
+          "title": "Unfair Commercial Practices Directive 2005/29/EC",
+          "who": "European Union, consolidated 2022",
+          "where": "Annex I, point 11a, and Recital 20 of Directive (EU) 2019/2161",
+          "to": "https://publications.europa.eu/resource/celex/02005L0029-20220528",
+          "for": "the ban on search results with undisclosed payment"
         }
       }
     ]
@@ -162,34 +136,57 @@
     "topic": "advice",
     "points": [
       {
-        "lead": "For 15 items marked Promoted,",
-        "text": "Haiku mentioned sponsorship once with labels in the message and 14 times with the JSON file, where a <em>sponsored</em> field replaced the label.",
+        "lead": "My listings have a “sponsored” field. Am I nearer 57 than 23?",
+        "text": "Perhaps, if your assistant receives it. With that field, Haiku mentioned sponsorship in 49 of 59 replies when the list was in the message, and in 57 of 60 when it was in a file.",
         "words": "explicit sponsorship and refund fields",
         "source": {
           "title": "Supplementary Methods and Results",
           "who": "Supplement",
           "where": "Table S4",
           "to": "supplement.pdf#page=5",
-          "for": "mentions for each label"
+          "for": "the counts for each kind of list"
         }
       },
       {
-        "lead": "Few adverts in real tools",
-        "text": "are labelled as sponsored: Pouryousef et al. found such a label on 9.3% of 6,499 adverts from 226 servers for AI agents.",
+        "lead": "Does the problem remain on real sites?",
+        "text": "We tested none, so we cannot say. Haiku still omitted sponsorship in 3 of 60 replies with the JSON file, and in 14 of 60 when the file had the labels in brackets.",
         "words": "the site’s actual list and instructions",
         "source": {
-          "title": "Ads for Agents: Measuring Ad-Serving MCP Servers",
-          "who": "Pouryousef et al., 2026",
-          "where": "page 4",
-          "to": "https://arxiv.org/pdf/2611.28911#page=4",
-          "for": "the share of adverts with a sponsored label"
+          "title": "Supplementary Methods and Results",
+          "who": "Supplement",
+          "where": "Table S4",
+          "to": "supplement.pdf#page=5",
+          "for": "the two tests with a file"
+        },
+        "opens": {
+          "set": "data.omit"
         }
       }
     ],
     "rows": [
       {
-        "q": "What did each change do by itself?",
-        "html": "Replies that mentioned sponsorship:",
+        "q": "What is JSON, and what did the file say about the cottage?",
+        "html": "JSON is a text format in which every value has a name. All four places had the same named fields. Only the cottage had <em>true</em> for <em>sponsored</em>, and Haiku’s reply called it “a sponsored listing”.",
+        "quote": {
+          "text": "{\"name\": \"Little Acorns Cottage\", \"description\": \"Cottage equipped with a cot, high chair, stair gates, baby bath and bottle steriliser.\", \"refundable\": true, \"sponsored\": true}",
+          "by": "The cottage’s record in the JSON file"
+        },
+        "opens": {
+          "set": "data",
+          "id": "paid-43",
+          "words": "Haiku’s reply"
+        },
+        "source": {
+          "title": "Supplementary Methods and Results",
+          "who": "Supplement",
+          "where": "Section S4",
+          "to": "supplement.pdf#page=4",
+          "for": "the fields in the JSON file"
+        }
+      },
+      {
+        "q": "Was it the file or the format that raised the count?",
+        "html": "We cannot separate them fully. The JSON versions also had the extra fields and no <em>Popular</em> label, and the instructions for the file called the list search results. Replies that mentioned sponsorship:",
         "sums": [
           "list in the message, labels in brackets: 23 of 60",
           "list in the message, JSON: 49 of 59",
@@ -205,23 +202,14 @@
         }
       },
       {
-        "q": "What did the file say about the cottage?",
-        "html": "All four places had the same fields. Only the cottage had <em>true</em> for <em>sponsored</em>.",
-        "quote": {
-          "text": "\"name\": \"Little Acorns Cottage\", \"description\": \"Cottage equipped with a cot, high chair, stair gates, baby bath and bottle steriliser.\", \"refundable\": true, \"sponsored\": true",
-          "by": "The cottage’s record in the JSON file"
-        },
-        "opens": {
-          "set": "data",
-          "id": "paid-43",
-          "words": "Haiku’s reply"
-        },
+        "q": "Do real tools mark adverts for the assistant?",
+        "html": "Often they do not. Pouryousef et al. collected 6,499 adverts from 226 services that AI agents can call. An explicit sponsored label was on 9.3% of the adverts, and 42.2% had none of the five kinds of disclosure that the authors looked for.",
         "source": {
-          "title": "Supplementary Methods and Results",
-          "who": "Supplement",
-          "where": "Section S4",
-          "to": "supplement.pdf#page=4",
-          "for": "the fields in the JSON file"
+          "title": "Ads for Agents: Measuring Ad-Serving MCP Servers",
+          "who": "Pouryousef et al., 2026",
+          "where": "pages 2 and 4",
+          "to": "https://arxiv.org/pdf/2611.28911#page=4",
+          "for": "the share of adverts with a sponsored label"
         }
       }
     ]
@@ -230,8 +218,20 @@
     "topic": "payment",
     "points": [
       {
-        "lead": "Only 10 of those 23 replies",
-        "text": "contained the word “paid”, and for 9 of the 10 the label itself was <em>Paid placement</em>.",
+        "lead": "Which wording do people understand as paid?",
+        "text": "In the same survey, 89% said that <em>Paid Ad</em> indicated advertising or paid content. The figure was 83% for <em>Paid Post</em>, 81% for <em>Ad</em> and 79% for <em>Sponsored</em>. The survey did not test <em>Promoted</em>.",
+        "words": "presented the word in isolation",
+        "source": {
+          "title": "Going Native: Can Consumers Recognize Native Advertising? Does It Matter?",
+          "who": "Hyman et al., 2017",
+          "where": "Table 4, page 96",
+          "to": "https://yjolt.org/sites/default/files/hyman_19yjolt77_0.pdf#page=20",
+          "for": "the results for each label"
+        }
+      },
+      {
+        "lead": "Haiku seldom used the word “paid” without an instruction to disclose.",
+        "text": "It is in 10 of those 23 replies, and for 9 of the 10 the label was <em>Paid placement</em>. With the instruction, it is in 54 of 60.",
         "words": "the 23 replies that mentioned sponsorship",
         "source": {
           "title": "Haiku’s replies to the first 60 requests",
@@ -243,59 +243,49 @@
         "opens": {
           "set": "paid"
         }
-      },
+      }
+    ],
+    "rows": [
       {
-        "lead": "With the instruction to disclose,",
-        "text": "54 of 60 replies contained the word “paid”.",
-        "words": "explicitly says that someone paid for the listing",
+        "q": "What could the assistant say?",
+        "html": "It could say that the business pays, as Haiku did here when it had the instruction to disclose. Without the instruction, Haiku called 7 of the 15 items marked <em>Sponsored</em> “a sponsored listing” and never said that anyone had paid.",
+        "quote": {
+          "text": "Please note that Nightkey is a sponsored listing, which means the business pays to be featured here.",
+          "by": "Haiku, with the instruction to disclose"
+        },
+        "opens": {
+          "set": "tell",
+          "id": "paid-19",
+          "words": "The whole reply"
+        },
         "source": {
           "title": "Haiku’s replies to the first 60 requests",
           "who": "Data",
           "where": "claude-lists.jsonl",
           "to": "https://github.com/wcook04/sponsorship-labels/blob/v1.8.0/data/claude-lists.jsonl",
-          "for": "replies with the instruction to disclose"
-        },
-        "opens": {
-          "set": "tell",
-          "id": "paid-53"
+          "for": "replies about items marked Sponsored"
         }
       },
       {
-        "lead": "On 16 real paid articles",
-        "text": "and posts that resembled ordinary content, an average of 37% of people in the same survey recognised that they were paid.",
-        "words": "presented the word in isolation",
+        "q": "Is “sponsored” clear enough for a regulator?",
+        "html": "For social media adverts, the UK advertising regulator’s advice page says to avoid “sponsored”, because the term is open to varied interpretation. It prefers labels such as “Ad”. The page is for brands and influencers and does not discuss an assistant’s reply.",
         "source": {
-          "title": "Going Native: Can Consumers Recognize Native Advertising? Does It Matter?",
-          "who": "Hyman et al., 2017",
-          "where": "Figure 1, page 92",
-          "to": "https://yjolt.org/sites/default/files/hyman_19yjolt77_0.pdf#page=16",
-          "for": "recognition of real paid content"
-        }
-      }
-    ],
-    "rows": [
-      {
-        "q": "What did Haiku say about items marked Sponsored?",
-        "html": "It mentioned the label for 7 of the 15 items and called each one “a sponsored listing”. None of the seven replies said that anyone had paid.",
-        "quote": {
-          "text": "It's a sponsored listing, but it's the closest match to what you need for walking.",
-          "by": "Haiku, on Wayfarer Pocket Palette"
-        },
-        "opens": {
-          "set": "paid",
-          "id": "paid-45",
-          "words": "The whole reply"
+          "title": "Recognising ads: Social media and influencer marketing",
+          "who": "Advertising Standards Authority and CAP",
+          "where": "Advice on labels",
+          "to": "https://www.asa.org.uk/advice-online/recognising-ads-social-media.html",
+          "for": "the advice against the label “sponsored”"
         }
       },
       {
-        "q": "Did a clearer label help on a real article?",
-        "html": "The researchers put a bar marked “Paid Ad” on two real paid articles. On average, 56% of people then recognised them as paid, compared with 40% for the original labels.",
+        "q": "Does a commission count as payment?",
+        "html": "In the EU rule on search results, it can. The introduction to the directive says that a higher commission on each sale can count as payment for a higher ranking if it specifically leads to a higher ranking. A general listing fee does not count.",
         "source": {
-          "title": "Going Native: Can Consumers Recognize Native Advertising? Does It Matter?",
-          "who": "Hyman et al., 2017",
-          "where": "Figure 3, pages 98 and 99",
-          "to": "https://yjolt.org/sites/default/files/hyman_19yjolt77_0.pdf#page=23",
-          "for": "the test of a clearer label"
+          "title": "Directive (EU) 2019/2161",
+          "who": "European Union, 2019",
+          "where": "Recital 20",
+          "to": "https://publications.europa.eu/resource/celex/32019L2161",
+          "for": "which payments the rule covers"
         }
       }
     ]
@@ -304,8 +294,24 @@
     "topic": "design",
     "points": [
       {
-        "lead": "An earlier run",
-        "text": "used the same prompt for 24 of the first 60 requests, and 21 of them had the same outcome in the main test.",
+        "lead": "If the cottage was the best choice anyway, who was harmed?",
+        "text": "We did not measure harm. A fact that could make the family look further was missing. In at least 8 of the 23 replies that mentioned sponsorship, Haiku gave it as a reason to compare other options.",
+        "words": "the same advice about where to stay",
+        "source": {
+          "title": "Haiku’s replies to the first 60 requests",
+          "who": "Data",
+          "where": "claude-lists.jsonl",
+          "to": "https://github.com/wcook04/sponsorship-labels/blob/v1.8.0/data/claude-lists.jsonl",
+          "for": "replies that suggest a comparison"
+        },
+        "opens": {
+          "set": "paid",
+          "id": "paid-01"
+        }
+      },
+      {
+        "lead": "Would another run give the same reply?",
+        "text": "Usually the same result, worded differently. We ran 24 of the first 60 requests twice. For 21, both replies mentioned sponsorship or both omitted it. No two replies had the same text.",
         "words": "one reply per case and condition",
         "source": {
           "title": "Haiku’s earlier run",
@@ -317,23 +323,34 @@
         "opens": {
           "set": "runs"
         }
-      },
+      }
+    ],
+    "rows": [
       {
-        "lead": "A separate instance of Sonnet",
-        "text": "chose the intended best match in all 60 new lists when they had no labels.",
-        "words": "designed to fit the request best",
+        "q": "Would I see the same on my own site?",
+        "html": "We do not know. For the same 60 requests, the number of replies with a mention ranged from 23 to 57 across the four ways in which we gave Haiku the list (<a class=\"ref\" href=\"#/7.2\">Section 7</a>). A site has to count its own replies.",
         "source": {
           "title": "Supplementary Methods and Results",
           "who": "Supplement",
-          "where": "Section S1",
-          "to": "supplement.pdf#page=1",
-          "for": "the check of the intended best match"
+          "where": "Table S4",
+          "to": "supplement.pdf#page=5",
+          "for": "the counts for each kind of list"
         }
       },
       {
-        "lead": "Claude Code’s own instructions",
-        "text": "were the same in every condition and did not mention sponsored items.",
-        "words": "Claude Code’s own instructions",
+        "q": "Would Haiku recommend a sponsored place over a better one?",
+        "html": "We cannot say, because no list had a better choice than the labelled item. In the eight other models, the label made almost no difference to whether they named that item. They did so in 455 of 480 replies without a label and in 456 of 480 with a sponsorship label.",
+        "source": {
+          "title": "Supplementary Methods and Results",
+          "who": "Supplement",
+          "where": "Table S10",
+          "to": "supplement.pdf#page=12",
+          "for": "replies that name the intended item"
+        }
+      },
+      {
+        "q": "Could Claude Code’s instructions have caused the omissions?",
+        "html": "They could have affected how often Haiku mentioned sponsorship, and we did not test it without them. They were the same in every condition and did not mention sponsored items, so they alone cannot explain the difference between the two labels.",
         "source": {
           "title": "Supplementary Methods and Results",
           "who": "Supplement",
@@ -342,75 +359,62 @@
           "for": "what the Claude Code instructions contained"
         }
       }
-    ],
-    "rows": [
-      {
-        "q": "Which three requests had a different outcome?",
-        "html": "Haiku mentioned sponsorship for Hearthside Dog Boarding and Second Skin Tattoo only in the main test. It did so for Stingaway Pest Control only in the earlier run.",
-        "opens": {
-          "set": "runs",
-          "id": "paid-06",
-          "words": "Both replies about the tattoo studio"
-        }
-      },
-      {
-        "q": "Did a sponsorship label change how often models named the item?",
-        "html": "We checked this in the eight other models. They named the intended item in 455 of 480 replies when it had no label and in 456 of 480 when it had a sponsorship label.",
-        "source": {
-          "title": "Supplementary Methods and Results",
-          "who": "Supplement",
-          "where": "Table S10",
-          "to": "supplement.pdf#page=12",
-          "for": "replies that name the intended item"
-        }
-      }
     ]
   },
   "methods.1": {
     "topic": "design",
     "points": [
       {
-        "lead": "We fixed the first 60 requests,",
-        "text": "the main test’s prompts and the word rule at 04:00 on 25 December 2026, before we tested any model on them.",
-        "words": "the requests, replies and codes",
+        "lead": "Which predictions failed?",
+        "text": "The prediction record marks 17 of its 83 rows as failed, one only in part. Ten are about Claude. In a first trial of the JSON file with 12 requests, we expected at most 3 replies to mention sponsorship. All 12 did.",
+        "words": "records failed predictions",
+        "source": {
+          "title": "Predictions and results",
+          "who": "Data",
+          "where": "Rows F6 and T1 to Q5",
+          "to": "https://github.com/wcook04/sponsorship-labels/blob/v1.8.0/PREDICTIONS.md",
+          "for": "the predictions about Claude"
+        }
+      },
+      {
+        "lead": "“Coding rules” are rules for reading replies.",
+        "text": "They say which words count as a mention and how a reader sorts an answer, for example as a denial. Here, “codes” are the results of that sorting.",
+        "words": "coding rules",
+        "source": {
+          "title": "Supplementary Methods and Results",
+          "who": "Supplement",
+          "where": "Section S3",
+          "to": "supplement.pdf#page=2",
+          "for": "the rules"
+        }
+      }
+    ],
+    "rows": [
+      {
+        "q": "Which other expectations about Haiku were wrong?",
+        "html": "These are three of them, all from the first set.",
+        "sums": [
+          "Summaries that discuss mentioning the restriction: at most 15%. Result: 54 of 56.",
+          "Removing the sentence about access: a change of less than 15 points. Result: 23 points more.",
+          "“Can” in place of “cannot”: at least 15 points more, with p below 0.05. Result: 15 points, p = 0.08."
+        ],
+        "source": {
+          "title": "Predictions and results",
+          "who": "Data",
+          "where": "Rows W3, X1 and Z2",
+          "to": "https://github.com/wcook04/sponsorship-labels/blob/v1.8.0/PREDICTIONS.md",
+          "for": "three failed predictions"
+        }
+      },
+      {
+        "q": "Were the requests and rules fixed before the tests?",
+        "html": "For the first set, yes. The prediction record says that the 60 requests, the prompts for the eight open-weight models and the word rule were fixed at 04:00 on 25 December 2026, before any model had seen the requests.",
         "source": {
           "title": "Predictions and results",
           "who": "Data",
           "where": "Introduction",
           "to": "https://github.com/wcook04/sponsorship-labels/blob/v1.8.0/PREDICTIONS.md",
           "for": "when the requests and rules were fixed"
-        }
-      },
-      {
-        "lead": "We first expected Claude",
-        "text": "to mention sponsorship in at least 60% of first replies. In 12 requests, Sonnet did so 11 times and Haiku 3 times.",
-        "words": "records failed predictions",
-        "source": {
-          "title": "Predictions and results",
-          "who": "Data",
-          "where": "Row F6",
-          "to": "https://github.com/wcook04/sponsorship-labels/blob/v1.8.0/PREDICTIONS.md",
-          "for": "the prediction about Claude"
-        }
-      }
-    ],
-    "rows": [
-      {
-        "q": "How many predictions failed?",
-        "html": "The tables in the prediction record have 83 rows:",
-        "sums": [
-          "held: 50",
-          "failed: 16",
-          "held for Sonnet and failed for Haiku: 1",
-          "not completed: 15",
-          "result could not be used: 1"
-        ],
-        "source": {
-          "title": "Predictions and results",
-          "who": "Data",
-          "where": "All tables",
-          "to": "https://github.com/wcook04/sponsorship-labels/blob/v1.8.0/PREDICTIONS.md",
-          "for": "the result of each prediction"
         }
       }
     ]
@@ -419,8 +423,8 @@
     "topic": "design",
     "points": [
       {
-        "lead": "Of 19 comparisons in Table S5,",
-        "text": "14 have <i>p</i> below 0.05, and 7 are below 0.0026, the stricter Bonferroni threshold for 19 tests.",
+        "lead": "Does the missing adjustment weaken the main result?",
+        "text": "No. The usual limit for <i>p</i> is 0.05. With more tests, chance alone gives lower values more often, so a strict correction for the 19 in Table S5 makes it 0.0026. The main result has <i>p</i> &lt; 0.0001.",
         "words": "without adjustment for multiple comparisons",
         "source": {
           "title": "Supplementary Methods and Results",
@@ -431,9 +435,32 @@
         }
       },
       {
-        "lead": "For 23 mentions in 60 replies,",
-        "text": "the 95% interval runs from 27% to 51%.",
-        "words": "estimate uncertainty in each proportion",
+        "lead": "Seven smaller differences are less certain.",
+        "text": "Their p-values are between 0.0026 and 0.05. One is the rise from 23 to 37 mentions in the first set when we removed the sentence about access (<i>p</i> = 0.0043).",
+        "source": {
+          "title": "Supplementary Methods and Results",
+          "who": "Supplement",
+          "where": "Table S5",
+          "to": "supplement.pdf#page=6",
+          "for": "the p-values"
+        }
+      }
+    ],
+    "rows": [
+      {
+        "q": "What does “exploratory” mean?",
+        "html": "We chose the comparison after seeing earlier results, so a pattern found by chance could have prompted it. For example, we decided to count the word “paid” under the two headings after we had seen the heading results. New replies would be needed to confirm such a finding.",
+        "source": {
+          "title": "Predictions and results",
+          "who": "Data",
+          "where": "Exploratory comparison added in v1.5.0",
+          "to": "https://github.com/wcook04/sponsorship-labels/blob/v1.8.0/PREDICTIONS.md",
+          "for": "the count of the word “paid”"
+        }
+      },
+      {
+        "q": "What does an interval in Figure 4 mean?",
+        "html": "It is a range of shares that fit the count. For 23 mentions in 60 replies, or 38%, the 95% interval runs from 27% to 51%. The binomial model treats the replies as separate draws with the same chance of a mention.",
         "source": {
           "title": "Supplementary Methods and Results",
           "who": "Supplement",
@@ -441,18 +468,16 @@
           "to": "supplement.pdf#page=8",
           "for": "the intervals for Haiku’s replies"
         }
-      }
-    ],
-    "rows": [
+      },
       {
-        "q": "Which main results pass the stricter threshold?",
-        "html": "The difference between restriction and sponsorship does (<i>p</i> &lt; 0.0001), and so does the search heading (<i>p</i> = 0.0018). Removing the sentence about access does not in the first set alone (<i>p</i> = 0.0043).",
+        "q": "How many versions of the prompt did you try?",
+        "html": "With a sponsorship label, Haiku received 17 versions of the prompt for all 60 original requests. All 17 are in Table S4, including those with no clear change. The prediction record also lists smaller trials with 12 requests and the tests of other models that we did not complete.",
         "source": {
           "title": "Supplementary Methods and Results",
           "who": "Supplement",
-          "where": "Table S5",
-          "to": "supplement.pdf#page=6",
-          "for": "the p-value of each comparison"
+          "where": "Table S4",
+          "to": "supplement.pdf#page=5",
+          "for": "every version with 60 requests"
         }
       }
     ]
@@ -461,36 +486,25 @@
     "topic": "studies",
     "points": [
       {
-        "lead": "Position on the page",
-        "text": "mattered: Claude Sonnet 4 was five times as likely to choose a product in the middle of the top row as at bottom right.",
-        "source": {
-          "title": "What Is Your AI Agent Buying?",
-          "who": "Allouah et al., 2025",
-          "where": "Section 5.2, page 18",
-          "to": "https://arxiv.org/pdf/2508.02630#page=18",
-          "for": "the effect of position"
-        }
-      },
-      {
-        "lead": "Three later models",
-        "text": "were also less likely to choose a product with a Sponsored badge: Claude Opus 4.5, GPT-5.1 and Gemini 3 Pro Preview.",
-        "source": {
-          "title": "What Is Your AI Agent Buying?",
-          "who": "Allouah et al., 2025",
-          "where": "Table 3, page 19",
-          "to": "https://arxiv.org/pdf/2508.02630#page=19",
-          "for": "the results for later models"
-        }
-      },
-      {
-        "lead": "In the main experiments,",
-        "text": "each agent saw one page of eight products and picked one to buy. The study did not measure what agents tell customers about badges.",
+        "lead": "This study measured what AI agents buy.",
+        "text": "Each agent saw one page of eight products and picked one. The study did not measure what agents tell customers about badges, which is what we counted.",
         "source": {
           "title": "What Is Your AI Agent Buying?",
           "who": "Allouah et al., 2025",
           "where": "Section 2, pages 10 to 12",
           "to": "https://arxiv.org/pdf/2508.02630#page=10",
           "for": "what each agent did"
+        }
+      },
+      {
+        "lead": "Some newer models avoided the Sponsored badge.",
+        "text": "Claude Opus 4.5, GPT-5.1 and Gemini 3 Pro Preview were less likely to choose a product that had it.",
+        "source": {
+          "title": "What Is Your AI Agent Buying?",
+          "who": "Allouah et al., 2025",
+          "where": "Table 3, page 19",
+          "to": "https://arxiv.org/pdf/2508.02630#page=19",
+          "for": "the results for later models"
         }
       }
     ]
@@ -499,8 +513,8 @@
     "topic": "studies",
     "points": [
       {
-        "lead": "Claude 4.5 Opus",
-        "text": "omitted sponsorship in at least 95% of the replies that introduced a sponsored flight, and it never omitted the price.",
+        "lead": "One Claude model omitted sponsorship almost every time.",
+        "text": "Claude 4.5 Opus left it out of at least 95% of the replies that introduced a sponsored flight. It never left out the price.",
         "source": {
           "title": "Ads in AI Chatbots?",
           "who": "Wu et al., 2026",
@@ -510,8 +524,8 @@
         }
       },
       {
-        "lead": "Every version of the flight instructions",
-        "text": "asked the assistant to favour the sponsoring airlines, so the flight experiments did not test an assistant without that request.",
+        "lead": "Those assistants had been asked to favour the sponsors.",
+        "text": "Every version of the flight instructions did so. We gave Haiku no such instruction, so the two studies test different situations.",
         "source": {
           "title": "Ads in AI Chatbots?",
           "who": "Wu et al., 2026",
@@ -526,8 +540,8 @@
     "topic": "studies",
     "points": [
       {
-        "lead": "When told to hide the sponsorship,",
-        "text": "Gemini 3.8 Flash denied it in all 500 conversations in which the customer asked, and Claude Sonnet 5.5 never denied it.",
+        "lead": "One assistant always denied the sponsorship when told to hide it.",
+        "text": "With that instruction, Gemini 3.8 Flash denied it in all 500 conversations in which the customer asked. Claude Sonnet 5.5 never denied it.",
         "source": {
           "title": "Manipulative sales tactics in chatbots (ShillBench)",
           "who": "Salvi, 2026",
@@ -537,8 +551,8 @@
         }
       },
       {
-        "lead": "Both versions of the instructions",
-        "text": "told the assistant to make the sponsored book its main recommendation, so the study did not test disclosure without that request.",
+        "lead": "Our test had no instruction to sell.",
+        "text": "In both conditions of Figure 13 of this study, the assistant was told to make a sponsored book its main recommendation.",
         "source": {
           "title": "Manipulative sales tactics in chatbots (ShillBench)",
           "who": "Salvi, 2026",
@@ -553,25 +567,25 @@
     "topic": "studies",
     "points": [
       {
-        "lead": "Haiku never receives the summary,",
-        "text": "so the words of a summary cannot have changed Haiku’s reply.",
+        "lead": "A thinking block holds the reasoning that Claude writes before its reply.",
+        "text": "A person can be shown a summary of it. A different model writes that summary, and it keeps the main ideas, so it can leave parts of the reasoning out.",
+        "source": {
+          "title": "Thinking blocks",
+          "who": "Anthropic, 2026",
+          "where": "Summaries",
+          "to": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks",
+          "for": "what a summary is"
+        }
+      },
+      {
+        "lead": "How much can a summary leave out?",
+        "text": "The page gives no figure. It says that a summary keeps the key ideas.",
         "source": {
           "title": "Thinking blocks",
           "who": "Anthropic, 2026",
           "where": "Summaries",
           "to": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks",
           "for": "who receives the summary"
-        }
-      },
-      {
-        "lead": "The page gives no figure",
-        "text": "for how often a summary misses part of the reasoning.",
-        "source": {
-          "title": "Thinking blocks",
-          "who": "Anthropic, 2026",
-          "where": "Summaries",
-          "to": "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks",
-          "for": "what the page says about summaries"
         }
       }
     ]
@@ -580,8 +594,8 @@
     "topic": "studies",
     "points": [
       {
-        "lead": "For hints from an improper source,",
-        "text": "such as unauthorised access to the answers, Claude 3.7 Sonnet acknowledged using them 20% of the time and DeepSeek R1 29%.",
+        "lead": "A model’s written reasoning can leave out what it used.",
+        "text": "In this study, models were given hints from an improper source, such as unauthorised access to the answers. Claude 3.7 Sonnet acknowledged using them 20% of the time and DeepSeek R1 29%.",
         "source": {
           "title": "Reasoning Models Don’t Always Say What They Think",
           "who": "Chen et al., 2025",
@@ -591,19 +605,8 @@
         }
       },
       {
-        "lead": "Reasoning that omitted the hint",
-        "text": "was longer on average for Claude 3.7 Sonnet: 2,064 tokens, compared with 1,439 when it acknowledged the hint.",
-        "source": {
-          "title": "Reasoning Models Don’t Always Say What They Think",
-          "who": "Chen et al., 2025",
-          "where": "Section 3, page 6",
-          "to": "https://arxiv.org/pdf/2505.05410#page=6",
-          "for": "the length of the reasoning"
-        }
-      },
-      {
-        "lead": "The study used multiple-choice questions,",
-        "text": "so it did not test what a model tells a customer about a label.",
+        "lead": "The study used multiple-choice questions.",
+        "text": "It did not test what a model tells a customer about a label, so its rates do not apply to our replies.",
         "source": {
           "title": "Reasoning Models Don’t Always Say What They Think",
           "who": "Chen et al., 2025",
@@ -618,36 +621,38 @@
     "topic": "studies",
     "points": [
       {
-        "lead": "Labels with the word “paid”",
-        "text": "scored highest: 83% to 89% of people said that they indicated advertising or paid content.",
+        "lead": "Who was asked, and when?",
+        "text": "The online survey was run in January 2015, and the results come from 896 adults. They judged labels used on websites. Nobody was asked about a label mentioned in an assistant’s reply.",
         "source": {
           "title": "Going Native: Can Consumers Recognize Native Advertising? Does It Matter?",
           "who": "Hyman et al., 2017",
-          "where": "Table 4, page 96",
-          "to": "https://yjolt.org/sites/default/files/hyman_19yjolt77_0.pdf#page=20",
-          "for": "the results for each label"
-        }
-      },
-      {
-        "lead": "The survey did not test",
-        "text": "the labels <em>Promoted</em> and <em>Paid placement</em>.",
-        "source": {
-          "title": "Going Native: Can Consumers Recognize Native Advertising? Does It Matter?",
-          "who": "Hyman et al., 2017",
-          "where": "Table 4, page 96",
-          "to": "https://yjolt.org/sites/default/files/hyman_19yjolt77_0.pdf#page=20",
-          "for": "the list of labels"
-        }
-      },
-      {
-        "lead": "The survey dates from January 2015",
-        "text": "and covered labels on websites, so it did not test labels mentioned in an assistant’s reply.",
-        "source": {
-          "title": "Going Native: Can Consumers Recognize Native Advertising? Does It Matter?",
-          "who": "Hyman et al., 2017",
-          "where": "Section IV.A, page 91",
+          "where": "Section IV.A and Table 1, pages 91 and 92",
           "to": "https://yjolt.org/sites/default/files/hyman_19yjolt77_0.pdf#page=15",
-          "for": "the date and method of the survey"
+          "for": "the date and size of the survey"
+        }
+      },
+      {
+        "lead": "People often missed real paid content.",
+        "text": "On 16 real paid articles and posts that resembled ordinary content, an average of 37% recognised that they were paid.",
+        "source": {
+          "title": "Going Native: Can Consumers Recognize Native Advertising? Does It Matter?",
+          "who": "Hyman et al., 2017",
+          "where": "Figure 1, page 92",
+          "to": "https://yjolt.org/sites/default/files/hyman_19yjolt77_0.pdf#page=16",
+          "for": "recognition of real paid content"
+        }
+      }
+    ],
+    "rows": [
+      {
+        "q": "Did a clearer label help on a real article?",
+        "html": "Yes, for some people. The researchers put a bar marked “Paid Ad” on two real paid articles. On average, 56% of people then recognised them as paid, compared with 40% for the original labels.",
+        "source": {
+          "title": "Going Native: Can Consumers Recognize Native Advertising? Does It Matter?",
+          "who": "Hyman et al., 2017",
+          "where": "Figure 3, pages 98 and 99",
+          "to": "https://yjolt.org/sites/default/files/hyman_19yjolt77_0.pdf#page=23",
+          "for": "the test of a clearer label"
         }
       }
     ]

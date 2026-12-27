@@ -26,6 +26,9 @@
 .fg-total { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
 .fg-name { font-weight: 650; color: var(--word); }
 
+/* The marks fade while a step of the guide is about others (src/read/guide.ts). */
+@media (prefers-reduced-motion: no-preference) { .blk :is([data-part], tbody tr, tbody tr > *) { transition: opacity var(--t-hover) var(--ease-out); } }
+
 /* ---- Squares ---- */
 .fg-squares { line-height: 0; }
 .fg-squares[data-opens] { position: relative; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
@@ -63,7 +66,7 @@
 .fg-reply { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 0.3em; border-top: 1px solid var(--rule-strong); padding-top: 0.5em; cursor: pointer; }
 .fg-reply { border-top: 2px solid var(--tone) !important; }
 .fg-whole { white-space: nowrap; }
-.fg-list .fg-tag:not([data-tone]) { --tone: initial; }
+.fg-list .fg-tag:not([data-tone]) { --tone: initial; --word: var(--ink-2); }
 .fg-list { list-style: none; display: grid; line-height: 1.6; }
 .fg-list li { color: var(--ink-2); }
 .fg-list li[data-best] { color: var(--ink); font-weight: 700; }

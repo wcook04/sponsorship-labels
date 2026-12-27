@@ -5,7 +5,7 @@ import { isIn, lay, setOf } from "../evidence/sets";
 import { DRAWINGS } from "../figures";
 import type { Study } from "../study/load";
 import type { Paper } from "../types";
-import { citedIn, CONTEXT, WORKS } from "./context";
+import { citedIn, CONTEXT, GUIDES, WORKS } from "./context";
 import { runs } from "./mark";
 import { TOPICS } from "./topics";
 
@@ -25,9 +25,12 @@ test("a topic is one of the list, and every topic is used", () => {
 });
 test.each(passages.map((p) => [p.id, p] as const))("%s: the points are few and short, and their words stand in the passage once", (id, p) => {
   const { points, rows = [] } = CONTEXT[id];
-  expect(points.length).toBeGreaterThan(0); expect(points.length).toBeLessThan(4); expect(rows.length).toBeLessThan(4);
+  const guide = GUIDES[id], open = points.reduce((n, x) => n + count(`${x.lead} ${x.text}`), 0);
+  // A figure or a table has a guide in place of points.
+  expect(!!guide).toBe(p.kind === "figure" || p.kind === "table"); expect(points.length > 0).toBe(!guide); expect(points.length).toBeLessThan(4); expect(rows.length).toBeLessThan(4);
+  expect(open, "words that are open at first").toBeLessThanOrEqual(95);
   for (const x of points) {
-    expect(count(`${x.lead} ${x.text}`), x.lead).toBeLessThanOrEqual(28);
+    expect(count(`${x.lead} ${x.text}`), x.lead).toBeLessThanOrEqual(48);
     if (x.words) expect(runs(p.html, x.words).length, `“${x.words}”`).toBeGreaterThan(0);
   }
   for (const r of rows) {
@@ -37,13 +40,24 @@ test.each(passages.map((p) => [p.id, p] as const))("%s: the points are few and s
   }
   for (const s of [...points, ...rows].flatMap((x) => (x.source ? [x.source] : []))) { expect(/^https:\/\//.test(s.to) || existsSync(new URL(`../../public/${s.to.split("#")[0]}`, import.meta.url)), s.to).toBe(true); expect(s.title && s.who && s.for).toBeTruthy(); }
 });
+test("a guide has three to five short steps", () => {
+  for (const [id, steps] of Object.entries(GUIDES)) {
+    expect(steps.length, id).toBeGreaterThan(2); expect(steps.length, id).toBeLessThan(6);
+    expect(steps.reduce((n, s) => n + count(`${s.lead} ${s.text}`), 0), id).toBeLessThanOrEqual(135);
+    for (const s of steps) { expect(count(`${s.lead} ${s.text}`), s.lead).toBeLessThanOrEqual(38); expect(s.show, s.lead).toMatch(/^[a-z0-9 .-]+$/); }
+  }
+});
+test("a link in a note leads to a place in the paper", () => {
+  const places = new Set([...passages.map((p) => p.id), ...paper.sections.flatMap((s) => [s.id, `s${s.id}`])]);
+  for (const [id, c] of Object.entries(CONTEXT)) for (const m of JSON.stringify(c).matchAll(/href=\\"#\/([^\\"?]+)/g)) expect(places, `${id}: ${m[1]}`).toContain(m[1]);
+});
 /** Recorded words keep their straight marks here. The page sets them curly. */
 const own = (key: string, value: unknown) => (key === "quote" ? (value as { by: string }).by : value);
 test("no dash, straight quotation mark or double space", () => {
   for (const [id, c] of [...Object.entries(CONTEXT), ...Object.entries(WORKS)]) expect(JSON.stringify(c, own).match(/[—–]| {2}|[a-z]'[a-z]/g)?.filter((x) => x !== "–"), id).toBeFalsy();
 });
 test("everything a note opens is a set with that case in it", () => {
-  expect(opened.length).toBeGreaterThan(40);
+  expect(opened.length).toBeGreaterThan(30);
   for (const { at, set, id } of opened) {
     expect(setOf(set), `${at}: ${set}`).toBeDefined();
     const laid = lay(set, study)!;

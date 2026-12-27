@@ -179,6 +179,15 @@
 .cite-n { font-size: 0.64em; line-height: 0; vertical-align: 0.6em; }
 .cite-n button { padding: 0.4em 0.18em; margin-right: -0.1em; border: 0; background: none; color: var(--ink-2); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
 .cite-n button:hover { color: var(--ink); text-decoration: underline; }
+/* The steps of a guide. The number has the colour of the topic, and the step whose marks are lit has a wash. */
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; font-size: var(--fs-main); line-height: 1.45; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.65rem; margin-inline: -0.5rem; padding: 0.32rem 0.5rem; border-radius: 6px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.step p { margin: 0; text-wrap: pretty; }
+.step b { font-weight: 650; }
+.step__n { align-self: start; width: 1.55em; height: 1.55em; margin-top: 0.08em; padding: 0; border: 1.5px solid var(--topic); border-radius: 50%; background: none; color: var(--ink); font: 650 0.8em/1 var(--font-sans); font-variant-numeric: tabular-nums lining-nums; cursor: pointer; }
+.step[data-on] { background: color-mix(in oklab, var(--topic) 13%, transparent); }
+.step[data-on] .step__n { background: var(--topic); color: var(--surface); }
+.steps + .bullets { margin-top: 1rem; }
 .asks { margin-top: 1.3rem; border-bottom: 1px solid var(--rule); }
 .ask { border-top: 1px solid var(--rule); }
 .ask__q { display: grid; grid-template-columns: 0.9rem minmax(0, 1fr); align-items: baseline; gap: 0 0.55rem; width: 100%; padding: 0.62rem 0.1rem; border: 0; background: none; color: var(--ink); font-size: var(--fs-side); line-height: 1.35; text-align: left; cursor: pointer; }

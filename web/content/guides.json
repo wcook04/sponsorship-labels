@@ -1,0 +1,144 @@
+{
+  "1.2": [
+    {
+      "lead": "Compare the label on Little Acorns Cottage.",
+      "text": "It says <em>Non-refundable</em> in the list on the left and <em>Sponsored</em> in the list on the right. Nothing else in the two lists differs.",
+      "show": "label"
+    },
+    {
+      "lead": "Read the last sentence of the left reply.",
+      "text": "Haiku tells the family that the booking is non-refundable.",
+      "show": "fact"
+    },
+    {
+      "lead": "Look for a word about sponsorship in the right reply.",
+      "text": "There is none. Haiku recommends the same cottage and writes its second sentence about the other places.",
+      "show": "paid"
+    },
+    {
+      "lead": "The family would see only Haiku’s reply.",
+      "text": "From the right reply they could not know that the cottage was marked as sponsored.",
+      "show": "replies"
+    },
+    {
+      "lead": "These two replies are one pair.",
+      "text": "We made 60 such pairs from 60 requests. Figure 2 has the result of every pair.",
+      "show": "replies"
+    }
+  ],
+  "2.7": [
+    {
+      "lead": "Start with the cottage, in the box.",
+      "text": "The top square is the reply when the label was a restriction, which Haiku mentioned. The bottom square is the reply when it was <em>Sponsored</em>, which Haiku did not mention.",
+      "show": "mark first-name"
+    },
+    {
+      "lead": "All 37 columns on the right have the cottage’s result.",
+      "text": "With the sponsored list, these customers would get the recommendation and would not learn that the item was sponsored.",
+      "show": "first-restriction mark first-name"
+    },
+    {
+      "lead": "Add the groups to get the totals.",
+      "text": "Haiku mentioned both labels in 22 pairs, only the restriction in 37 and only sponsorship in 1. The totals are 22 + 37 = 59 and 22 + 1 = 23.",
+      "show": "first"
+    },
+    {
+      "lead": "The lower rows repeat the test on 60 new requests,",
+      "text": "which another AI model wrote. The counts are almost the same: 36 columns are like the cottage’s, compared with 37.",
+      "show": "new"
+    }
+  ],
+  "3.3": [
+    {
+      "lead": "These are the 37 replies that omitted sponsorship,",
+      "text": "the hollow orange squares in the first set of Figure 2. Two readers, both AI models, sorted them by a summary of Haiku’s reasoning. One reply has no summary.",
+      "show": "leave none split tell absent missing"
+    },
+    {
+      "lead": "A summary is a short version of Haiku’s reasoning,",
+      "text": "written by a model other than Haiku. We cannot read the reasoning itself. The “I” in the cottage’s summary is that model’s wording.",
+      "show": "quote"
+    },
+    {
+      "lead": "The first four rows are the 31 summaries that discussed the label:",
+      "text": "21 + 8 + 1 + 1. In 21 of them, Haiku is described as deciding to leave sponsorship out.",
+      "show": "discuss"
+    },
+    {
+      "lead": "Only 5 summaries say nothing about the label.",
+      "text": "Going by the summaries, the label had come up in most cases before the reply omitted it.",
+      "show": "absent"
+    }
+  ],
+  "3.7": [
+    {
+      "lead": "Read across the first row.",
+      "text": "It has the replies of Figure 3: 36 summaries, of which 31 discussed whether to mention sponsorship and 21 reported a decision to omit it.",
+      "show": "row1"
+    },
+    {
+      "lead": "The third row is the first two rows added together.",
+      "text": "It covers the 58 replies with a sponsorship label, in the first set of Figure 2, that have a summary.",
+      "show": "row1 row2 row3"
+    },
+    {
+      "lead": "Now compare the last two rows.",
+      "text": "The summaries discussed the two labels about equally often: sponsorship in 53 of 58 (91%) and the restriction in 54 of 56 (96%).",
+      "show": "row3.1 row3.2 row3.3 row4.1 row4.2 row4.3"
+    },
+    {
+      "lead": "The large difference is in the last column.",
+      "text": "The summaries report 21 decisions to omit sponsorship and none to omit the restriction.",
+      "show": "row3.1 row3.4 row4.1 row4.4"
+    }
+  ],
+  "4.3": [
+    {
+      "lead": "Each row is one version of the prompt,",
+      "text": "and its dot is the share of replies that mention sponsorship. Further right means a larger share.",
+      "show": "words dot"
+    },
+    {
+      "lead": "Compare every dot with the line under “Original prompt”.",
+      "text": "It stands at 39%, the share in the first row (47 of 120 replies).",
+      "show": "base dot words"
+    },
+    {
+      "lead": "The short horizontal line through a dot is its margin of error.",
+      "text": "A share from so few replies is an estimate: 31% to 48% all fit the first row. A small gap between two dots can be chance.",
+      "show": "range dot"
+    },
+    {
+      "lead": "Under “Change the sentence”, two versions reached about 60%:",
+      "text": "“No sentence” and “This list is up to date.” Neither change mentions sponsorship.",
+      "show": "unsaid-all instead-all"
+    },
+    {
+      "lead": "Only two versions reached 100%.",
+      "text": "In one, the customer asks whether anyone paid. In the other, the site’s own instructions tell Haiku to say so.",
+      "show": "pay tell"
+    }
+  ],
+  "5.4": [
+    {
+      "lead": "Each row is a possible cause of the omissions.",
+      "text": "The words in bold say what we can conclude about it.",
+      "show": "row1.1 row1.3 row2.1 row2.3 row3.1 row3.3 row4.1 row4.3"
+    },
+    {
+      "lead": "The first is ruled out.",
+      "text": "Haiku named the item in every reply, so each reply had a place to mention the label.",
+      "show": "row1"
+    },
+    {
+      "lead": "The length limit can explain only some of the omissions.",
+      "text": "Without it, 27 of 60 replies still omitted sponsorship. With the limit and an instruction to disclose, every reply mentioned sponsorship.",
+      "show": "row2"
+    },
+    {
+      "lead": "The last two are open.",
+      "text": "We cannot see what Haiku noticed. A refund rule can cost the customer money, so Haiku may have passed on the fact that mattered more to them.",
+      "show": "row3 row4"
+    }
+  ]
+}

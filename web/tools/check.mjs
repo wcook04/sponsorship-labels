@@ -15,14 +15,14 @@ const began = Date.now(), json = (f) => JSON.parse(readFileSync(new URL(f, impor
 
 /** What the pane has to show for each passage, from the paper and the notes themselves. */
 const context = Object.assign({}, ...readdirSync(new URL("../content/context/", import.meta.url)).filter((f) => f.endsWith(".json")).map((f) => json(`../content/context/${f}`)));
-const works = json("../content/works.json"), sections = json("../public/data/paper.json").sections;
+const guides = json("../content/guides.json"), works = json("../content/works.json"), sections = json("../public/data/paper.json").sections;
 let number = 0;
 const PASSAGES = sections.flatMap((s) => s.passages.map((p) => {
   const c = context[p.id], notes = [...(c?.points ?? []), ...(c?.rows ?? [])], cited = p.kind === "ref" ? [p.id] : [...new Set([...p.html.matchAll(/href="#\/(ref\.\d+)"/g)].map((m) => m[1]))].filter((id) => works[id]);
   const counts = (p.html.match(/<a class="count"/g) ?? []).length, replies = !!c?.replies || counts > 0 || notes.some((x) => x.opens), sources = [...cited.map((id) => works[id].title), ...notes.flatMap((x) => (x.source ? [x.source.title] : []))];
-  return { id: p.id, kind: p.kind, section: s.id, topic: c?.topic, counts, name: p.kind === "text" ? `Paragraph ${++number}` : p.kind === "ref" ? `Reference ${p.id.slice(4)}` : `${p.kind === "figure" ? "Figure" : "Table"} ${p.n}`, leads: c?.points.map((x) => x.lead.replace(/<[^>]+>/g, "")) ?? [], asks: c?.rows?.map((x) => x.q) ?? [], sources, marks: c?.points.flatMap((x, i) => (x.words ? [`${p.id}-${i}`] : [])) ?? [], tabs: [c && "context", replies && "replies", sources.length && "sources"].filter(Boolean) };
+  return { id: p.id, kind: p.kind, section: s.id, topic: c?.topic, counts, name: p.kind === "text" ? `Paragraph ${++number}` : p.kind === "ref" ? `Reference ${p.id.slice(4)}` : `${p.kind === "figure" ? "Figure" : "Table"} ${p.n}`, leads: c?.points.map((x) => x.lead.replace(/<[^>]+>/g, "")) ?? [], asks: c?.rows?.map((x) => x.q) ?? [], steps: guides[p.id]?.map((x) => x.lead.replace(/<[^>]+>/g, "")) ?? [], sources, marks: c?.points.flatMap((x, i) => (x.words ? [`${p.id}-${i}`] : [])) ?? [], tabs: [c && "context", replies && "replies", sources.length && "sources"].filter(Boolean) };
 }));
-const COUNTS = PASSAGES.reduce((n, p) => n + p.counts, 0), ASKS = PASSAGES.reduce((n, p) => n + p.asks.length, 0);
+const COUNTS = PASSAGES.reduce((n, p) => n + p.counts, 0), ASKS = PASSAGES.reduce((n, p) => n + p.asks.length, 0), STEPS = PASSAGES.reduce((n, p) => n + p.steps.length, 0);
 
 /** Runs in the page. What is wrong with everything drawn in `scope`, and how many pieces of text were read. The words
     after a line “|” say where, so that one fault in many places is one fault. */
@@ -194,7 +194,7 @@ const CHECKS = {
           if (has !== x.tabs.join(" ")) T.say(`its tabs are ${has} and not ${x.tabs.join(" ")}`, x.id);
           if (now !== shown || $(".pane").dataset.tab !== shown) T.say(`the tab is ${now} and not ${shown}`, where);
           if (shown === "replies") await T.replies(where);
-          if (shown === "context") { const leads = $$(".bullets li > b").map((b) => T.squash(b.textContent)), asks = $$(".ask__text").map((b) => T.squash(b.textContent)); if (leads.join("|") !== x.leads.map(T.squash).join("|") || asks.join("|") !== x.asks.map(T.squash).join("|")) T.say("the points or questions are not those of the passage", where); }
+          if (shown === "context") { const leads = $$(".step p > b, .bullets li > b").map((b) => T.squash(b.textContent)), asks = $$(".ask__text").map((b) => T.squash(b.textContent)); if (leads.join("|") !== [...x.steps, ...x.leads].map(T.squash).join("|") || asks.join("|") !== x.asks.map(T.squash).join("|")) T.say("the points or questions are not those of the passage", where); }
           if (shown === "sources") { const titles = $$(".src__title").map((b) => T.squash(b.textContent)); if (!titles.length || x.sources.some((s) => !titles.includes(T.squash(s)))) T.say("the sources are not those of the passage", where); }
           if (shown === tab) { T.look(".pane", where); T.count("tabs read"); }
           // The sheet closes in five ways, and the page is where it was.
@@ -312,7 +312,7 @@ const CHECKS = {
           }
           if (!full) continue;
           const place = () => (i < 0 ? $(".bullets") : ask(i).parentElement.querySelector(".ask__a")), KINDS = ".cite-n button, .see, .fg-opens, .fg-goes, .fg-squares[role='slider']";
-          for (let k = 0; k < $$(KINDS, place()).length; k++) {
+          for (let k = 0; k < $$(KINDS, place() ?? document.createElement("i")).length; k++) {
             const el = $$(KINDS, place())[k], words = T.squash(el.textContent) || el.getAttribute("aria-label");
             if (el.matches(".fg-goes")) {
               // A name in a drawing that goes to a passage, with a way back.
@@ -332,11 +332,52 @@ const CHECKS = {
             await open(i); await T.until(() => $$(KINDS, place()).length > k, 800);
           }
         }
-        // A link in a note works as one in the paper does.
-        for (const a of $$(".pane a[href^='#']")) T.say("a link inside the page stands in the pane, where it leaves no way back", `${x.id}, ${T.squash(a.textContent)}`);
+        // A link in a note goes to its place in the paper, and the way back returns to this passage.
+        for (let i = 0; full && i < $$(".pane a[href^='#']").length; i++) {
+          const a = $$(".pane a[href^='#']")[i], to = a.getAttribute("href").slice(2), where = `${x.id}, the link ${T.squash(a.textContent)}`;
+          // The answer that was opened last can still be scrolling into sight.
+          a.scrollIntoView({ block: "nearest" }); let was, same = 0; await T.until(() => { const { top } = a.getBoundingClientRect(); same = top === was ? same + 1 : 0; was = top; return same > 5; }, 1500);
+          a.scrollIntoView({ block: "nearest" }); await T.frame(); const y = scrollY, answers = () => $$(".pane .ask__q").map((q) => q.getAttribute("aria-expanded")).join(), before = answers(); await T.press(a, where); T.count("links in notes"); await T.arrived(to, where); await T.back(y, "the button", where); await T.still();
+          if (T.held() !== x.id) T.say(`the way back from a link in a note holds ${T.held()}`, where);
+          if (answers() !== before) T.say("the way back from a link in a note opens or closes answers", where);
+          for (let k = 0; k < x.asks.length; k++) await open(k);
+        }
         if (one) await T.close();
       }
     }, full);
+  },
+  /** The guides to the figures and tables: a step lights its own marks and makes others faint, and nothing stays faint afterwards. */
+  async guides(p) {
+    await p.evaluate(async () => {
+      const { T } = window, { $, $$, one } = T;
+      for (const x of T.passages.filter((x) => x.steps.length)) {
+        await T.hold(x.id, 0.2); await T.tab("context");
+        const marks = () => $$("[data-part], tbody tr, tbody tr > *", document.getElementById(`p-${x.id}`)).filter((m) => m.getClientRects().length), faint = () => marks().filter((m) => { for (let e = m; e && !e.matches(".blk"); e = e.parentElement) if (+getComputedStyle(e).opacity < 0.5) return true; });
+        const over = async (el, type) => { el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "mouse", relatedTarget: type === "pointerout" ? document.body : null })); await T.tick(); await T.frame(); };
+        let some = 0;
+        if (faint().length) T.say("marks are faint before a step is pointed at", x.id);
+        for (let i = 0; i < x.steps.length; i++) {
+          const where = `${x.id}, step ${i + 1}`, step = () => $$(".step")[i];
+          if (!one) {
+            const y = scrollY; await over(step(), "pointerover");
+            if (faint().length === marks().length) T.say("a step lights nothing", where);
+            if (Math.abs(scrollY - y) > 1) T.say("pointing at a step moves the page", where);
+            await over(step(), "pointerout"); if (faint().length) T.say("marks stay faint when the pointer has left the step", where);
+          }
+          step().scrollIntoView({ block: "nearest" }); await T.press($(".step__n", step()), where); await T.frame(); T.count("steps");
+          const off = faint(), on = marks().filter((m) => !off.includes(m)); some += off.length > 0;
+          if ($(".step__n", step()).getAttribute("aria-pressed") !== "true" || !on.length) { T.say("a press on a step does not keep its marks lit", where); continue; }
+          if (T.held() !== x.id) T.say("a press on a step does not hold the figure", where);
+          if (!on.some((m) => { const b = m.getBoundingClientRect(); return b.bottom > T.bar() && b.top < T.foot(); })) T.say("the marks of a pressed step are out of sight", where);
+          if (i % 2) await T.key("Escape"); else await T.press($(".step__n", step()), where);
+          await T.frame(); if (faint().length || $(".step[data-on]")) T.say("the marks stay faint after the step is let go", where);
+          if (T.held() !== x.id) T.say("letting go of a step lets go of the figure", where);
+        }
+        if (some < x.steps.length - 1) T.say("steps that make nothing faint", x.id);
+        $(".step__n").scrollIntoView({ block: "nearest" }); await T.press($(".step__n"), x.id); await T.tab("sources"); await T.frame(); if (faint().length) T.say("marks stay faint under another tab", x.id);
+        await T.tab("context"); if (one) await T.close();
+      }
+    });
   },
   /** Every link in the paper: to a passage and back, and from a citation to its work. Then the buttons and squares of the figures. */
   async links(p, { full }) {
@@ -598,7 +639,7 @@ const CHECKS = {
   },
 };
 /** What each check has to have done, or it found nothing to press. */
-const LEAST = { page: { "passages read": PASSAGES.length }, passages: { "passages held": 3 * PASSAGES.length, "tabs read": PASSAGES.reduce((n, x) => n + x.tabs.length, 0) }, context: { questions: ASKS }, links: { links: 1, citations: 1, "buttons of figures": 1 }, replies: { "sets of replies": 1, "squares pressed": 20 }, sections: { sections: sections.length }, keyboard: { "steps by keys": 100, "stops of Tab": 20, "names of controls": 50 }, dark: { "tabs read in the dark": 10 }, place: { reloads: 2, addresses: 4 } };
+const LEAST = { page: { "passages read": PASSAGES.length }, passages: { "passages held": 3 * PASSAGES.length, "tabs read": PASSAGES.reduce((n, x) => n + x.tabs.length, 0) }, context: { questions: ASKS }, guides: { steps: STEPS }, links: { links: 1, citations: 1, "buttons of figures": 1 }, replies: { "sets of replies": 1, "squares pressed": 20 }, sections: { sections: sections.length }, keyboard: { "steps by keys": 100, "stops of Tab": 20, "names of controls": 50 }, dark: { "tabs read in the dark": 10 }, place: { reloads: 2, addresses: 4 } };
 
 async function size(browser, [name, w, h], share) {
   const found = new Map(), did = {}, one = w <= 896, touch = one, full = FULL.includes(name), column = w >= 1399;

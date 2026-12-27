@@ -81,11 +81,12 @@ export function layout(width: number, groups: number[], { gap = 8, most = 14, to
  * Rows of squares with one column for each case. Pointing takes the nearest column. It is one stop for the keyboard: the arrows
  * move, Enter opens. To a screen reader it is one control that names the case, with a sentence for the whole.
  */
-export function Squares({ items, rows, at, mark, onAt, onOpen, place, says, value, lit, over, nameless, between = 4, faint }: {
+export function Squares({ items, rows, at, mark, onAt, onOpen, place, says, value, lit, over, nameless, between = 4, faint, part }: {
   items: One[]; rows: { tone: Tone | ((i: number) => Tone); full: (i: number) => boolean }[]; place: Layout; between?: number; faint?: boolean;
   /** The column pointed at, and the case that the open replies show. */ at?: number; onAt?: (i?: number) => void; lit?: string; /** A column with a quiet ring while nothing is pointed at. */ mark?: string;
   /** What the name over the marked column says while no other column has one. A press on it opens that column. */ over?: string; /** The drawing shows the name elsewhere. The words of `over` stay. */ nameless?: boolean;
   onOpen?: (i: number) => void; says: string; value?: (i: number) => string;
+  /** The names by which a step of a guide finds the square of a column in a row. The marked column is also `mark`. */ part?: (i: number, row: number) => string;
 }) {
   const box = useRef<HTMLDivElement>(null), seen = useSeen(box), { size, xs, width } = place, height = rows.length * size + (rows.length - 1) * between, pad = 3;
   const near = (x: number) => { const from = x - box.current!.querySelector("svg")!.getBoundingClientRect().left - pad - size / 2; let best = 0; xs.forEach((v, i) => { if (Math.abs(v - from) < Math.abs(xs[best] - from)) best = i; }); return best; };
@@ -104,12 +105,12 @@ export function Squares({ items, rows, at, mark, onAt, onOpen, place, says, valu
   /** Empty squares keep a clear middle where they are small. */
   const line = size < 6 ? Math.max(0.7, 1 / (window.devicePixelRatio || 1)) : 1;
   const cell = (i: number, r: number) => {
-    const { tone, full } = rows[r], key = `${r}-${i}`, t = typeof tone === "function" ? tone(i) : tone;
-    return full(i) ? <rect key={key} data-tone={t} data-full x={xs[i]} y={y(r)} width={size} height={size} /> : <rect key={key} data-tone={t} x={xs[i] + line / 2} y={y(r) + line / 2} width={size - line} height={size - line} strokeWidth={line} />;
+    const { tone, full } = rows[r], key = `${r}-${i}`, t = typeof tone === "function" ? tone(i) : tone, name = part && `${part(i, r)}${i === quiet ? " mark" : ""}`;
+    return full(i) ? <rect key={key} data-part={name} data-tone={t} data-full x={xs[i]} y={y(r)} width={size} height={size} /> : <rect key={key} data-part={name} data-tone={t} x={xs[i] + line / 2} y={y(r) + line / 2} width={size - line} height={size - line} strokeWidth={line} />;
   };
   /** A chosen square stands clear of its neighbours: the ground shows between it and its line. */
   const out = Math.min(2.5, Math.max(1.5, size / 4));
-  const ring = (i: number, kind: string) => i >= 0 && rows.map((_, r) => <rect key={`${kind}${r}`} className="fg-ring" data-kind={kind} x={xs[i] - out} y={y(r) - out} width={size + 2 * out} height={size + 2 * out} />);
+  const ring = (i: number, kind: string) => i >= 0 && rows.map((_, r) => <rect key={`${kind}${r}`} className="fg-ring" data-part={kind === "mark" ? "mark" : undefined} data-kind={kind} x={xs[i] - out} y={y(r) - out} width={size + 2 * out} height={size + 2 * out} />);
   const art = (
     <svg width={width + pad * 2} height={height + pad * 2} viewBox={`${-pad} ${-pad} ${width + pad * 2} ${height + pad * 2}`} aria-hidden="true">
       <g className="fg-fill" data-seen={seen || undefined} opacity={faint ? 0.42 : undefined}>
@@ -128,7 +129,7 @@ export function Squares({ items, rows, at, mark, onAt, onOpen, place, says, valu
   const now = rest, own = over && quiet >= 0 ? quiet : -1, named = nameless ? own : at ?? (chosen >= 0 ? chosen : own), middle = named >= 0 ? xs[named] + size / 2 : 0, ownWords = nameless || (at === undefined && chosen < 0);
   return (
     <div className="fg-field" style={{ width }}>
-      {named >= 0 && <div className="fg-over" data-quiet={ownWords || undefined}>
+      {named >= 0 && <div className="fg-over" data-part={ownWords ? "mark" : undefined} data-quiet={ownWords || undefined}>
         <i style={{ left: middle }} />
         {ownWords ? <button type="button" className="fg-opens" style={{ left: middle, translate: `${(-100 * middle) / width}%` }} onClick={() => onOpen(named)}>{over}</button>
           : <span style={{ left: middle, translate: `${items.length > 1 ? (-100 * middle) / width : 0}%` }}>{items[named].name}</span>}

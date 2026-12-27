@@ -22,7 +22,10 @@ async function draws(browser) {
 }
 export async function open() {
   // Drawn without the graphics processor, so that the pictures do not wait when another program is using it.
-  const args = ["--disable-gpu"], small = await chromium.launch({ args, executablePath: find(join(ROOT, "chromium_headless_shell-1255"), (f) => f.endsWith("headless-shell")) });
+  const args = ["--disable-gpu"];
+  // BROWSER is the path of another Chromium, for when the folder above is on a slow or missing disk.
+  if (process.env.BROWSER) return chromium.launch({ args: [...args, "--headless=new"], executablePath: process.env.BROWSER });
+  const small = await chromium.launch({ args, executablePath: find(join(ROOT, "chromium_headless_shell-1255"), (f) => f.endsWith("headless-shell")) });
   if (await draws(small)) return small;
   void small.close().catch(() => undefined);
   return chromium.launch({ args: [...args, "--headless=new"], executablePath: find(join(ROOT, "chromium-1255"), (f) => f.includes("/Contents/MacOS/")) });

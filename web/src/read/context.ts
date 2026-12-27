@@ -1,9 +1,12 @@
-// What the pane says about each passage: content/context/*.json and content/works.json.
+// What the pane says about each passage: content/context/*.json, content/guides.json and content/works.json.
+import guides from "../../content/guides.json";
 import works from "../../content/works.json";
-import type { Context, Passage, Source, Work } from "../types";
+import type { Context, Passage, Source, Step, Work } from "../types";
 
 const files = import.meta.glob<Record<string, Context>>("../../content/context/*.json", { eager: true, import: "default" });
-export const CONTEXT: Record<string, Context> = Object.assign({}, ...Object.values(files));
+/** How to read each figure and table. */
+export const GUIDES: Record<string, Step[]> = guides;
+export const CONTEXT: Record<string, Context> = Object.fromEntries(Object.values(files).flatMap(Object.entries).map(([id, c]) => [id, GUIDES[id] ? { ...c, guide: GUIDES[id] } : c]));
 export const WORKS = works as Record<string, Work>;
 
 /** The sources of a passage in the order in which its points and answers cite them, each once. */
