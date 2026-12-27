@@ -106,7 +106,8 @@ function Panel({ study, laid, set, id, one }: { study: Study; laid: Laid; set: s
   // The request stays until the replies to the next one are there, so that nothing goes blank between the two.
   const { data, id: here, failed } = useCase(wanted.case.id), last = useRef<{ e: Entry; data: CaseReplies } | null>(null), [open, setOpen] = useState(false);
   if (here === wanted.case.id && data) last.current = { e: wanted, data };
-  const now = last.current, lit = wanted.lit ? order.filter((e) => e.lit) : order, counted = lit.filter((e) => e.counted);
+  // It fades if they take longer than a moment, and it goes if they do not come.
+  const now = failed ? null : last.current, late = !!now && now.e !== wanted, lit = wanted.lit ? order.filter((e) => e.lit) : order, counted = lit.filter((e) => e.counted);
   // The steps run over the replies in the count. From one outside it they lead back in.
   const round = counted.length ? counted : lit, at = round.indexOf(wanted), step = (by: number) => round[at < 0 ? (by > 0 ? 0 : round.length - 1) : (at + by + round.length) % round.length];
   const before = step(-1).case.id, after = step(1).case.id;
@@ -154,10 +155,10 @@ function Panel({ study, laid, set, id, one }: { study: Study; laid: Laid; set: s
           {second && <p className="ev-second"><b data-tone={blocks[0].versions[1 - main].tone}>{laid.second}</b> <span>{curly(laid.set.second!)}</span></p>}
       </div>
       {!one && squares}
-      <div className="ev-case" ref={item}>
+      <div className="ev-case" ref={item} data-late={late || undefined} aria-busy={late || undefined}>
         {steps}
         {now && <CaseOf study={study} laid={laid} now={now} many={many} stacked={stacked} turned={turned} />}
-        {(!now || failed) && <p className="ev-note" role="status">{failed ? SAYS.failed : SAYS.loading}</p>}
+        {!now && <p className="ev-note" role="status">{failed ? SAYS.failed : SAYS.loading}</p>}
       </div>
       {now && (
         <div className="ev-prompt">

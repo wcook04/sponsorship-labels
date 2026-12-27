@@ -57,6 +57,10 @@
 
 /* ---- One request ---- */
 .ev-case { padding-top: 0.8rem; border-top: 1px solid var(--rule); }
+/* The last reply fades when the next one takes longer than a moment. */
+.ev-case[data-late] > :not(.ev-steps) { opacity: 0.35; transition: opacity 160ms 220ms; }
+/* The arrows stay above it, so that they can be pressed meanwhile. */
+.ev-case > .ev-steps { position: relative; z-index: 1; }
 .ev-item { font-size: 1.25rem; font-weight: 650; line-height: 1.35; }
 .ev-item .ev-tag { margin-left: 0.3em; }
 .ev-model { display: block; color: var(--ink-2); font-size: 1rem; font-weight: 400; }

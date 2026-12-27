@@ -20,19 +20,21 @@ export interface Reply { reply: string; reasoning?: string }
 export type CaseReplies = Record<string, Record<string, Record<string, Reply>>>;
 
 const kept = new Map<string, Promise<unknown>>(), here = new Map<string, unknown>();
+const fetched = (file: string): Promise<unknown> => fetch(`${import.meta.env.BASE_URL}data/${file}`).then((r) => { if (!r.ok) throw new Error(`${r.status} ${file}`); return r.json(); });
+/** Asks for a file once more after a second where it did not come. A file that failed twice is asked for again the next time that it is needed. */
 function get<T>(file: string): Promise<T> {
-  if (!kept.has(file)) kept.set(file, fetch(`${import.meta.env.BASE_URL}data/${file}`).then((r) => { if (!r.ok) throw new Error(`${r.status} ${file}`); return r.json(); }).then((x) => { here.set(file, x); return x; }));
+  if (!kept.has(file)) kept.set(file, fetched(file).catch(() => new Promise((r) => setTimeout(r, 1000)).then(() => fetched(file))).then((x) => { here.set(file, x); return x; }, (e) => { kept.delete(file); throw e; }));
   return kept.get(file) as Promise<T>;
 }
 /** The file, or the last one that was there while a new one comes, so that nothing goes blank between two cases. */
 function useFile<T>(file: string): { data?: T; file?: string; failed: boolean } {
-  const [state, set] = useState<{ data?: T; file?: string; failed: boolean }>(() => ({ data: here.get(file) as T | undefined, file: here.has(file) ? file : undefined, failed: false }));
+  const [state, set] = useState<{ data?: T; file?: string; /** The file that did not come. */ none?: string }>(() => ({ data: here.get(file) as T | undefined, file: here.has(file) ? file : undefined }));
   useEffect(() => {
     let on = true;
-    get<T>(file).then((data) => on && set({ data, file, failed: false }), () => on && set((was) => ({ ...was, failed: true })));
+    get<T>(file).then((data) => on && set({ data, file }), () => on && set((was) => ({ ...was, none: file })));
     return () => { on = false; };
   }, [file]);
-  return here.has(file) ? { data: here.get(file) as T, file, failed: false } : state;
+  return here.has(file) ? { data: here.get(file) as T, file, failed: false } : { data: state.data, file: state.file, failed: state.none === file };
 }
 export const useStudy = () => useFile<Study>("study.json");
 export const useCase = (id: string) => { const f = useFile<CaseReplies>(`cases/${id}.json`); return { ...f, id: f.file?.slice(6, -5) }; };
